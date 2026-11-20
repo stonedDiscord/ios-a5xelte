@@ -1,5 +1,14 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0247 exact CI active — 2026-11-20
+
+CI44745843078 in_progress at e184ca877437071381f2e813e3f61ad23421690e;
+push completed and remote head matched before dispatch. Private
+prepare-0247.py waits for this exact successful run,verifies artifacts and
+packages original-header BOOT without flashing. Device091/0246 remains live.
+Both goal requirements remain unresolved. Next recover passive peripheral
+configuration from0247 before attempting any bounded source-backed I2C read.
+
 ## 0247 passive gate correction prepared; 0246 restart trace recovered — 2026-11-20
 
 0246 first boot recovered after replug as device090:425057 retained bytes,
