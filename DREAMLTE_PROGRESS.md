@@ -36,9 +36,12 @@ SET_DPPULLUP_DISABLE before RUN_STOP in gadget_pullup(true), which clears this
 bit. Do not repeat0249's startup change. Next investigate why the host/MUIC
 path does not generate reset/connect until replug. Existing passive HSI2C
 register snapshots are zero and do not reveal MAX77865 CONTROL1 route; no I2C
-transaction has been attempted. Any next probe needs source-backed clocks,
-pinmux, bounded transfer and read-only route measurement. Keep the USB goal
-active; no protected partition was written.
+transaction has been attempted. The same trace reads GPE5 CON=11000000, so
+pins6/7 are in function1 while the live hsi2c32-bus pinctrl source calls for
+function2. This is a new route-probe lead, not yet proof of the wrong pinmux:
+before making a change, verify the PERIC1 USI13 rate mux and gate, then use a
+bounded read-only MAX77865 CONTROL1 read with saved/restored pin state. Keep
+the USB goal active; no protected partition was written.
 Commits:5dd9275 (0249 change),3cc1593 (compiled USB source hash metadata).
 0248 BOOT remains replaced by0249; no protected partition was written.
 
