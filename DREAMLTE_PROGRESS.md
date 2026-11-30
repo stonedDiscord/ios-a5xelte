@@ -1,5 +1,30 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0248 reliability trial complete: four normal boots succeeded — 2026-11-30
+
+CI46421286388 SUCCESS at source commit2835f3ad4a7f0e3b711d31aa915b69d89b50713b.
+Exact-source verifier PASS: 13 source hashes, 11 linked symbols and123 linked
+diagnostics. Kernel SHA256 039a2302a4c1751cd699ff8d1bf99c2d42d0df7cf1c4e3f2c2217b44ddb39ca1.
+Original-header BOOT image shim/out/dreamlte-xnu-0248.img is18466832 bytes,
+SHA256 2d0aae71e90c33e9f41b8cb5f2514ec800c3db79c95efccd8f2ae266dd12428d.
+Header/load fields, payload suffix and partition-size check PASS.
+
+Authorized BOOT-only upload completed100% and rebooted. Four consecutive
+normal XNU reboots then completed without the observed VM hang. On the first
+boot, the formerly hanging pmap expansion path actually ran the new early
+allocation branch (`early pmap page allocated pa=882bff000`), then page-array
+mapping completed; pmap_startup reported119704 free pages. Later boots also
+completed page-array mapping and reached BSD/USB startup. User confirmed each
+boot reached normal runtime; each required one physical USB replug before the
+host could reconnect. After each replug, USB control transfers, three ICMP
+round trips and identifiable UDP5140 XNU console data passed. Fourth boot
+retained log: research/dreamlte/2026-11-30-0248-fourth-console.log; host
+check result PASS. The separate automatic USB re-enumeration issue remains:
+replug is needed after reboot. User accepts four successful reboot cycles as
+good enough and declares this reliability goal done. No protected partition
+was written.
+
+
 ## 0248 exact CI running; S8 held in Download mode — 2026-11-30
 
 Commit2835f3ad4a7f0e3b711d31aa915b69d89b50713b is pushed to
