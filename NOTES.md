@@ -2,6 +2,28 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0247 XNU boot verified over USB — 2026-11-30
+
+Physical reconnect completed. Host enumerated1209:0001 as device012 at
+13:04:54; kernel identified Sweet iOS (USB Ethernet). Fresh retained-console
+read saved privately as research/dreamlte/2026-11-30-reconnect-console.log,
+424695 bytes. It contains the 0247 MUIC inherited snapshot and poll:
+BUS=00000010, PCLK/SCLK/GPIO=00200000, QCH=003f0003, SYNC=00200000,
+GPE5 CON=11000000 DAT=000000c0 PUD=00000555, and I2C bank values all zero.
+This confirms 0247 accepts the Samsung automatic-gating state and reaches
+peripheral reads. The same log shows VM pmap/frame initialization, IOKit
+lockdown, BSD initialization, USB link events and ongoing ECM frame counts.
+
+Independent host verification PASS from tools/dreamlte-usb-check.py:
+USB control transfers, ECM endpoints, three ICMP request/reply exchanges,
+and 694 bytes of identifiable XNU UDP5140 console text from192.168.7.2.
+Live console capture saved privately as research/dreamlte/2026-11-30-
+reconnect-live-console.log. This is direct evidence that XNU booted on the
+Galaxy S8 and is communicating over USB. Objective requirements are met;
+retain BOOT-only image and protected partitions. Remaining MUIC route values
+are zero/unknown and do not invalidate the verified XNU USB boot.
+
+
 ## 0247 reconnect blocker revalidated — 2026-11-30
 
 Current lsusb and Heimdall checks still find no phone. Kernel journal has no
