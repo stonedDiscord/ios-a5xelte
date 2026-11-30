@@ -1,5 +1,21 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## USB permissions rule prepared — 2026-11-30
+
+Fresh host journal and unrestricted lsusb confirm XNU gadget1209:0001
+on the connected S8. Direct retained-console and USB-check reads fail with
+EACCES; no new runtime console recovered and no phone write performed.
+CI44745843078 is now confirmed completed/success at exact e184ca877437071381f2e813e3f61ad23421690e.
+Artifact preparation resumed, but download/verification/packaging completion
+is not established; inspect its process and private output before restarting.
+User says sudo is unavailable to the agent and will apply a udev rule.
+Prepared tools/70-dreamlte-usb.rules for workstation user s, scoped to
+XNU1209:0001 and Samsung Download04e8:685d. Next: user installs/reloads and
+triggers the rule; verify device permissions, recover current retained
+console, finish exact0247 artifact validation, then authorized BOOT trial.
+Boot reliability and automatic USB attachment remain unverified.
+
+
 ## 0247 exact CI active — 2026-11-20
 
 CI44745843078 in_progress at e184ca877437071381f2e813e3f61ad23421690e;

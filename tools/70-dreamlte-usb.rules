@@ -1,0 +1,5 @@
+# Galaxy S8 XNU bring-up: allow the local workstation user to use PyUSB
+# and Heimdall. Install in /etc/udev/rules.d/ and reload/trigger USB rules.
+# OWNER is this workstation's user; change it for another workstation.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1209", ATTR{idProduct}=="0001", OWNER="s", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04e8", ATTR{idProduct}=="685d", OWNER="s", MODE="0660", TAG+="uaccess"
