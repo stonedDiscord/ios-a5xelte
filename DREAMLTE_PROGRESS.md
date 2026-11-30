@@ -1,5 +1,25 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0247 USB boot verification waiting on physical reconnect — 2026-11-30
+
+Revalidated after the previous turn: host lsusb has no phone; kernel journal
+ends with USB port power-cycle and repeated enumeration failures (-71) at
+12:10:20. No Heimdall or USB recovery process remains live. The authorized
+0247 image was uploaded to BOOT, but the handset has not enumerated since
+host usbreset, so no claim that 0247 ran is supported. Preserve the completed
+BOOT write; next verify fresh USB identity after physical cable reconnect.
+If1209:0001 appears, recover EP0 retained console and ECM traffic; if
+04e8:685d appears, inspect Download mode and boot the already-installed BOOT
+image using a validated reboot path. Do not infer state from the old0246 log.
+
+0246 retained log explains the specific0247 fix: SYNC=00200000 means
+CG_VAL=1, MANUAL=0, AUTOMATIC_CLKGATING=0; 0246 rejects because it demands
+MANUAL=1. 0247's Samsung-source-backed predicate accepts CG_VAL=1 with
+MANUAL=1 or automatic gating disabled. Expected hardware evidence is new
+GPIO bank configuration and bounded I2C status/config reads, or a more precise
+refusal. Route and automatic USB attach remain unknown until that trial.
+
+
 ## 0247 BOOT uploaded; USB recovery needed — 2026-11-30
 
 Recovered current0246 retained console (425695 bytes) after udev permissions
