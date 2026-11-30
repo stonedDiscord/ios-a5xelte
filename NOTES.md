@@ -2,6 +2,20 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0248 exact CI running; S8 held in Download mode — 2026-11-30
+
+Commit2835f3ad4a7f0e3b711d31aa915b69d89b50713b is pushed to
+build/dreamlte-bringup. Exact workflow run46421286388 is in_progress on
+macos-15-intel; Build step active, no outcome yet. Preparation process8904
+waits on this exact run, downloads kernel and buildtree, verifies all seven
+compiled source hashes plus linked symbols/diagnostics, and packages the
+original-header BOOT candidate without flashing. Local pmap_data.c ARM64
+object compile succeeded; symbol check shows imports to pmap_next_page,
+dreamlte_pmap_array_mapping and vm_page_stolen_count. New patch applies
+cleanly. Device currently enumerates04e8:685d and Heimdall detects Download;
+0247 hang report was `DREAMLTE VM: tt page alloc begin`. No0248 flash yet.
+
+
 ## 0248 early page-table allocation fix prepared — 2026-11-30
 
 After the verified0247 USB boot, an authorized normal USB reboot was
