@@ -2,6 +2,16 @@
 
 ## 0250 delayed cold attach retry prepared — 2026-11-30
 
+Follow-up: user restarted into a fresh Download enumeration (host address21).
+PIT read succeeded. The agent then incorrectly attempted a new protocol
+handshake after print-pit --no-reboot instead of immediately using --resume;
+the handshake failed, and a subsequent --resume timed out at BeginSession.
+No upload began. This establishes a host session-handling mistake, not a
+failure of0250. On the next fresh Download enumeration, directly run
+heimdall flash --BOOT shim/out/dreamlte-xnu-0250b.img, without a prior PIT
+session. The known S8 BOOT partition name and candidate are already verified.
+User has been asked to restart Download mode again, leaving USB connected.
+
 Read the current retained console while the S8 enumerated as XNU after the
 user's earlier cable replug. Its startup again reached the normal USB gadget
 path, emitted initial U0/RX_DET/U3 link events without a bus reset, and later

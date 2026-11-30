@@ -4,6 +4,12 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+Latest: fresh Download address21 responded to PIT read. Agent then omitted
+--resume after print-pit --no-reboot, disrupting the session; subsequent
+resume timed out before upload. No BOOT bytes written. Await another fresh
+Download restart, then directly flash verified0250b with --BOOT, without
+starting a separate PIT session first. See DREAMLTE_PROGRESS.md.
+
 See the latest DREAMLTE_PROGRESS.md entry. 0249's VBUS-valid preassertion did
 not fix cold attach and conflicts with the pinned Samsung pull-up sequence.
 Current retained logs show initial U0/RX_DET/U3 without reset/EP0, then normal
