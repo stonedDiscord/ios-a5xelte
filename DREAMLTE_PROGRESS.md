@@ -45,9 +45,16 @@ stock BOOT header metadata. Candidate size18466832, SHA256
 the40MiB BOOT partition. Packaging checks confirm stock ramdisk, second,
 DTBH, addresses, page/name/cmdline metadata are preserved and the payload is
 the kernel suffix with startup_debug=1 dreamlteusb=2. Next use the XNU USB
-reboot control endpoint to enter Download mode, then do the explicitly
-authorized BOOT-only upload. The cable must remain untouched during the cold
-attach check. No protected partition was touched.
+reboot control endpoint successfully entered Download mode and the host saw
+04e8:685d without cable movement. Heimdall detects the handset, but its initial
+bulk protocol transfer times out before PIT or partition upload begins. A
+fresh Heimdall attempt and host USB port reset produce the same result. No
+image bytes were written; BOOT remains0249. The handset currently identifies
+as Samsung "Gadget Serial" Download mode. Next the user needs to power-cycle
+the S8 back into Download mode, as the current bootloader USB session is not
+responding to Heimdall. Once PIT communication works, flash only BOOT and
+verify the 0250 cold attach without moving the cable after boot. No protected
+partition was touched.
 
 ## Automatic USB cold attach investigation — 2026-11-30
 

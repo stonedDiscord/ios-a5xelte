@@ -18,11 +18,13 @@ flag. Fixed the model; CI46444911105 passed build/profile/LSE checks and the
 exact artifact verifier passes13 source files,11 symbols and128 diagnostics.
 Prepared original-header candidate shim/out/dreamlte-xnu-0250b.img, size
 18466832, SHA256 3660f9c44208f12ceafe2ea7729695ca8417d47a131e11c5f55bab13af964304.
-Next reboot to Download, flash BOOT only, and verify USB identity with the cable
-untouched. Commits5dd9275 and3cc1593 remain pushed to build/dreamlte-bringup.
-No protected partition was touched.
-Commits5dd9275 and3cc1593 remain pushed to build/dreamlte-bringup. No
-protected partition was touched.
+The XNU reboot endpoint entered Download mode and host saw04e8:685d without
+cable movement, but Heimdall's initial bulk handshake times out before PIT or
+any partition write. A second attempt and host USB reset had the same result;
+BOOT remains0249. The handset reports Samsung "Gadget Serial" Download mode.
+Next user power-cycle to Download mode, then flash BOOT only and verify cold
+attach without cable movement. Commits5dd9275 and3cc1593 remain pushed to
+build/dreamlte-bringup. No protected partition was touched.
 
 ## 0248 reliability trial complete: four normal boots succeeded — 2026-11-30
 
