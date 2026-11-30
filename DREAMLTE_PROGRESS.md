@@ -23,6 +23,21 @@ normal reboot with the USB cable left attached. Do not claim fixed until the
 host sees1209:0001 and EP0/ECM checks pass without replug. Keep this USB goal
 active until then.
 
+0249 exact CI46429530007 SUCCESS at source commit5dd92755ba687233cb1d57573cc5fbea72b22406. Exact-source verifier PASS for13 source files,
+11 linked symbols and123 diagnostics; kernel SHA256
+7d41a195dadff0aec6695d878c6a7998264557d522aec5f84c59bcfd4b28e2df.
+Original-header candidate shim/out/dreamlte-xnu-0249.img passed header,
+append and partition-fit checks; size18466832, SHA256
+8ce8765ace3f31f2469d5798e3dd6ec5b1f35e50a1982f502c60f615ac20ddb4. The
+image was uploaded BOOT-only; Heimdall reported100% and reboot. With the
+cable left untouched for60seconds, host saw no1209:0001. The host saw a
+transient04e8:685d Download-mode device for22seconds, then disconnect; it is
+now absent and Heimdall cannot detect it. This trial does not prove the kernel
+reached USB startup and does not fix the goal. Awaiting the exact last screen
+line to identify its boot phase before selecting the next experiment.
+Commits:5dd9275 (0249 change),3cc1593 (compiled USB source hash metadata).
+0248 BOOT remains replaced by0249; no protected partition was written.
+
 ## 0248 reliability trial complete: four normal boots succeeded — 2026-11-30
 
 CI46421286388 SUCCESS at source commit2835f3ad4a7f0e3b711d31aa915b69d89b50713b.
