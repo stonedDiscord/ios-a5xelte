@@ -1,5 +1,5 @@
 {
-  "description": "DREAMLTE0247 recognizes Samsung manual and automatic held-on gate semantics in passive MUIC preflight; no clock writes or I2C traffic.",
+  "description": "DREAMLTE0248 allocates page-table backing from the bootstrap physical-page cursor while vm_page_bootstrap maps the vm_page array, avoiding a wait on free queues that are not initialized yet.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
@@ -12,7 +12,8 @@
     "osfmk/kern/startup.c": "5bc0412005db2e01573baf5e094d6cfc72508cb5f9552eab39a688334c2c5469",
     "osfmk/vm/vm_resident.c": "7e21de2b99db24fb73e8cef9d290066704397cae66310e32422b19890e9a2f11",
     "osfmk/vm/vm_init.c": "c3b729b905ac311814707a8ce3fdfa26edee831ad2ef414de18d59e77c730c12",
-    "osfmk/arm/pmap/pmap.c": "164beeb24de9100f3adecb89bb0c0111c134c003157ca2189b3f6b5089700f41"
+    "osfmk/arm/pmap/pmap.c": "164beeb24de9100f3adecb89bb0c0111c134c003157ca2189b3f6b5089700f41",
+    "osfmk/arm/pmap/pmap_data.c": "f2b8a9dabc22de7036abccc48a7843e8501d00267173a7199029a36a85953f60"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -136,7 +137,8 @@
     "DREAMLTE VM: expand pte init begin",
     "DREAMLTE VM: expand pte init returned; translate begin",
     "DREAMLTE VM: expand publish ttep=%p pa=%llx",
-    "DREAMLTE VM: expand complete"
+    "DREAMLTE VM: expand complete",
+    "DREAMLTE VM: early pmap page allocated pa="
   ],
   "symbols": [
     "_dreamlte_log_cursor",

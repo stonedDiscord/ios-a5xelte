@@ -2,6 +2,39 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0248 early page-table allocation fix prepared — 2026-11-30
+
+After the verified0247 USB boot, an authorized normal USB reboot was
+acknowledged but did not re-enumerate within45s. User observed exact display:
+`DREAMLTE VM: tt page alloc begin`; the phone remained there until the user
+power-cycled to Download mode. Heimdall now detects04e8:685d. This places the
+intermittent hang in kernel page-table expansion during vm_page-array setup,
+before USB init, rather than in the USB attach loop.
+
+Source ordering establishes the wait hazard: vm_page_bootstrap invokes
+pmap_startup to map/initialize the vm_page array; pmap_steal_memory_internal
+sets dreamlte_pmap_array_mapping while pmap_enter may expand its kernel pmap.
+Normal pmap_pages_alloc_zeroed then calls vm_page_grab/VM_PAGE_WAIT, but free
+queues are not populated until pmap_startup has finished this array setup.
+The observed `tt page alloc begin` is immediately before this allocator call.
+A successful 0247 trace shows the array completing and then reports119703
+free pages; that later count cannot establish which free queues existed at the
+failed checkpoint.
+
+Prepared overlay0248: only while DREAMLTE is mapping the vm_page array, page
+table backing now comes from pmap_next_page's bootstrap physical cursor,
+which advances the same allocator used by the array mapping. The consumed
+page is excluded from later managed-page initialization and added to the
+stolen-page count. All other pmap allocations retain the normal VM allocator.
+This is a source-backed fix for the observed early wait; runtime verification
+is pending. Local ARM64 object compile PASS with 0 errors; object imports
+pmap_next_page, dreamlte_pmap_array_mapping and vm_page_stolen_count. Overlay
+applies cleanly to pinned XNU and matches compiled pmap_data.c. Profile now
+stages169 patches. Next: commit/push, exact DREAMLTE CI verification, package
+0248, BOOT-only trial from current Download mode, then verify USB and repeated
+normal reboot outcomes. Protected partitions remain untouched.
+
+
 ## 0247 XNU boot verified over USB — 2026-11-30
 
 Physical reconnect completed. Host enumerated1209:0001 as device012 at

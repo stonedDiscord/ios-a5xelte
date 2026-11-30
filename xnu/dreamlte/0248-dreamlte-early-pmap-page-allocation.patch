@@ -1,0 +1,42 @@
+--- a/osfmk/arm/pmap/pmap_data.c
++++ b/osfmk/arm/pmap/pmap_data.c
+@@ -39,6 +39,10 @@
+ #include <vm/vm_pageout.h>
+ 
+ #include <arm/pmap/pmap_internal.h>
++
++#if defined(DREAMLTE)
++extern boolean_t dreamlte_pmap_array_mapping;
++#endif
+ 
+ /**
+  * Physical Page Attribute Table.
+@@ -1307,6 +1311,28 @@
+ #else /* XNU_MONITOR */
+ 	vm_page_t mem = VM_PAGE_NULL;
+ 	thread_t self = current_thread();
++#if defined(DREAMLTE)
++	/*
++	 * vm_page_bootstrap maps the vm_page array before it initializes the
++	 * VM free queues. If pmap_enter needs a new translation table while
++	 * mapping that array, vm_page_grab() can wait forever for a page that
++	 * this same bootstrap has not released yet. Consume an early physical
++	 * page from the bootstrap allocator instead; pmap_startup will then skip
++	 * it when it builds the managed vm_page array.
++	 */
++	if (dreamlte_pmap_array_mapping && size == PAGE_SIZE) {
++		ppnum_t pnum;
++		if (!pmap_next_page(&pnum)) {
++			return KERN_RESOURCE_SHORTAGE;
++		}
++		*pa = (pmap_paddr_t)ptoa(pnum);
++		vm_page_stolen_count++;
++		bzero((void *)phystokv(*pa), size);
++		kprintf("DREAMLTE VM: early pmap page allocated pa=%llx\n",
++		    (unsigned long long)*pa);
++		return KERN_SUCCESS;
++	}
++#endif
+ 
+ 	/**
+ 	 * It's not possible to allocate memory from the VM in a preemption disabled
