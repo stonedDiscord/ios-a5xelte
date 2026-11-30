@@ -1,0 +1,98 @@
+--- a/bsd/dev/sweet_usb.c
++++ b/bsd/dev/sweet_usb.c
+@@ -652,6 +652,11 @@
+ 
+ #define UD_TXQ          32
+ 
++#if defined(DREAMLTE)
++static bool dreamlte_usb_bus_reset_seen;
++static bool dreamlte_usb_cold_retry_done;
++#endif
++
+ static struct {
+ 	vm_offset_t dwc;
+ 	vm_offset_t dma;
+@@ -700,6 +705,43 @@
+ 	thread_block(THREAD_CONTINUE_NULL);
+ }
+ 
++#if defined(DREAMLTE)
++/* Some hosts retain the previous Download-mode port state across the
++ * bootloader-to-XNU handoff and never issue the first bus reset. Give them
++ * one fresh attach after startup if XNU has received no reset yet. This is
++ * the standard DWC3 device Run/Stop disconnect/reconnect sequence; preserve
++ * every other DCTL field and leave the EP0/event setup intact.
++ */
++static void
++dreamlte_usb_cold_attach_retry(void)
++{
++	uint32_t dctl = dwc_rd(DCTL);
++	if (dctl == 0xffffffffu || !(dctl & DCTL_RUN_STOP)) {
++		printf("DREAMLTE USB: cold retry refused DCTL=%08x\n", dctl);
++		return;
++	}
++
++	dwc_wr(DCTL, dctl & ~DCTL_RUN_STOP);
++	unsigned i;
++	for (i = 0; i < 100 && !(dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
++		delay(1000);
++	}
++	if (!(dwc_rd(DSTS) & DSTS_DEVCTRLHLT)) {
++		printf("DREAMLTE USB: cold retry halt timeout DSTS=%08x\n", dwc_rd(DSTS));
++		dwc_wr(DCTL, dctl | DCTL_RUN_STOP);
++		return;
++	}
++
++	ud_sleep_ms(100);
++	dwc_wr(DCTL, dctl | DCTL_RUN_STOP);
++	for (i = 0; i < 500 && (dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
++		delay(1000);
++	}
++	printf("DREAMLTE USB: cold retry restarted DSTS=%08x after %u ms\n",
++	    dwc_rd(DSTS), i);
++}
++#endif
++
+ /* Failure-only snapshot; offsets from pinned Samsung DWC3 core.h.
+  * Preserve the first fault: no controller writes or recovery retries.
+  */
+@@ -1369,6 +1411,7 @@
+ #endif
+ 		if (type == 1) {        /* USB reset */
+ #if defined(DREAMLTE)
++			dreamlte_usb_bus_reset_seen = true;
+ 			dreamlte_reboot_pending = dreamlte_reboot_mode = dreamlte_reboot_delay = 0;
+ #endif
+ 			dwc_wr(DCFG, dwc_rd(DCFG) & ~(0x7fu << 3));
+@@ -1516,6 +1559,16 @@
+ 			printf("SWEET USB: ue0 rx %llu tx %llu frames\n", ud.rx_frames, ud.tx_frames);
+ 		}
+ #if defined(DREAMLTE)
++		if (ticks == 5000 && !dreamlte_usb_cold_retry_done) {
++			dreamlte_usb_cold_retry_done = true;
++			if (!dreamlte_usb_bus_reset_seen && !ud.configured) {
++				printf("DREAMLTE USB: no bus reset after 5s; retrying attach once\n");
++				dreamlte_usb_cold_attach_retry();
++			} else {
++				printf("DREAMLTE USB: cold retry skipped reset=%u configured=%u\n",
++				    dreamlte_usb_bus_reset_seen, ud.configured);
++			}
++		}
+ 		if (dreamlte_reboot_delay && --dreamlte_reboot_delay == 0) {
+ 			unsigned mode = dreamlte_reboot_mode;
+ 			dreamlte_reboot_mode = 0;
+@@ -1723,10 +1776,10 @@
+ #endif
+ 
+ #if defined(DREAMLTE)
+-	/* Assert VBUS valid before RUN_STOP so the initial PHY negotiation
+-	 * starts with the same signal state used by the successful replug. */
+-	if (dreamlte_usb_dp_pullup(true)) {
+-		printf("DREAMLTE USB: start VBUS-valid readback failed\n");
++	/* Samsung gadget_pullup(is_on): disable DP pull-up before RUN_STOP.
++	 * Preserve the existing session-valid setup before endpoint commands. */
++	if (dreamlte_usb_dp_pullup(false)) {
++		printf("DREAMLTE USB: start DP pullup readback failed\n");
+ 		return;
+ 	}
+ #endif

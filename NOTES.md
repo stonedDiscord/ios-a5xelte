@@ -4,24 +4,18 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
-See the latest DREAMLTE_PROGRESS.md entry. 0249 sets PHYUTMI.VBUSVLDEXT
-before DWC3 RUN_STOP to test whether the cold PHY startup needs the signal
-state reached after a successful cable replug. Exact CI46429530007 passed;
-source verification covered13 files,11 symbols and123 diagnostics. Verified
-original-header BOOT candidate SHA256:
-8ce8765ace3f31f2469d5798e3dd6ec5b1f35e50a1982f502c60f615ac20ddb4.
-0249 was uploaded BOOT-only. Without cable movement, no USB identity appeared
-for60seconds; Download ID04e8:685d appeared for22seconds then disconnected.
-One diagnostic replug restored XNU1209:0001. The retained log
-research/dreamlte/2026-11-30-0249-post-replug-console.log proves BSD/USB
-startup: before replug, DWC3 emitted U0, RX_DET, U3 and stayed there without
-reset/connect or EP0; after replug it reset, connected high speed and serviced
-EP0. USB control transfers, three pings and identifiable UDP console text
-passed. VBUS-valid preassertion did not fix cold attach, and differs from
-pinned Samsung gadget_pullup(true), which clears the bit before RUN_STOP. Next
-inspect the MAX77865 MUIC route with a bounded source-backed read-only I2C
-probe. Keep the goal active. Commits5dd9275 and3cc1593 are pushed to
-build/dreamlte-bringup; no protected partition was written.
+See the latest DREAMLTE_PROGRESS.md entry. 0249's VBUS-valid preassertion did
+not fix cold attach and conflicts with the pinned Samsung pull-up sequence.
+Current retained logs show initial U0/RX_DET/U3 without reset/EP0, then normal
+high-speed enumeration after a host port reset. Prepared0250 restores the
+Samsung pre-RUN_STOP sequence and, only if no reset/configuration has arrived
+after five seconds, pulses DWC3 Run/Stop once (100ms off) to present a fresh
+attach. Local patch application and USB host/DP/MUIC preflight checks pass;
+profile stages171 patches. Current phone is still running0249 after its prior
+replug;0250 is not yet built or flashed. Next exact CI, BOOT package, BOOT-only
+trial with cable untouched, then verify USB identity and retained console.
+Commits5dd9275 and3cc1593 remain pushed to build/dreamlte-bringup. No
+protected partition was touched.
 
 ## 0248 reliability trial complete: four normal boots succeeded — 2026-11-30
 

@@ -1,5 +1,37 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0250 delayed cold attach retry prepared — 2026-11-30
+
+Read the current retained console while the S8 enumerated as XNU after the
+user's earlier cable replug. Its startup again reached the normal USB gadget
+path, emitted initial U0/RX_DET/U3 link events without a bus reset, and later
+enumerated only after the host reset the port. This matches the 0249 cold
+attach failure; the current capture is post-replug evidence and does not prove
+automatic attach. The first five seconds are a reasonable bounded retry point
+because the observed cold startup otherwise remains without reset or EP0
+traffic for much longer.
+
+Prepared overlay0250: restore Samsung's documented DP-pull-up-disabled
+ordering before DWC3 RUN_STOP (reverting 0249's failed VBUS-valid preassertion).
+If the event thread has seen neither a USB bus reset nor device configuration
+after five seconds, it performs one DWC3 Run/Stop disconnect for100ms and
+restarts with all other DCTL fields preserved. If reset/configuration has
+started, it skips the pulse. This tests a host-visible software reconnect
+after the bootloader-to-XNU handoff without changing MUIC routes, clocks,
+protected partitions or endpoint state. The draft HSI2C route helper remains
+unused: its arbitrary clock-rate assumption and GPE5 pin switching are not
+safe for hardware use without first reading the effective PERIC1/USI13 clock
+configuration.
+
+Local patch apply/check PASS against 0249 source; resulting file matches the
+prepared candidate. DREAMLTE USB host source harness PASS, DP/startup source
+checks PASS, and MUIC preflight modeled checks PASS (23,328 combinations).
+Profile stages171 patches. The S8 is currently enumerated as XNU on the
+0249 BOOT after its earlier cable replug; 0250 has not been built or flashed.
+Next: commit/push, run exact DREAMLTE CI source verification, package the
+original-header BOOT image, then perform the authorized BOOT-only trial and
+verify identity without moving the cable. No protected partition was touched.
+
 ## Automatic USB cold attach investigation — 2026-11-30
 
 The current active goal is to enumerate XNU USB after reboot without a cable

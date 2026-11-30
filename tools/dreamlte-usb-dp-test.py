@@ -41,7 +41,10 @@ with tempfile.TemporaryDirectory() as d:
  p=pathlib.Path(d);(p/'test.c').write_text(code)
  subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Werror',str(p/'test.c'),'-o',str(p/'test')],check=True)
  subprocess.run([str(p/'test')],check=True,stdout=subprocess.DEVNULL)
-startup=function('sweet_usb_gadget_start');assert startup.index('dreamlte_usb_resources()')<startup.index('dreamlte_usb_dp_pullup(true)')<startup.index('dwc_wr(DCTL, dwc_rd(DCTL) | DCTL_RUN_STOP)')
+startup=function('sweet_usb_gadget_start');assert startup.index('dreamlte_usb_resources()')<startup.index('dreamlte_usb_dp_pullup(false)')<startup.index('dwc_wr(DCTL, dwc_rd(DCTL) | DCTL_RUN_STOP)')
 event=function('ud_event');reset=event[event.index('if (type == 1)'):event.index('else if (type == 2)')];assert reset.index('dwc_wr(DCFG')<reset.index('dreamlte_usb_dp_pullup(true)')
 connect=event[event.index('else if (type == 2)'):event.index('else if (type == 0)')];assert 'speed == 0 && dreamlte_usb_dp_pullup(false)' in connect
-print('PASS: actual DP helper131072 preservation cases, invalid/mismatch refusal and source-backed reset/connect/start placement')
+retry=function('dreamlte_usb_cold_attach_retry');assert 'dctl & ~DCTL_RUN_STOP' in retry and 'dctl | DCTL_RUN_STOP' in retry and 'ud_sleep_ms(100)' in retry
+thread=function('ud_thread');assert 'ticks == 5000' in thread and '!dreamlte_usb_bus_reset_seen && !ud.configured' in thread and 'dreamlte_usb_cold_attach_retry()' in thread
+assert thread.index('dreamlte_usb_cold_attach_retry()')>thread.index('ud_event(ev)')
+print('PASS: actual DP helper131072 preservation cases, Samsung startup sequence, and one-shot delayed cold attach retry')
