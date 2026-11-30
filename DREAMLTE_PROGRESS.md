@@ -32,10 +32,22 @@ CI46441108865 compiled the kernel successfully, then profile verification
 failed because the existing reboot-test C model did not declare the new
 reset-tracking flag. Added the missing model state; reboot and cold-attach
 checks now pass locally. This was a harness failure, not a kernel compile
-error. Next: commit/push the harness fix, rerun exact DREAMLTE CI source
-verification, package the
-original-header BOOT image, then perform the authorized BOOT-only trial and
-verify identity without moving the cable. No protected partition was touched.
+error. CI46444911105 then passed build, DREAMLTE profile verification and
+ARMv8.0 compatibility. Exact artifact verifier PASS with13 source files,
+11 linked symbols and128 diagnostics; kernel SHA256
+22767e7fddec357f11834739feb44096865d7313414482dd81fa37ff155da234. Updated
+the local verifier source manifest for the actual 0250 USB source and added
+the cold-retry diagnostics; exact-source verifier now passes.
+
+Packaged shim/out/dreamlte-xnu-0250b.img from the CI kernel, saved S8 ADT and
+stock BOOT header metadata. Candidate size18466832, SHA256
+3660f9c44208f12ceafe2ea7729695ca8417d47a131e11c5f55bab13af964304; it fits
+the40MiB BOOT partition. Packaging checks confirm stock ramdisk, second,
+DTBH, addresses, page/name/cmdline metadata are preserved and the payload is
+the kernel suffix with startup_debug=1 dreamlteusb=2. Next use the XNU USB
+reboot control endpoint to enter Download mode, then do the explicitly
+authorized BOOT-only upload. The cable must remain untouched during the cold
+attach check. No protected partition was touched.
 
 ## Automatic USB cold attach investigation — 2026-11-30
 

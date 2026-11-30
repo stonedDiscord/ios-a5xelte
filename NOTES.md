@@ -14,9 +14,13 @@ attach. Local patch application and USB host/DP/MUIC preflight checks pass;
 profile stages171 patches. Current phone is still running0249 after its prior
 replug;0250 is not flashed. CI46441108865 compiled the kernel but profile
 verification failed because the reboot-test C model omitted the new reset
-flag. The model is fixed and reboot/DP checks now pass locally. Next rerun exact
-CI, package BOOT, perform the BOOT-only trial with cable untouched, then verify
-USB identity and retained console.
+flag. Fixed the model; CI46444911105 passed build/profile/LSE checks and the
+exact artifact verifier passes13 source files,11 symbols and128 diagnostics.
+Prepared original-header candidate shim/out/dreamlte-xnu-0250b.img, size
+18466832, SHA256 3660f9c44208f12ceafe2ea7729695ca8417d47a131e11c5f55bab13af964304.
+Next reboot to Download, flash BOOT only, and verify USB identity with the cable
+untouched. Commits5dd9275 and3cc1593 remain pushed to build/dreamlte-bringup.
+No protected partition was touched.
 Commits5dd9275 and3cc1593 remain pushed to build/dreamlte-bringup. No
 protected partition was touched.
 
