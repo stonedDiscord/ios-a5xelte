@@ -2,6 +2,18 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0247 reconnect blocker revalidated — 2026-11-30
+
+Current lsusb and Heimdall checks still find no phone. Kernel journal has no
+USB events after the 12:10:20 host power-cycle failures; no process or device
+session remains live to poll. This is the third consecutive check after the
+0247 BOOT upload with the same missing physical USB enumeration. Host-side
+commands cannot identify whether the phone is powered, in Download, or running
+XNU while it does not enumerate. User needs to physically reconnect the cable
+(or power-cycle the S8) to restore evidence. Preserve installed BOOT; do not
+restore Android. On return, immediately classify1209:0001 versus04e8:685d.
+
+
 ## 0247 USB boot verification waiting on physical reconnect — 2026-11-30
 
 Revalidated after the previous turn: host lsusb has no phone; kernel journal
