@@ -27,8 +27,13 @@ Local patch apply/check PASS against 0249 source; resulting file matches the
 prepared candidate. DREAMLTE USB host source harness PASS, DP/startup source
 checks PASS, and MUIC preflight modeled checks PASS (23,328 combinations).
 Profile stages171 patches. The S8 is currently enumerated as XNU on the
-0249 BOOT after its earlier cable replug; 0250 has not been built or flashed.
-Next: commit/push, run exact DREAMLTE CI source verification, package the
+0249 BOOT after its earlier cable replug; 0250 has not been flashed.
+CI46441108865 compiled the kernel successfully, then profile verification
+failed because the existing reboot-test C model did not declare the new
+reset-tracking flag. Added the missing model state; reboot and cold-attach
+checks now pass locally. This was a harness failure, not a kernel compile
+error. Next: commit/push the harness fix, rerun exact DREAMLTE CI source
+verification, package the
 original-header BOOT image, then perform the authorized BOOT-only trial and
 verify identity without moving the cable. No protected partition was touched.
 

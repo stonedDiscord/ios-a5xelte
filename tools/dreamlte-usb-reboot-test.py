@@ -25,6 +25,7 @@ static uint8_t dma[512];
 static struct { uintptr_t dma; bool data_in,configured; unsigned data_alt,state; void *lock; bool tx_busy; } ud;
 static uint8_t ud_dev_desc[1],ud_cfg_desc[1];
 static unsigned dreamlte_reboot_pending,dreamlte_reboot_mode,dreamlte_reboot_delay,stalled,starts;
+static bool dreamlte_usb_bus_reset_seen;
 #define DSTS 0
 #define EP_RX 2
 #define EP_TX 3

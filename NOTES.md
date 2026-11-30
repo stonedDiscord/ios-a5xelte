@@ -12,8 +12,11 @@ Samsung pre-RUN_STOP sequence and, only if no reset/configuration has arrived
 after five seconds, pulses DWC3 Run/Stop once (100ms off) to present a fresh
 attach. Local patch application and USB host/DP/MUIC preflight checks pass;
 profile stages171 patches. Current phone is still running0249 after its prior
-replug;0250 is not yet built or flashed. Next exact CI, BOOT package, BOOT-only
-trial with cable untouched, then verify USB identity and retained console.
+replug;0250 is not flashed. CI46441108865 compiled the kernel but profile
+verification failed because the reboot-test C model omitted the new reset
+flag. The model is fixed and reboot/DP checks now pass locally. Next rerun exact
+CI, package BOOT, perform the BOOT-only trial with cable untouched, then verify
+USB identity and retained console.
 Commits5dd9275 and3cc1593 remain pushed to build/dreamlte-bringup. No
 protected partition was touched.
 
