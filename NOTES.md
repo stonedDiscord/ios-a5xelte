@@ -2,6 +2,37 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0247 BOOT uploaded; USB recovery needed — 2026-11-30
+
+Recovered current0246 retained console (425695 bytes) after udev permissions
+became effective. It proves VM pmap startup, frame initialization, zone and
+vm_object bootstrap, IOKit initialization/lockdown, BSD initialization and
+running USB ECM traffic. Later polls show DSTS link/speed values and repeated
+MUIC refusal despite BUS=10, all three PCLK/SCLK/GPIO gates=00200000,
+QCH=003f0003 and SYNC=00200000. The screenshot era's VM-stall concern does not
+apply to this boot; guarded route inspection remains unresolved.
+
+Exact CI44745843078 at e184ca877437071381f2e813e3f61ad23421690e reports
+success. Only xnu-kernel-macos-15-intel artifact exists; buildtree artifact
+is absent, so local dreamlte-verify-ci could not complete its source-hash
+check. GitHub's DREAMLTE profile verification step passed. Downloaded kernel
+matches artifact SHA256 e357fbb51ef710bdd1f4a5442397c33eae0b4e671d8a951f7f18bb19e3d8942e;
+profile says dreamlte. Rebuilt loader and packed shim/out/dreamlte-xnu-0247.img
+with exact stock BOOT header fields preserved, payload suffix and 40MiB fit
+PASS; image is 18466832 bytes, SHA256 eea40e4ebdbe1f2426a218573334330fe11af363f4656db45288fb1f62efa02b.
+
+USB reboot/download protocol verified; Heimdall detected Download mode.
+BOOT-only Heimdall upload reached100% and printed BOOT upload successful.
+It was issued with --no-reboot, leaving phone in Download mode. Subsequent
+resume/reflash handshake attempts failed. A host usbreset then left the S8
+unresponsive to enumeration (kernel -71); no evidence yet that0247 executed.
+No other partition was written. Next: physical cable replug; detect XNU or
+Download; recover retained console if XNU or restart by flashing the same
+verified BOOT image with normal reboot if still in Download. No Android
+restore. Automatic attach/MUIC route fix and successful0247 execution remain
+unverified.
+
+
 ## USB permissions rule prepared — 2026-11-30
 
 Fresh host journal and unrestricted lsusb confirm XNU gadget1209:0001
