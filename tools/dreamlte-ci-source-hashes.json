@@ -81,7 +81,7 @@
     "DREAMLTE VM: frame init i=",
     "DREAMLTE VM: frame init done count=",
     "DREAMLTE USB: DP pullup %u UTMI=",
-    "DREAMLTE USB: start DP pullup readback failed",
+    "DREAMLTE USB: start VBUS-valid readback failed",
     "DREAMLTE USB: reset DP pullup readback failed",
     "DREAMLTE USB: connect DP pullup readback failed",
     "DREAMLTE VM: pmap enter count=%u va=%p pa=%p",

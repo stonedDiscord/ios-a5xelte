@@ -1,5 +1,28 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## Automatic USB cold attach investigation — 2026-11-30
+
+The current active goal is to enumerate XNU USB after reboot without a cable
+replug. All four 0248 boots reached XNU runtime, but each required a replug.
+Their retained traces share the same sequence: before RUN_STOP, PHYUTMI is
+0x460 (VBUSVLDEXT bit9 clear); the initial connection completes at full speed
+(DSTS speed1), enters RX_DET then U3, and receives no EP0 setup requests. After
+the cable replug, the host resets the controller, connect-done reports
+high-speed (speed0), and EP0 enumeration proceeds. This is direct runtime
+evidence; the explanation that cold PHY signaling causes the fallback remains
+a hypothesis.
+
+Prepared overlay0249 to set the already-used, readback-checked
+PHYUTMI.VBUSVLDEXT bit9 before DWC3 RUN_STOP. This changes no other PHY bits,
+clock, MUIC route, endpoints or partitions. It tests whether starting with
+the signal already asserted allows first-try high-speed negotiation. Local
+0248-source patch application, the 131072-case DP field-preservation test and
+the DREAMLTE USB host-wrapper test pass. Physical validation requires exact
+CI build, original-header BOOT packaging, authorized BOOT-only upload, then a
+normal reboot with the USB cable left attached. Do not claim fixed until the
+host sees1209:0001 and EP0/ECM checks pass without replug. Keep this USB goal
+active until then.
+
 ## 0248 reliability trial complete: four normal boots succeeded — 2026-11-30
 
 CI46421286388 SUCCESS at source commit2835f3ad4a7f0e3b711d31aa915b69d89b50713b.

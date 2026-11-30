@@ -1,0 +1,16 @@
+--- a/bsd/dev/sweet_usb.c
++++ b/bsd/dev/sweet_usb.c
+@@ -1579,9 +1579,9 @@
+ 
+ #if defined(DREAMLTE)
+-	/* Samsung gadget_pullup(is_on): disable DP pull-up before RUN_STOP.
+-	 * Preserve the existing session-valid setup before endpoint commands. */
+-	if (dreamlte_usb_dp_pullup(false)) {
+-		printf("DREAMLTE USB: start DP pullup readback failed\n");
++	/* Assert VBUS valid before RUN_STOP so the initial PHY negotiation
++	 * starts with the same signal state used by the successful replug. */
++	if (dreamlte_usb_dp_pullup(true)) {
++		printf("DREAMLTE USB: start VBUS-valid readback failed\n");
+ 		return;
+ 	}
+ #endif
