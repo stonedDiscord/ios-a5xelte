@@ -12,29 +12,33 @@ high-speed (speed0), and EP0 enumeration proceeds. This is direct runtime
 evidence; the explanation that cold PHY signaling causes the fallback remains
 a hypothesis.
 
-Prepared overlay0249 to set the already-used, readback-checked
-PHYUTMI.VBUSVLDEXT bit9 before DWC3 RUN_STOP. This changes no other PHY bits,
-clock, MUIC route, endpoints or partitions. It tests whether starting with
-the signal already asserted allows first-try high-speed negotiation. Local
-0248-source patch application, the 131072-case DP field-preservation test and
-the DREAMLTE USB host-wrapper test pass. Physical validation requires exact
-CI build, original-header BOOT packaging, authorized BOOT-only upload, then a
-normal reboot with the USB cable left attached. Do not claim fixed until the
-host sees1209:0001 and EP0/ECM checks pass without replug. Keep this USB goal
-active until then.
-
-0249 exact CI46429530007 SUCCESS at source commit5dd92755ba687233cb1d57573cc5fbea72b22406. Exact-source verifier PASS for13 source files,
+0249 attempted to set PHYUTMI.VBUSVLDEXT bit9 before DWC3 RUN_STOP. Exact
+CI46429530007 SUCCESS at source commit5dd92755ba687233cb1d57573cc5fbea72b22406. Exact-source verifier PASS for13 source files,
 11 linked symbols and123 diagnostics; kernel SHA256
 7d41a195dadff0aec6695d878c6a7998264557d522aec5f84c59bcfd4b28e2df.
 Original-header candidate shim/out/dreamlte-xnu-0249.img passed header,
 append and partition-fit checks; size18466832, SHA256
 8ce8765ace3f31f2469d5798e3dd6ec5b1f35e50a1982f502c60f615ac20ddb4. The
 image was uploaded BOOT-only; Heimdall reported100% and reboot. With the
-cable left untouched for60seconds, host saw no1209:0001. The host saw a
-transient04e8:685d Download-mode device for22seconds, then disconnect; it is
-now absent and Heimdall cannot detect it. This trial does not prove the kernel
-reached USB startup and does not fix the goal. Awaiting the exact last screen
-line to identify its boot phase before selecting the next experiment.
+cable untouched for60seconds the host saw no USB identity; Samsung Download
+ID04e8:685d appeared for22seconds, then disconnected. One diagnostic replug
+restored1209:0001. Retained console
+research/dreamlte/2026-11-30-0249-post-replug-console.log proves0249 reached
+BSD and USB gadget startup. Before replug it emitted link U0, RX_DET and U3,
+then remained in U3 without reset/connect or EP0 requests. After replug it
+received USB reset, connect-done at high speed, and EP0 setup; host USB
+control transfers, three pings, and identifiable XNU UDP console text pass
+in research/dreamlte/2026-11-30-0249-post-replug-live.log.
+
+The 0249 signal hypothesis is disproved: setting VBUSVLDEXT before RUN_STOP
+did not produce host enumeration. Pinned Samsung gadget.c also calls
+SET_DPPULLUP_DISABLE before RUN_STOP in gadget_pullup(true), which clears this
+bit. Do not repeat0249's startup change. Next investigate why the host/MUIC
+path does not generate reset/connect until replug. Existing passive HSI2C
+register snapshots are zero and do not reveal MAX77865 CONTROL1 route; no I2C
+transaction has been attempted. Any next probe needs source-backed clocks,
+pinmux, bounded transfer and read-only route measurement. Keep the USB goal
+active; no protected partition was written.
 Commits:5dd9275 (0249 change),3cc1593 (compiled USB source hash metadata).
 0248 BOOT remains replaced by0249; no protected partition was written.
 

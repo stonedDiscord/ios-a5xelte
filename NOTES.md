@@ -10,12 +10,17 @@ state reached after a successful cable replug. Exact CI46429530007 passed;
 source verification covered13 files,11 symbols and123 diagnostics. Verified
 original-header BOOT candidate SHA256:
 8ce8765ace3f31f2469d5798e3dd6ec5b1f35e50a1982f502c60f615ac20ddb4.
-0249 was uploaded BOOT-only. After reboot, the host saw Download ID
-04e8:685d for22seconds, then disconnect; no XNU1209:0001 appeared during
-60seconds without touching the cable. Heimdall currently cannot detect the
-phone. This does not establish that0249 reached kernel USB startup. The exact
-last screen line is pending; use it to choose the next USB experiment. Keep
-the goal active. Commits5dd9275 and3cc1593 are pushed to
+0249 was uploaded BOOT-only. Without cable movement, no USB identity appeared
+for60seconds; Download ID04e8:685d appeared for22seconds then disconnected.
+One diagnostic replug restored XNU1209:0001. The retained log
+research/dreamlte/2026-11-30-0249-post-replug-console.log proves BSD/USB
+startup: before replug, DWC3 emitted U0, RX_DET, U3 and stayed there without
+reset/connect or EP0; after replug it reset, connected high speed and serviced
+EP0. USB control transfers, three pings and identifiable UDP console text
+passed. VBUS-valid preassertion did not fix cold attach, and differs from
+pinned Samsung gadget_pullup(true), which clears the bit before RUN_STOP. Next
+inspect the MAX77865 MUIC route with a bounded source-backed read-only I2C
+probe. Keep the goal active. Commits5dd9275 and3cc1593 are pushed to
 build/dreamlte-bringup; no protected partition was written.
 
 ## 0248 reliability trial complete: four normal boots succeeded — 2026-11-30
