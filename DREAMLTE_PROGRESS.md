@@ -1,5 +1,19 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0252 pull-up retry prepared — 2026-12-01
+
+The 0251 retained console showed that its five-second DWC3 Run/Stop retry
+executed while the DP pull-up remained asserted, so the host saw no detach and
+still required a physical replug. Overlay0252 adds Samsung's DP-pull-up
+disable before the retry's Run/Stop pulse and reasserts it after restart;
+failure readbacks are logged. The patch applies incrementally after0250 and
+0251. USB host, endpoint, resource, reboot, DP and MUIC source models all pass,
+and `git diff --check` passes. No device flash has been made for0252.
+
+Next run exact DREAMLTE CI, verify the compiled source and package the BOOT-only
+candidate. The S8 remains protected by the BOOT-only authorization; recovery,
+bootloaders, EFS/CPEFS and USERDATA stay untouched.
+
 ## 0250 delayed cold attach retry prepared — 2026-11-30
 
 ## 0251 retry guard corrected — 2026-12-01

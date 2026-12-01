@@ -1,0 +1,26 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 09:22:05.098317370 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 09:16:47.083505871 +0100
+@@ -720,6 +720,12 @@
+ 		return;
+ 	}
+ 
++	/* Make the retry visible to a host that already saw a stale attach:
++	 * Samsung's gadget_pullup(false) clears VBUSVLDEXT before Run/Stop. */
++	if (dreamlte_usb_dp_pullup(false)) {
++		printf("DREAMLTE USB: cold retry pullup-off failed\n");
++		return;
++	}
+ 	dwc_wr(DCTL, dctl & ~DCTL_RUN_STOP);
+ 	unsigned i;
+ 	for (i = 0; i < 100 && !(dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
+@@ -736,6 +742,10 @@
+ 	for (i = 0; i < 500 && (dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
+ 		delay(1000);
+ 	}
++	if (dreamlte_usb_dp_pullup(true)) {
++		printf("DREAMLTE USB: cold retry pullup-on failed\n");
++		return;
++	}
+ 	printf("DREAMLTE USB: cold retry restarted DSTS=%08x after %u ms\n",
+ 	    dwc_rd(DSTS), i);
+ }

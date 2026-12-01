@@ -4,6 +4,12 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+0251 executed its delayed retry but left the DP pull-up asserted, and the host
+still needed the user's physical replug. Prepared overlay0252 to clear the DP
+pull-up before the DWC3 Run/Stop pulse and restore it afterward. All six local
+USB source models plus whitespace checks pass. Next exact CI, artifact
+verification, BOOT-only package and no-replug trial. No0252 flash yet.
+
 0250 post-replug console is decisive: startup received a full-speed reset and
 connect, then stayed unconfigured in U3; the five-second retry skipped because
 `reset=1 configured=0`. Prepared0251 removes the reset requirement and retries
