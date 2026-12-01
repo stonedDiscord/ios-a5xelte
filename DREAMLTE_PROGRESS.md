@@ -3,6 +3,7 @@
 ## 0253 timeout continuation prepared — 2026-12-01
 
 0254 adds a500ms dwell after clearing the DP pull-up, before Run/Stop, to let USB hubs observe the detached state. All six local USB models pass.
+Exact CI46626987820 passed. Artifact verification passes13 source files,11 linked symbols and130 diagnostics; kernel SHA256 is66e12f1c8eb17257cd952620976008562b1e465f1d8e4a0f01ff63274604a798. Packaged shim/out/dreamlte-xnu-0254.img, SHA25676aceecbaec5234afca4aae20814ceb76fd70ebf46d44af7a0ff24828f7b4c90, size18466832. Candidate is unflashed.
 
 Exact CI46621082747 passed from commit34b4bbd. Artifact verification passes13 source files,11 linked symbols and130 diagnostics; kernel SHA256 is cba55db86383f532dac9c932e857a00e02e7c947c23e4808febde89552d16d58. Packaged shim/out/dreamlte-xnu-0253.img, SHA256 d7424d7a4439a18c33cfa5737ccb5b3909f412ce41217f2c030bb8f16b81af0, size18466832. Candidate is unflashed.
 

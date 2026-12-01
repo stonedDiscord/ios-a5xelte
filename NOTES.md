@@ -5,6 +5,7 @@
 ## Active USB cold-attach goal — 2026-11-30
 
 0254 adds a500ms DP pull-up-off dwell before Run/Stop so the host hub can sample the disconnect. Local USB models pass; CI pending.
+Exact CI46626987820 and artifact verification pass for0254; candidate shim/out/dreamlte-xnu-0254.img is packaged and unflashed.
 
 Exact CI46621082747 and artifact verification pass for0253. Kernel SHA256 is cba55db86383f532dac9c932e857a00e02e7c947c23e4808febde89552d16d58; candidate shim/out/dreamlte-xnu-0253.img is packaged and unflashed.
 0253 BOOT-only upload then succeeded, but no USB identity appeared for125seconds with the cable untouched. Physical replug and retained-console evidence are pending.
