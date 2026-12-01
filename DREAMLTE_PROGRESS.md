@@ -4,6 +4,8 @@
 
 Exact CI46621082747 passed from commit34b4bbd. Artifact verification passes13 source files,11 linked symbols and130 diagnostics; kernel SHA256 is cba55db86383f532dac9c932e857a00e02e7c947c23e4808febde89552d16d58. Packaged shim/out/dreamlte-xnu-0253.img, SHA256 d7424d7a4439a18c33cfa5737ccb5b3909f412ce41217f2c030bb8f16b81af0, size18466832. Candidate is unflashed.
 
+0253 was then flashed BOOT-only after entering Download through XNU; Heimdall reported PIT and BOOT upload success. With the cable untouched for125seconds after reboot, neither1209:0001 nor04e8:685d appeared. Automatic enumeration remains unresolved; recover by physical replug and retrieve retained console.
+
 
 The 0252 retained console showed `DSTS=00120001` at the retry halt timeout. The old failure branch immediately restarted Run/Stop and returned, leaving the retry path without its explicit pull-up reassertion. Overlay0253 records the timeout but continues through the bounded delay, Run/Stop restart and pull-up reassertion. All six local USB source models pass. CI and a BOOT-only trial remain pending.
 
