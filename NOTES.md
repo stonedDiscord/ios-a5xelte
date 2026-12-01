@@ -4,6 +4,9 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+Exact CI46621082747 and artifact verification pass for0253. Kernel SHA256 is cba55db86383f532dac9c932e857a00e02e7c947c23e4808febde89552d16d58; candidate shim/out/dreamlte-xnu-0253.img is packaged and unflashed.
+
+
 0252 reached the new DP pull-up sequence but logged `cold retry halt timeout DSTS=00120001`; its old branch returned before the explicit pull-up-on step. Prepared0253 to continue through the bounded delay and balanced restart when DEVCTRLHLT is not reported. Local USB models pass; exact CI and BOOT-only trial are pending.
 
 0251 executed its delayed retry but left the DP pull-up asserted, and the host
