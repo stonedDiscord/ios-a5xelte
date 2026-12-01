@@ -1,5 +1,5 @@
---- a/bsd/dev/sweet_usb.c	2026-12-01 13:12:38.159840304 +0100
-+++ b/bsd/dev/sweet_usb.c	2026-12-01 13:11:17.605453974 +0100
+--- a/bsd/dev/sweet_usb.c	2026-12-01 13:34:19.966354983 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 13:33:42.664773909 +0100
 @@ -707,6 +707,8 @@
  }
  
@@ -9,7 +9,7 @@
  /* Some hosts retain the previous Download-mode port state across the
   * bootloader-to-XNU handoff and never issue the first bus reset. Give them
   * one fresh attach after startup if XNU has received no reset yet. This is
-@@ -731,24 +733,40 @@
+@@ -731,24 +733,44 @@
  	/* Keep the physical disconnect asserted long enough for hubs that sample
  	 * attach state on their polling interval before stopping the controller. */
  	ud_sleep_ms(500);
@@ -36,11 +36,15 @@
 +		    dwc_rd(DCTL));
 +		return;
 +	}
-+	if (dreamlte_usb_pipe_config(ud.dwc) || dreamlte_usb_core_timing(ud.dwc) ||
-+	    dreamlte_usb_post_reset_wake(dreamlte_phy)) {
++	if (dreamlte_usb_pipe_config(ud.dwc)) {
++		printf("DREAMLTE USB: cold retry pipe restore failed\n");
++		return;
++	}
++	dreamlte_usb_core_timing(ud.dwc);
++	if (dreamlte_usb_post_reset_wake(dreamlte_phy)) {
 +		printf("DREAMLTE USB: cold retry reset restore failed\n");
 +		return;
- 	}
++	}
 +	dreamlte_usb_vbus();
 +	dwc_wr(GEVNTADRLO, (uint32_t)(ud.dma_pa + UD_EVT));
 +	dwc_wr(GEVNTADRHI, (uint32_t)((ud.dma_pa + UD_EVT) >> 32));
@@ -53,7 +57,7 @@
 +	if (dreamlte_usb_retry_endpoints()) {
 +		printf("DREAMLTE USB: cold retry endpoint restore failed\n");
 +		return;
-+	}
+ 	}
 +	dwc_wr(DALEPENA, 0x3);
  
  	ud_sleep_ms(100);
@@ -62,7 +66,7 @@
  	for (i = 0; i < 500 && (dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
  		delay(1000);
  	}
-@@ -941,6 +959,21 @@
+@@ -941,6 +963,21 @@
  	ud_start(0, UD_SETUP, 8, TRBCTL_SETUP);
  }
  
