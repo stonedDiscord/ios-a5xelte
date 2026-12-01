@@ -8,6 +8,7 @@ reset until a physical replug. Overlay0257 adds Samsung's USB PHY power-down
 bits (TEST 0xc), a bounded delay, and the existing verified PHY power-up path
 before the DWC3 reset. All six local USB source models pass. CI and BOOT-only
 trial are pending.
+Corrected exact CI46661295224 passed. Artifact verification passes13 source files,11 linked symbols and136 diagnostics; kernel SHA256 is8873d0d81051cd091b29e3e1bddc044ed4ee11a2a97467232a74fb7d4e46cb30. Packaged shim/out/dreamlte-xnu-0257.img, SHA2569ad892b1ebfc118d9bacdb70566252187235e01f94a2d5ef06fd14a3be13cfb7, size18466832. Candidate is unflashed.
 
 ## 0256 full controller reset prepared — 2026-12-01
 

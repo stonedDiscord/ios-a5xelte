@@ -8,6 +8,7 @@
 Prepared0257 to cycle the Samsung USB PHY power bits around the internal core
 reset, using the existing verified power-up helper. All six local USB models
 pass; CI and BOOT-only trial are pending.
+Exact CI46661295224 and artifact verification pass for0257; candidate shim/out/dreamlte-xnu-0257.img is packaged and unflashed.
 
 0255 still ended at DSTS=00020001 after RX_DETECT. Prepared0256 for a full
 phone-side DWC3 CSFTRST and gadget rearm: PHY wake/timing, event ring,
