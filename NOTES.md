@@ -6,6 +6,7 @@
 
 0254 adds a500ms
 0255 adds DWC3 TRGTULST_RX_DET during the detached retry, based on0253 ending at DSTS=00020001 without host reset. All six local USB models pass; CI pending.
+Exact CI46634918075 and artifact verification pass for0255; candidate shim/out/dreamlte-xnu-0255.img is packaged and unflashed.
  DP pull-up-off dwell before Run/Stop so the host hub can sample the disconnect. Local USB models pass; CI pending.
 Exact CI46626987820 and artifact verification pass for0254; candidate shim/out/dreamlte-xnu-0254.img is packaged and unflashed.
 

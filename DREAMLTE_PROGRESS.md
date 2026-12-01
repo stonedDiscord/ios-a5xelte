@@ -5,6 +5,7 @@
 ## 0255 RX_DETECT retry prepared — 2026-12-01
 
 The0253 trace showed the balanced pull-up retry completing at DSTS=00020001 while the host still did not issue a reset. Overlay0255 requests DWC3 TRGTULST_RX_DET during the detached retry before restarting Run/Stop, matching Samsung's documented low-level state request. All six local USB models pass.
+Exact CI46634918075 passed. Artifact verification passes13 source files,11 linked symbols and130 diagnostics; kernel SHA256 is79b589bb1998db4ad0641105a8a443204a97e51107fcf990d730144da47797e7. Packaged shim/out/dreamlte-xnu-0255.img, SHA256dd4e3308ba0618ce326e05f753814a9b25ce3e6100b3564f2110688c33684049, size18466832. Candidate is unflashed.
  — 2026-12-01
 
 0254 adds a500ms dwell after clearing the DP pull-up, before Run/Stop, to let USB hubs observe the detached state. All six local USB models pass.
