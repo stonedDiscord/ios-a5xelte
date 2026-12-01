@@ -4,6 +4,11 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+0256 fully rearmed DWC3 and EP0 but still needed a host reset after replug.
+Prepared0257 to cycle the Samsung USB PHY power bits around the internal core
+reset, using the existing verified power-up helper. All six local USB models
+pass; CI and BOOT-only trial are pending.
+
 0255 still ended at DSTS=00020001 after RX_DETECT. Prepared0256 for a full
 phone-side DWC3 CSFTRST and gadget rearm: PHY wake/timing, event ring,
 resources, EP0 setup, Run/Stop and DP pull-up. All six local USB models pass;

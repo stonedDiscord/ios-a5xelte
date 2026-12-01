@@ -1,5 +1,14 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0257 PHY power-cycle retry prepared — 2026-12-01
+
+The0256 retained console proves the DWC3 CSFTRST, PHY wake, event ring,
+resource assignment and EP0 rearm all completed, yet the host still did not
+reset until a physical replug. Overlay0257 adds Samsung's USB PHY power-down
+bits (TEST 0xc), a bounded delay, and the existing verified PHY power-up path
+before the DWC3 reset. All six local USB source models pass. CI and BOOT-only
+trial are pending.
+
 ## 0256 full controller reset prepared — 2026-12-01
 
 The0255 retained console showed RX_DETECT still left DWC3 at DSTS=00020001

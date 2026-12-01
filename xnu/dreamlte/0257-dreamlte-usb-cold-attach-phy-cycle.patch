@@ -1,0 +1,23 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 14:52:49.294723566 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 14:52:24.479355124 +0100
+@@ -735,6 +735,20 @@
+ 	ud_sleep_ms(500);
+ 	/* Rebuild the controller state, as Samsung gadget_pullup() does after a
+ 	 * core reset. Run/Stop alone leaves the stale event and endpoint state. */
++	uint32_t phytest = usb_rd(dreamlte_phy, 0x28);
++	if (phytest == 0xffffffffu) {
++		printf("DREAMLTE USB: cold retry PHY read failed\n");
++		return;
++	}
++	*(volatile uint32_t *)(dreamlte_phy + 0x28) = phytest | 0xcu;
++	__asm__ volatile("dsb sy" ::: "memory");
++	delay(1000);
++	printf("DREAMLTE USB: cold retry PHY power cycle TEST=%08x->%08x\n",
++	    phytest, usb_rd(dreamlte_phy, 0x28));
++	if (dreamlte_usb_phy_power_up(dreamlte_phy)) {
++		printf("DREAMLTE USB: cold retry PHY power restore failed\n");
++		return;
++	}
+ 	dwc_wr(DCTL, DCTL_CSFTRST);
+ 	unsigned i;
+ 	for (i = 0; i < 500 && (dwc_rd(DCTL) & DCTL_CSFTRST); i++) {
