@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as d:
 startup=function('sweet_usb_gadget_start');assert startup.index('dreamlte_usb_resources()')<startup.index('dreamlte_usb_dp_pullup(false)')<startup.index('dwc_wr(DCTL, dwc_rd(DCTL) | DCTL_RUN_STOP)')
 event=function('ud_event');reset=event[event.index('if (type == 1)'):event.index('else if (type == 2)')];assert reset.index('dwc_wr(DCFG')<reset.index('dreamlte_usb_dp_pullup(true)')
 connect=event[event.index('else if (type == 2)'):event.index('else if (type == 0)')];assert 'speed == 0 && dreamlte_usb_dp_pullup(false)' in connect
-retry=function('dreamlte_usb_cold_attach_retry');assert 'DCTL_TRGTULST_RX_DET' in retry and 'dctl | DCTL_RUN_STOP' in retry and 'ud_sleep_ms(100)' in retry
+retry=function('dreamlte_usb_cold_attach_retry');assert 'DCTL_CSFTRST' in retry and 'GEVNTADRLO' in retry and 'dreamlte_usb_retry_endpoints()' in retry and 'ud_sleep_ms(100)' in retry
 thread=function('ud_thread');assert 'ticks == 5000' in thread and 'if (!ud.configured)' in thread and 'dreamlte_usb_cold_attach_retry()' in thread
 assert thread.index('dreamlte_usb_cold_attach_retry()')>thread.index('ud_event(ev)')
 print('PASS: actual DP helper131072 preservation cases, Samsung startup sequence, and one-shot delayed cold attach retry')

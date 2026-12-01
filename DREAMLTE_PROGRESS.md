@@ -1,5 +1,14 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0256 full controller reset prepared — 2026-12-01
+
+The0255 retained console showed RX_DETECT still left DWC3 at DSTS=00020001
+and did not cause a host reset. Overlay0256 replaces the retry pulse with an
+internal DWC3 CSFTRST, restores PHY wake/timing and VBUS state, reinstalls the
+event ring, endpoint resources and EP0 setup, then restarts Run/Stop and the DP
+pull-up. All six local USB source models pass. CI and the BOOT-only trial are
+pending.
+
 ## 0253 timeout continuation prepared
 
 ## 0255 RX_DETECT retry prepared — 2026-12-01

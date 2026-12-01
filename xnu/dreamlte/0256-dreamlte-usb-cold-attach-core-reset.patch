@@ -1,0 +1,86 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 13:12:38.159840304 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 13:11:17.605453974 +0100
+@@ -707,6 +707,8 @@
+ }
+ 
+ #if defined(DREAMLTE)
++static int dreamlte_usb_retry_endpoints(void);
++
+ /* Some hosts retain the previous Download-mode port state across the
+  * bootloader-to-XNU handoff and never issue the first bus reset. Give them
+  * one fresh attach after startup if XNU has received no reset yet. This is
+@@ -731,24 +733,40 @@
+ 	/* Keep the physical disconnect asserted long enough for hubs that sample
+ 	 * attach state on their polling interval before stopping the controller. */
+ 	ud_sleep_ms(500);
+-	/* Request the USB2 PHY's RX_DETECT state while stopped. This mirrors the
+-	 * Samsung DWC3 low-level recovery path and creates a fresh attach edge. */
+-	dwc_wr(DCTL, (dctl & ~(DCTL_RUN_STOP | DCTL_TRGTULST_MASK)) |
+-	    DCTL_TRGTULST_RX_DET);
++	/* Rebuild the controller state, as Samsung gadget_pullup() does after a
++	 * core reset. Run/Stop alone leaves the stale event and endpoint state. */
++	dwc_wr(DCTL, DCTL_CSFTRST);
+ 	unsigned i;
+-	for (i = 0; i < 100 && !(dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
++	for (i = 0; i < 500 && (dwc_rd(DCTL) & DCTL_CSFTRST); i++) {
+ 		delay(1000);
+ 	}
+-	if (!(dwc_rd(DSTS) & DSTS_DEVCTRLHLT)) {
+-		/* Some DWC3 revisions keep DEVCTRLHLT clear while the link is active.
+-		 * Complete the bounded pull-up/Run-Stop pulse instead of returning with
+-		 * the DP pull-up disabled. */
+-		printf("DREAMLTE USB: cold retry halt timeout; continuing DSTS=%08x\n",
+-		    dwc_rd(DSTS));
++	if (dwc_rd(DCTL) & DCTL_CSFTRST) {
++		printf("DREAMLTE USB: cold retry soft reset timeout DCTL=%08x\n",
++		    dwc_rd(DCTL));
++		return;
++	}
++	if (dreamlte_usb_pipe_config(ud.dwc) || dreamlte_usb_core_timing(ud.dwc) ||
++	    dreamlte_usb_post_reset_wake(dreamlte_phy)) {
++		printf("DREAMLTE USB: cold retry reset restore failed\n");
++		return;
+ 	}
++	dreamlte_usb_vbus();
++	dwc_wr(GEVNTADRLO, (uint32_t)(ud.dma_pa + UD_EVT));
++	dwc_wr(GEVNTADRHI, (uint32_t)((ud.dma_pa + UD_EVT) >> 32));
++	dwc_wr(GEVNTSIZ, (1u << 31) | UD_EVT_SIZE);
++	dwc_wr(GEVNTCOUNT, 0);
++	ud.evt_pos = 0;
++	bzero((void *)(ud.dma + UD_EVT), UD_EVT_SIZE);
++	dwc_wr(DCFG, dwc_rd(DCFG) & ~(7u | (0x7fu << 3)));
++	dwc_wr(DEVTEN, 0x1f);
++	if (dreamlte_usb_retry_endpoints()) {
++		printf("DREAMLTE USB: cold retry endpoint restore failed\n");
++		return;
++	}
++	dwc_wr(DALEPENA, 0x3);
+ 
+ 	ud_sleep_ms(100);
+-	dwc_wr(DCTL, dctl | DCTL_RUN_STOP);
++	dwc_wr(DCTL, DCTL_RUN_STOP);
+ 	for (i = 0; i < 500 && (dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
+ 		delay(1000);
+ 	}
+@@ -941,6 +959,21 @@
+ 	ud_start(0, UD_SETUP, 8, TRBCTL_SETUP);
+ }
+ 
++#if defined(DREAMLTE)
++static int
++dreamlte_usb_retry_endpoints(void)
++{
++	if (dreamlte_usb_resources() ||
++	    ud_epcmd(0, DEPCMD_SETEPCONFIG, 64u << 3,
++	        (1u << 8) | (1u << 10), 0) ||
++	    ud_epcmd(1, DEPCMD_SETEPCONFIG, 64u << 3,
++	        (1u << 8) | (1u << 10), 0))
++		return -1;
++	ud_start_setup();
++	return 0;
++}
++#endif
++
+ static void
+ ud_stall(void)
+ {
