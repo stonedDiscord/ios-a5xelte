@@ -30,6 +30,8 @@ enumeration is therefore still unverified and this trial is not a success
 claim. Recover the USB session with a physical replug, then retrieve the
 retained console before deciding whether another overlay is warranted.
 
+After the user replugged, XNU returned as1209:0001 and USB control transfers passed. The retained console is saved as `research/dreamlte/2026-12-01-0252-post-replug-console.log`; it proves0252 executed the DP pull-up sequence, then logged `cold retry halt timeout DSTS=00120001`. The retry did not reach the DWC3 halted state before the physical replug recovered enumeration.
+
 ## 0250 delayed cold attach retry prepared — 2026-11-30
 
 ## 0251 retry guard corrected — 2026-12-01
