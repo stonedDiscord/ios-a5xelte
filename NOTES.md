@@ -17,6 +17,7 @@ BOOT-only trial with no cable movement.
 Heimdall reported PIT and BOOT upload success. After reboot, no1209:0001 or
 04e8:685d appeared for over100seconds with the cable untouched. Automatic USB
 enumeration remains unresolved; physical replug is required to recover logs.
+The replug recovered1209:0001 and USB control transfers passed. Retained console shows0252 toggled DP pull-up, then `cold retry halt timeout DSTS=00120001`; it did not reach the halted state.
 
 0250 post-replug console is decisive: startup received a full-speed reset and
 connect, then stayed unconfigured in U3; the five-second retry skipped because
