@@ -1,0 +1,12 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 11:27:39.593224067 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 11:27:39.548943351 +0100
+@@ -726,6 +726,9 @@
+ 		printf("DREAMLTE USB: cold retry pullup-off failed\n");
+ 		return;
+ 	}
++	/* Keep the physical disconnect asserted long enough for hubs that sample
++	 * attach state on their polling interval before stopping the controller. */
++	ud_sleep_ms(500);
+ 	dwc_wr(DCTL, dctl & ~DCTL_RUN_STOP);
+ 	unsigned i;
+ 	for (i = 0; i < 100 && !(dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
