@@ -5,10 +5,13 @@
 ## Active USB cold-attach goal — 2026-11-30
 
 0251 executed its delayed retry but left the DP pull-up asserted, and the host
-still needed the user's physical replug. Prepared overlay0252 to clear the DP
-pull-up before the DWC3 Run/Stop pulse and restore it afterward. All six local
-USB source models plus whitespace checks pass. Next exact CI, artifact
-verification, BOOT-only package and no-replug trial. No0252 flash yet.
+still needed the user's physical replug. Overlay0252 clears the DP pull-up
+before the DWC3 Run/Stop pulse and restores it afterward. Exact CI46611495158
+and artifact verification pass; kernel SHA256 is
+565405224951590d3a8474bd8c64ce6e130207da3a4cb2d5f5da8019e84ad811. Candidate
+shim/out/dreamlte-xnu-0252.img is packaged and unflashed (SHA256
+5dc1745c57d250786f8c161846482b4d5f14756a6bd0e653acc6428d70128d1b). Next
+BOOT-only trial with no cable movement.
 
 0250 post-replug console is decisive: startup received a full-speed reset and
 connect, then stayed unconfigured in U3; the five-second retry skipped because

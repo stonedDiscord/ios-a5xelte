@@ -1,6 +1,6 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
-## 0252 pull-up retry prepared — 2026-12-01
+## 0252 CI verified and candidate packaged — 2026-12-01
 
 The 0251 retained console showed that its five-second DWC3 Run/Stop retry
 executed while the DP pull-up remained asserted, so the host saw no detach and
@@ -10,9 +10,18 @@ failure readbacks are logged. The patch applies incrementally after0250 and
 0251. USB host, endpoint, resource, reboot, DP and MUIC source models all pass,
 and `git diff --check` passes. No device flash has been made for0252.
 
-Next run exact DREAMLTE CI, verify the compiled source and package the BOOT-only
-candidate. The S8 remains protected by the BOOT-only authorization; recovery,
-bootloaders, EFS/CPEFS and USERDATA stay untouched.
+Exact CI run46611495158 passed from commit2d92ebd, including DREAMLTE profile
+verification and ARMv8.0 compatibility. Exact artifact verification passes13
+source files,11 linked symbols and130 diagnostics. Kernel SHA256 is
+565405224951590d3a8474bd8c64ce6e130207da3a4cb2d5f5da8019e84ad811.
+Packaged shim/out/dreamlte-xnu-0252.img with the retained stock S8 BOOT
+metadata; size18466832, SHA256
+5dc1745c57d250786f8c161846482b4d5f14756a6bd0e653acc6428d70128d1b. Header,
+payload and40MiB partition-fit checks pass. It has not been flashed.
+
+Next use the XNU USB reboot endpoint to enter Download, flash only BOOT, leave
+the cable untouched and test for automatic1209:0001 enumeration. Recovery,
+bootloaders, EFS/CPEFS and USERDATA remain untouched.
 
 ## 0250 delayed cold attach retry prepared — 2026-11-30
 
