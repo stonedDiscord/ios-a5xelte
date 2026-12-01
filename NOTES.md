@@ -8,6 +8,7 @@
 phone-side DWC3 CSFTRST and gadget rearm: PHY wake/timing, event ring,
 resources, EP0 setup, Run/Stop and DP pull-up. All six local USB models pass;
 CI and BOOT-only trial are pending.
+Corrected exact CI46647465506 and artifact verification pass for0256; candidate shim/out/dreamlte-xnu-0256.img is packaged and unflashed.
 
 0254 adds a500ms
 0255 adds DWC3 TRGTULST_RX_DET during the detached retry, based on0253 ending at DSTS=00020001 without host reset. All six local USB models pass; CI pending.

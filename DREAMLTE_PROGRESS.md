@@ -9,6 +9,8 @@ event ring, endpoint resources and EP0 setup, then restarts Run/Stop and the DP
 pull-up. All six local USB source models pass. CI and the BOOT-only trial are
 pending.
 
+Corrected exact CI46647465506 passed from commit636d683. Artifact verification passes13 source files,11 linked symbols and133 diagnostics; kernel SHA256 isfd49c6e625ea2ebe966b30acb3b1129cd69c87fc0915dd01a754242b14a00398. Packaged shim/out/dreamlte-xnu-0256.img, SHA256ff71f925605a3bcc92d49929dd8019f4de62d52e919acb294475254b568f91a1, size18466832. Candidate is unflashed.
+
 ## 0253 timeout continuation prepared
 
 ## 0255 RX_DETECT retry prepared — 2026-12-01
