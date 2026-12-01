@@ -1,0 +1,23 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 12:13:29.164405567 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 12:13:29.147959868 +0100
+@@ -610,6 +610,8 @@
+ 
+ #define DCTL_RUN_STOP   (1u << 31)
+ #define DCTL_CSFTRST    (1u << 30)
++#define DCTL_TRGTULST_MASK (0x0fu << 17)
++#define DCTL_TRGTULST_RX_DET (5u << 17)
+ #define DSTS_DEVCTRLHLT (1u << 22)
+ 
+ #define DEPCMD_SETEPCONFIG      1
+@@ -729,7 +731,10 @@
+ 	/* Keep the physical disconnect asserted long enough for hubs that sample
+ 	 * attach state on their polling interval before stopping the controller. */
+ 	ud_sleep_ms(500);
+-	dwc_wr(DCTL, dctl & ~DCTL_RUN_STOP);
++	/* Request the USB2 PHY's RX_DETECT state while stopped. This mirrors the
++	 * Samsung DWC3 low-level recovery path and creates a fresh attach edge. */
++	dwc_wr(DCTL, (dctl & ~(DCTL_RUN_STOP | DCTL_TRGTULST_MASK)) |
++	    DCTL_TRGTULST_RX_DET);
+ 	unsigned i;
+ 	for (i = 0; i < 100 && !(dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
+ 		delay(1000);

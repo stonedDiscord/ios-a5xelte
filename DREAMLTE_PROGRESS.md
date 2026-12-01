@@ -1,6 +1,11 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
-## 0253 timeout continuation prepared — 2026-12-01
+## 0253 timeout continuation prepared
+
+## 0255 RX_DETECT retry prepared — 2026-12-01
+
+The0253 trace showed the balanced pull-up retry completing at DSTS=00020001 while the host still did not issue a reset. Overlay0255 requests DWC3 TRGTULST_RX_DET during the detached retry before restarting Run/Stop, matching Samsung's documented low-level state request. All six local USB models pass.
+ — 2026-12-01
 
 0254 adds a500ms dwell after clearing the DP pull-up, before Run/Stop, to let USB hubs observe the detached state. All six local USB models pass.
 Exact CI46626987820 passed. Artifact verification passes13 source files,11 linked symbols and130 diagnostics; kernel SHA256 is66e12f1c8eb17257cd952620976008562b1e465f1d8e4a0f01ff63274604a798. Packaged shim/out/dreamlte-xnu-0254.img, SHA25676aceecbaec5234afca4aae20814ceb76fd70ebf46d44af7a0ff24828f7b4c90, size18466832. Candidate is unflashed.

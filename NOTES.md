@@ -4,7 +4,9 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
-0254 adds a500ms DP pull-up-off dwell before Run/Stop so the host hub can sample the disconnect. Local USB models pass; CI pending.
+0254 adds a500ms
+0255 adds DWC3 TRGTULST_RX_DET during the detached retry, based on0253 ending at DSTS=00020001 without host reset. All six local USB models pass; CI pending.
+ DP pull-up-off dwell before Run/Stop so the host hub can sample the disconnect. Local USB models pass; CI pending.
 Exact CI46626987820 and artifact verification pass for0254; candidate shim/out/dreamlte-xnu-0254.img is packaged and unflashed.
 
 Exact CI46621082747 and artifact verification pass for0253. Kernel SHA256 is cba55db86383f532dac9c932e857a00e02e7c947c23e4808febde89552d16d58; candidate shim/out/dreamlte-xnu-0253.img is packaged and unflashed.
