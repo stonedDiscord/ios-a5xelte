@@ -7,6 +7,7 @@ the host still did not reset. Samsung's PHY CAL uses UTMI FORCESUSPEND and
 FORCESLEEP bits (1:0) for a true low-power disconnect. Overlay0259 asserts
 those bits with DP off, then clears them immediately before Run/Stop and DP on.
 All six local USB source models pass. CI and BOOT-only trial are pending.
+Corrected exact CI46676628349 passed. Artifact verification passes13 source files,11 linked symbols and137 diagnostics; kernel SHA256 is3caea3c3e81b88004bfba5b16f98f2a55e04c1adb8b7f1e5d114c048b6b312a1. Packaged shim/out/dreamlte-xnu-0259.img, SHA256e3facf43cf0f9fa0033c5152b89f14cf281d254d7f5d3c58e1de6473c5438062, size18466832. Candidate is unflashed.
 
 ## 0258 DP holdoff ordering prepared — 2026-12-01
 
