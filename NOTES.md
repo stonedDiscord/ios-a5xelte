@@ -8,6 +8,7 @@
 Found that retry `dreamlte_usb_vbus()` reasserted DP before endpoint setup;
 0258 clears DP again while retaining session-valid until final reconnect. All
 six local USB models pass; CI and BOOT-only trial are pending.
+Exact CI46667742523 and artifact verification pass for0258; candidate shim/out/dreamlte-xnu-0258.img is packaged and unflashed.
 
 0256 fully rearmed DWC3 and EP0 but still needed a host reset after replug.
 Prepared0257 to cycle the Samsung USB PHY power bits around the internal core

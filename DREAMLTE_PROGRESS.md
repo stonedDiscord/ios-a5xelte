@@ -7,6 +7,7 @@ The0257 console proves the PHY power cycle completed, but the retry's
 Overlay0258 immediately clears DP again after restoring session-valid, keeping
 the physical disconnect until event and endpoint setup finish. All six local
 USB source models pass. CI and BOOT-only trial are pending.
+Corrected exact CI46667742523 passed. Artifact verification passes13 source files,11 linked symbols and137 diagnostics; kernel SHA256 is5993dd0c76637adaf038e4fdaae7d15310c6961ee3e11a94fcc2aec33f168f32. Packaged shim/out/dreamlte-xnu-0258.img, SHA256e2a652ace44034a8b786d4136525314639ea39fb08c277f236eb1542d052ebf5, size18466832. Candidate is unflashed.
 
 ## 0257 PHY power-cycle retry prepared — 2026-12-01
 
