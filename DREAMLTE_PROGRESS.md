@@ -1,5 +1,13 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0259 PHY force-suspend holdoff prepared — 2026-12-01
+
+The0258 console shows DP holdoff, PHY cycle and gadget rearm all complete, but
+the host still did not reset. Samsung's PHY CAL uses UTMI FORCESUSPEND and
+FORCESLEEP bits (1:0) for a true low-power disconnect. Overlay0259 asserts
+those bits with DP off, then clears them immediately before Run/Stop and DP on.
+All six local USB source models pass. CI and BOOT-only trial are pending.
+
 ## 0258 DP holdoff ordering prepared — 2026-12-01
 
 The0257 console proves the PHY power cycle completed, but the retry's

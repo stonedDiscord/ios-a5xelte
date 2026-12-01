@@ -4,6 +4,11 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+0258 still needed replug after DP holdoff and full rearm. Prepared0259 to use
+Samsung UTMI FORCESUSPEND/FORCESLEEP during the detached interval, clearing
+both before the final Run/Stop and pull-up. All six local USB models pass; CI
+and BOOT-only trial are pending.
+
 0257 completed the PHY power cycle and full rearm but still needed replug.
 Found that retry `dreamlte_usb_vbus()` reasserted DP before endpoint setup;
 0258 clears DP again while retaining session-valid until final reconnect. All

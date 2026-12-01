@@ -1,0 +1,23 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 16:12:02.412469260 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 16:11:37.199140419 +0100
+@@ -775,6 +775,10 @@
+ 		printf("DREAMLTE USB: cold retry DP holdoff failed\n");
+ 		return;
+ 	}
++	uint32_t utmi = usb_rd(dreamlte_phy, 0x08);
++	*(volatile uint32_t *)(dreamlte_phy + 0x08) = utmi | 0x3u;
++	__asm__ volatile("dsb sy" ::: "memory");
++	delay(100);
+ 	dwc_wr(GEVNTADRLO, (uint32_t)(ud.dma_pa + UD_EVT));
+ 	dwc_wr(GEVNTADRHI, (uint32_t)((ud.dma_pa + UD_EVT) >> 32));
+ 	dwc_wr(GEVNTSIZ, (1u << 31) | UD_EVT_SIZE);
+@@ -790,6 +794,9 @@
+ 	dwc_wr(DALEPENA, 0x3);
+ 
+ 	ud_sleep_ms(100);
++	utmi = usb_rd(dreamlte_phy, 0x08);
++	*(volatile uint32_t *)(dreamlte_phy + 0x08) = utmi & ~0x3u;
++	__asm__ volatile("dsb sy" ::: "memory");
+ 	dwc_wr(DCTL, DCTL_RUN_STOP);
+ 	for (i = 0; i < 500 && (dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
+ 		delay(1000);
