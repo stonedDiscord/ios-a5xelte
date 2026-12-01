@@ -4,6 +4,11 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+0257 completed the PHY power cycle and full rearm but still needed replug.
+Found that retry `dreamlte_usb_vbus()` reasserted DP before endpoint setup;
+0258 clears DP again while retaining session-valid until final reconnect. All
+six local USB models pass; CI and BOOT-only trial are pending.
+
 0256 fully rearmed DWC3 and EP0 but still needed a host reset after replug.
 Prepared0257 to cycle the Samsung USB PHY power bits around the internal core
 reset, using the existing verified power-up helper. All six local USB models

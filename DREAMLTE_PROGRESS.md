@@ -1,5 +1,13 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0258 DP holdoff ordering prepared — 2026-12-01
+
+The0257 console proves the PHY power cycle completed, but the retry's
+`dreamlte_usb_vbus()` call reasserted the DP bit during controller rearm.
+Overlay0258 immediately clears DP again after restoring session-valid, keeping
+the physical disconnect until event and endpoint setup finish. All six local
+USB source models pass. CI and BOOT-only trial are pending.
+
 ## 0257 PHY power-cycle retry prepared — 2026-12-01
 
 The0256 retained console proves the DWC3 CSFTRST, PHY wake, event ring,

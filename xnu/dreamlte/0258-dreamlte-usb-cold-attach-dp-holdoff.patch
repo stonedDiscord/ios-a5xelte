@@ -1,0 +1,15 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 15:25:46.339678324 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 15:25:18.074657665 +0100
+@@ -769,6 +769,12 @@
+ 		return;
+ 	}
+ 	dreamlte_usb_vbus();
++	/* vbus() restores session-valid and also sets the PHY DP bit. Keep the
++	 * physical disconnect asserted until the controller is fully rearmed. */
++	if (dreamlte_usb_dp_pullup(false)) {
++		printf("DREAMLTE USB: cold retry DP holdoff failed\n");
++		return;
++	}
+ 	dwc_wr(GEVNTADRLO, (uint32_t)(ud.dma_pa + UD_EVT));
+ 	dwc_wr(GEVNTADRHI, (uint32_t)((ud.dma_pa + UD_EVT) >> 32));
+ 	dwc_wr(GEVNTSIZ, (1u << 31) | UD_EVT_SIZE);
