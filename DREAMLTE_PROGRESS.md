@@ -3355,3 +3355,6 @@ compile results, hardware observations and restore results below.
   Never restore Android. Verify visible loader/XNU text and actual host
   enumeration/control transfers/bidirectional data before claiming success.
   Prepared0215 stays outside the active profile pending diagnostic evidence.
+
+
+0255 replug evidence: XNU returned as1209:0001 and USB control transfers passed. Console `research/dreamlte/2026-12-01-0255-post-replug-console.log` shows the RX_DETECT overlay still ended at `DSTS=00020001`; host enumeration required physical replug.
