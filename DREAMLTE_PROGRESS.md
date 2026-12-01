@@ -2,6 +2,25 @@
 
 ## 0250 delayed cold attach retry prepared — 2026-11-30
 
+## 0250 BOOT trial — 2026-12-01
+
+The fresh Download session accepted the verified candidate directly:
+Heimdall reported PIT download success, BOOT upload 100%, BOOT upload
+successful, and reboot. Flash command was `heimdall flash --BOOT
+shim/out/dreamlte-xnu-0250b.img`; no other partition argument was supplied.
+Host observed Download disconnect at08:06:28. During the resulting boot the
+user retained `DREAMLTE USB: cold retry skipped reset=1 configured=0`, meaning
+the event thread saw a USB reset before the five-second retry deadline and
+correctly did not pulse Run/Stop. However, the host has not seen either
+1209:0001 XNU or04e8:685d Download re-enumerate several minutes after the
+reboot, and no cable movement occurred. This trial therefore does not prove
+the goal and currently suggests the 0250 boot stopped before USB gadget
+enumeration or the reset was from a transient host event without follow-up
+attach. No protected partition was written; BOOT now contains0250.
+
+Next recover the phone's state from its display or a fresh Download restart,
+then retrieve any retained console if XNU appears. Keep the goal active.
+
 Follow-up: user restarted into a fresh Download enumeration (host address21).
 PIT read succeeded. The agent then incorrectly attempted a new protocol
 handshake after print-pit --no-reboot instead of immediately using --resume;

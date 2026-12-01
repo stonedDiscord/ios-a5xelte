@@ -4,6 +4,13 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+0250 BOOT-only flash completed on2026-12-01: Heimdall PIT read and BOOT upload
+reached100%, then rebooted. User saw `DREAMLTE USB: cold retry skipped reset=1
+configured=0`. Host observed Download disconnect, then no1209:0001 or04e8:685d
+identity for several minutes with the cable untouched. 0250 is installed, but
+USB success is unverified and the phone may have stopped before gadget
+enumeration. Recover display/Download state and retrieve retained console.
+
 Latest: fresh Download address21 responded to PIT read. Agent then omitted
 --resume after print-pit --no-reboot, disrupting the session; subsequent
 resume timed out before upload. No BOOT bytes written. Await another fresh
