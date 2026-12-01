@@ -23,6 +23,13 @@ Next use the XNU USB reboot endpoint to enter Download, flash only BOOT, leave
 the cable untouched and test for automatic1209:0001 enumeration. Recovery,
 bootloaders, EFS/CPEFS and USERDATA remain untouched.
 
+The authorized 0252 BOOT-only flash then completed successfully: Heimdall PIT
+read and BOOT upload reached100%, followed by reboot. With the cable untouched
+for more than100seconds, the host saw neither1209:0001 nor04e8:685d. Automatic
+enumeration is therefore still unverified and this trial is not a success
+claim. Recover the USB session with a physical replug, then retrieve the
+retained console before deciding whether another overlay is warranted.
+
 ## 0250 delayed cold attach retry prepared — 2026-11-30
 
 ## 0251 retry guard corrected — 2026-12-01

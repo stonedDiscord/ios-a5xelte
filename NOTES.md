@@ -13,6 +13,11 @@ shim/out/dreamlte-xnu-0252.img is packaged and unflashed (SHA256
 5dc1745c57d250786f8c161846482b4d5f14756a6bd0e653acc6428d70128d1b). Next
 BOOT-only trial with no cable movement.
 
+0252 was flashed BOOT-only after the XNU reboot endpoint entered Download;
+Heimdall reported PIT and BOOT upload success. After reboot, no1209:0001 or
+04e8:685d appeared for over100seconds with the cable untouched. Automatic USB
+enumeration remains unresolved; physical replug is required to recover logs.
+
 0250 post-replug console is decisive: startup received a full-speed reset and
 connect, then stayed unconfigured in U3; the five-second retry skipped because
 `reset=1 configured=0`. Prepared0251 removes the reset requirement and retries
