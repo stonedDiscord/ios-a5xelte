@@ -1,0 +1,17 @@
+--- a/bsd/dev/sweet_usb.c	2026-12-01 10:49:25.483278251 +0100
++++ b/bsd/dev/sweet_usb.c	2026-12-01 10:49:25.472738462 +0100
+@@ -732,9 +732,11 @@
+ 		delay(1000);
+ 	}
+ 	if (!(dwc_rd(DSTS) & DSTS_DEVCTRLHLT)) {
+-		printf("DREAMLTE USB: cold retry halt timeout DSTS=%08x\n", dwc_rd(DSTS));
+-		dwc_wr(DCTL, dctl | DCTL_RUN_STOP);
+-		return;
++		/* Some DWC3 revisions keep DEVCTRLHLT clear while the link is active.
++		 * Complete the bounded pull-up/Run-Stop pulse instead of returning with
++		 * the DP pull-up disabled. */
++		printf("DREAMLTE USB: cold retry halt timeout; continuing DSTS=%08x\n",
++		    dwc_rd(DSTS));
+ 	}
+ 
+ 	ud_sleep_ms(100);

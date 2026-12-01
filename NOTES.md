@@ -4,6 +4,8 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+0252 reached the new DP pull-up sequence but logged `cold retry halt timeout DSTS=00120001`; its old branch returned before the explicit pull-up-on step. Prepared0253 to continue through the bounded delay and balanced restart when DEVCTRLHLT is not reported. Local USB models pass; exact CI and BOOT-only trial are pending.
+
 0251 executed its delayed retry but left the DP pull-up asserted, and the host
 still needed the user's physical replug. Overlay0252 clears the DP pull-up
 before the DWC3 Run/Stop pulse and restores it afterward. Exact CI46611495158

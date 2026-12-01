@@ -1,5 +1,9 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0253 timeout continuation prepared — 2026-12-01
+
+The 0252 retained console showed `DSTS=00120001` at the retry halt timeout. The old failure branch immediately restarted Run/Stop and returned, leaving the retry path without its explicit pull-up reassertion. Overlay0253 records the timeout but continues through the bounded delay, Run/Stop restart and pull-up reassertion. All six local USB source models pass. CI and a BOOT-only trial remain pending.
+
 ## 0252 CI verified and candidate packaged — 2026-12-01
 
 The 0251 retained console showed that its five-second DWC3 Run/Stop retry
