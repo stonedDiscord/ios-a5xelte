@@ -10,6 +10,12 @@ connect, then stayed unconfigured in U3; the five-second retry skipped because
 when `ud.configured` is false. Local incremental patch and USB source checks
 pass; profile stages172 patches. The user replugged and XNU1209:0001 is live
 again on0250. Next exact CI, BOOT-only flash, and no-replug verification.
+CI46600076397 passed0251 build/profile/LSE checks and exact artifact verification
+(13 source files,11 symbols,128 diagnostics). Kernel SHA256
+2fc4b0ebefaa77e9b4b8f246927feb6c3a4bc463b980f930610aa1c9f45c8f1b.
+Prepared candidate shim/out/dreamlte-xnu-0251.img SHA256
+67a3722f7331508c372bd746035cca7561492a326ffc185bcb441985cc62e632; not
+flashed. Next BOOT-only trial and no-replug verification.
 
 0250 BOOT-only flash completed on2026-12-01: Heimdall PIT read and BOOT upload
 reached100%, then rebooted. User saw `DREAMLTE USB: cold retry skipped reset=1

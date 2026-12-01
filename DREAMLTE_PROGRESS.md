@@ -4,6 +4,16 @@
 
 ## 0251 retry guard corrected — 2026-12-01
 
+CI46600076397 passed build, DREAMLTE profile verification and ARMv8.0
+compatibility. Exact artifact verification passes13 source files,11 linked
+symbols and128 diagnostics after updating the manifest to the compiled0251
+source hash. Kernel SHA256 is
+2fc4b0ebefaa77e9b4b8f246927feb6c3a4bc463b980f930610aa1c9f45c8f1b.
+Packaged shim/out/dreamlte-xnu-0251.img with stock S8 BOOT metadata; size
+18466832, SHA25667a3722f7331508c372bd746035cca7561492a326ffc185bcb441985cc62e632.
+Metadata, payload suffix and40MiB partition-fit checks pass. The image is
+not flashed yet.
+
 The 0250 trial supplied decisive evidence: retained console showed an initial
 full-speed USB reset/connect followed by U3, no configuration, and
 `cold retry skipped reset=1 configured=0`. The reset flag was therefore the
