@@ -45,6 +45,6 @@ startup=function('sweet_usb_gadget_start');assert startup.index('dreamlte_usb_re
 event=function('ud_event');reset=event[event.index('if (type == 1)'):event.index('else if (type == 2)')];assert reset.index('dwc_wr(DCFG')<reset.index('dreamlte_usb_dp_pullup(true)')
 connect=event[event.index('else if (type == 2)'):event.index('else if (type == 0)')];assert 'speed == 0 && dreamlte_usb_dp_pullup(false)' in connect
 retry=function('dreamlte_usb_cold_attach_retry');assert 'dctl & ~DCTL_RUN_STOP' in retry and 'dctl | DCTL_RUN_STOP' in retry and 'ud_sleep_ms(100)' in retry
-thread=function('ud_thread');assert 'ticks == 5000' in thread and '!dreamlte_usb_bus_reset_seen && !ud.configured' in thread and 'dreamlte_usb_cold_attach_retry()' in thread
+thread=function('ud_thread');assert 'ticks == 5000' in thread and 'if (!ud.configured)' in thread and 'dreamlte_usb_cold_attach_retry()' in thread
 assert thread.index('dreamlte_usb_cold_attach_retry()')>thread.index('ud_event(ev)')
 print('PASS: actual DP helper131072 preservation cases, Samsung startup sequence, and one-shot delayed cold attach retry')

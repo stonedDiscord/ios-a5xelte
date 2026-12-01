@@ -2,6 +2,23 @@
 
 ## 0250 delayed cold attach retry prepared — 2026-11-30
 
+## 0251 retry guard corrected — 2026-12-01
+
+The 0250 trial supplied decisive evidence: retained console showed an initial
+full-speed USB reset/connect followed by U3, no configuration, and
+`cold retry skipped reset=1 configured=0`. The reset flag was therefore the
+wrong guard. Overlay0251 keeps the one-shot five-second DWC3 Run/Stop pulse,
+but retries whenever `ud.configured` is still false, regardless of an earlier
+USB reset. This matches the observed failure and preserves the skip once ECM
+configuration has completed. Incremental patch application after0250 passes;
+USB host, reboot, DP and MUIC modeled checks pass locally. Profile stages172
+patches. The current S8 is running0250 and was recovered over USB after the
+user replugged; no0251 build or flash yet.
+
+Next commit/push, run exact DREAMLTE CI, package and flash BOOT-only, then
+verify that the five-second retry causes enumeration without cable movement.
+Protected partitions remain untouched.
+
 ## 0250 BOOT trial — 2026-12-01
 
 The fresh Download session accepted the verified candidate directly:

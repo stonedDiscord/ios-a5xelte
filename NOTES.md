@@ -4,6 +4,13 @@
 
 ## Active USB cold-attach goal — 2026-11-30
 
+0250 post-replug console is decisive: startup received a full-speed reset and
+connect, then stayed unconfigured in U3; the five-second retry skipped because
+`reset=1 configured=0`. Prepared0251 removes the reset requirement and retries
+when `ud.configured` is false. Local incremental patch and USB source checks
+pass; profile stages172 patches. The user replugged and XNU1209:0001 is live
+again on0250. Next exact CI, BOOT-only flash, and no-replug verification.
+
 0250 BOOT-only flash completed on2026-12-01: Heimdall PIT read and BOOT upload
 reached100%, then rebooted. User saw `DREAMLTE USB: cold retry skipped reset=1
 configured=0`. Host observed Download disconnect, then no1209:0001 or04e8:685d

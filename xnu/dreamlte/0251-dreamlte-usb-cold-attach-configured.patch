@@ -1,0 +1,34 @@
+--- a/bsd/dev/sweet_usb.c
++++ b/bsd/dev/sweet_usb.c
+@@ -653,7 +653,6 @@
+ #define UD_TXQ          32
+ 
+ #if defined(DREAMLTE)
+-static bool dreamlte_usb_bus_reset_seen;
+ static bool dreamlte_usb_cold_retry_done;
+ #endif
+ 
+@@ -1411,7 +1410,6 @@
+ #endif
+ 		if (type == 1) {        /* USB reset */
+ #if defined(DREAMLTE)
+-			dreamlte_usb_bus_reset_seen = true;
+ 			dreamlte_reboot_pending = dreamlte_reboot_mode = dreamlte_reboot_delay = 0;
+ #endif
+ 			dwc_wr(DCFG, dwc_rd(DCFG) & ~(0x7fu << 3));
+@@ -1561,12 +1559,12 @@
+ #if defined(DREAMLTE)
+ 		if (ticks == 5000 && !dreamlte_usb_cold_retry_done) {
+ 			dreamlte_usb_cold_retry_done = true;
+-			if (!dreamlte_usb_bus_reset_seen && !ud.configured) {
++			if (!ud.configured) {
+ 				printf("DREAMLTE USB: no bus reset after 5s; retrying attach once\n");
+ 				dreamlte_usb_cold_attach_retry();
+ 			} else {
+-				printf("DREAMLTE USB: cold retry skipped reset=%u configured=%u\n",
+-				    dreamlte_usb_bus_reset_seen, ud.configured);
++				printf("DREAMLTE USB: cold retry skipped configured=%u\n",
++				    ud.configured);
+ 			}
+ 		}
+ 		if (dreamlte_reboot_delay && --dreamlte_reboot_delay == 0) {
