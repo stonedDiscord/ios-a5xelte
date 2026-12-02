@@ -28,7 +28,10 @@ media writes remain forbidden. Bounded3 attempts, timeout lockout preserved,
 LUN0 restored on all completion paths. Then existing LU0 TUR/GPT/HFS reads.
 Model covers success, error/retry, timeout/no further commands, LUN restore,
 wrong LUN/mode/length/data/direction and each altered CDB byte; prior tests
-remain. ARM64 compile and incremental source equality PASS. Exact CI pending.
+remain. ARM64 compile and incremental source equality PASS. Commitee04f44
+pushed; exact CI46932178760 dispatched atee04f44d8d5510156f891b7bdd35a9c26f200eb7.
+Monitor same run, no duplicate. Private prepare-ci0272.py verifies/packages
+mode6 only after SUCCESS; no auto-flash. No0272 BOOT write yet.
 
 ## 0270 local CPort idle; 0271 guarded connection setup — 2026-12-02
 
