@@ -13,10 +13,13 @@ DTBH and fits40MiB; size18466832, SHA256
 0261 reboot endpoint entered Download; direct Heimdall BOOT-only flash reached
 100% and rebooted. No other partition specified.
 
-Cable-untouched observation began09:31:14 UTC; result pending in
-`research/dreamlte/0262/untouched-usb-poll.log`. The diagnostic reads only
-MAX77865 CONTROL1 if GPIO/clock preflight permits and restores GPIO pins; it
-does not alter route. Do not call build/flash success USB success.
+The cable-untouched observation completed125seconds with neither XNU nor
+Download identity. Automatic enumeration still fails. User reported link U3;
+the host poll stayed empty. Need one replug to recover 0262 control transfers
+and fetch its retained route diagnostic before any additional BOOT write.
+The diagnostic reads only MAX77865 CONTROL1 if GPIO/clock preflight permits,
+restores GPIO pins and does not alter route. Build/flash success is not USB
+success.
 
 ## 0261 retained trace: retry succeeds, host reset still required — 2026-12-02
 

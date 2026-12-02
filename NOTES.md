@@ -9,8 +9,10 @@
 (18466832 bytes), SHA25662c587f72528bb83165e518cbcf3f15f200cb69a35f2817a15fe4c4ac3caa108,
 flashed BOOT-only successfully100% and rebooted; no other partition written.
 Untouched-cable poll started09:31:14 UTC in research/dreamlte/0262/.
-Runtime outcome pending. Probe logs read-only MAX77865 route; no route write.
-See top DREAMLTE_PROGRESS.md.
+Poll completed125seconds without XNU or Download identity; automatic attach
+still fails. User reported link U3. Replug once to restore access and retrieve
+the route-read diagnostic; do not flash again before reading it. The probe
+never writes MUIC CONTROL1. See top DREAMLTE_PROGRESS.md.
 
 0261 post-replug console now captured (429513 bytes), host EP0 PASS at
 1209:0001 bus1/address47. Retry readbacks and core/endpoint rearm succeed;
