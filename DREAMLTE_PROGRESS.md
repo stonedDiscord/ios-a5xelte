@@ -25,8 +25,9 @@ unreachable. Only BOOT is authorized for the corrected trial.
 Exact CI46840474473 failed profile verification: kernel build succeeded; the
 new host test collided with macOS Xcode16's bzero macro. Corrected extracted
 call, verified local model and dispatched exact CI46843109056 at source
-8b2965f949fbfd40ff3e72fbaa6bca39fd19934f. This run is active; do not
-start another build. Download mode remains available at04e8:685d; no flash
+8b2965f949fbfd40ff3e72fbaa6bca39fd19934f. This run completed SUCCESS: kernel build, DREAMLTE profile verification
+(including the actual-retry harness on macOS), and ARMv8.0 compatibility
+passed. Exact artifact download/source verification is underway. Download mode remains available at04e8:685d; no flash
 until this build and exact artifact checks pass.
 CI46840474473 completed: kernel compilation succeeded, but the DREAMLTE
 profile verification failed in the new host retry harness because macOS Xcode
