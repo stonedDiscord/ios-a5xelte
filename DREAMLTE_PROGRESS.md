@@ -1,5 +1,18 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## Awaiting physical S8 recovery — 2026-12-02
+
+Third consecutive goal turn with the same hardware-access blocker: fresh
+USB enumeration has neither XNU1209:0001 nor Download04e8:685d. Software
+reboot and host USB reset have already failed. No live build/process is
+pending; the next same-kernel ufswait=1 BOOT probe is packaged and its SHA256
+was rechecked against67aeae242a03459531e476e148a778437ae0a20694f80cb501a0cd511d1f753e.
+Offline fsck/helper prerequisites and incremental console capture are ready.
+Further meaningful runtime diagnosis needs the user's physical restart into
+Download mode. Goal is blocked pending that action, not complete: root
+mount and launchd execution passed, full boot/GUI/writable runtime did not.
+No additional BOOT or USERDATA write in this continuation.
+
 ## 0273 recovery recheck and fsck prerequisites — 2026-12-02
 
 Phone did not enter Download mode. Rechecked controls and reboot capability:
