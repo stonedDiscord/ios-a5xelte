@@ -31,7 +31,10 @@ No reset, PHY/clock/protector writes or media-write opcodes added. Failure
 stops initialization without a doorbell. Mode2 keeps the previous behavior.
 Actual-C model covers stale flags, missing completions, bad direct results,
 clock/queue/refusal paths and retains descriptor/read-only/GPT checks.
-ARM64 object and plain overlay/source equality pass. Exact CI pending.
+ARM64 object and plain overlay/source equality pass. Commit3f514bb pushed;
+exact CI46918551654 at3f514bb7a3604fd70dc22f8c873cfb51cb363108 queued.
+Monitor same run; package0268 probe with dreamlteufs=3 only after SUCCESS
+and exact artifact verification. No0268 flash yet.
 
 ## Routine DREAMLTE USB diagnostics disabled for next build — 2026-12-02
 
