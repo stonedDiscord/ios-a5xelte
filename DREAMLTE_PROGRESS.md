@@ -22,6 +22,13 @@ saved to `research/dreamlte/0260/untouched-usb-poll.log`. Runtime automatic
 enumeration is pending; do not equate the successful build/flash with the
 USB goal. Keep the cable attached until the observation completes.
 
+The observation completed125seconds after its start with neither1209:0001
+nor04e8:685d detected. The last periodic sample at120.2seconds was empty;
+the loop continued through its125second deadline. Automatic enumeration
+failed this trial. A physical replug is needed to recover the retained0260
+console and check session-off/restored readbacks before the next change.
+No second flash or retry process was started.
+
 ## 0260 full session-off retry prepared — 2026-12-02
 
 Review of pinned Samsung CAL disable() identified a missing session-invalid

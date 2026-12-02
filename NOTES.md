@@ -11,7 +11,10 @@ shim/out/dreamlte-xnu-0260.img (18466832 bytes), SHA256
 was flashed BOOT-only successfully100% and rebooted. 0260 is installed;
 protected partitions were not written. One untouched-cable USB poll started
 07:50:27 UTC (session49879); log research/dreamlte/0260/untouched-usb-poll.log.
-Automatic enumeration remains pending. See top DREAMLTE_PROGRESS.md.
+Observation completed125seconds without either XNU or Download identity;
+0260 failed automatic enumeration. Await one physical replug, then capture
+retained0260 console to inspect session-off/restored readbacks. Do not flash
+again before retrieving it. See top DREAMLTE_PROGRESS.md.
 Older pending/installed0259 statuses below are historical.
 
 Prepared0260 to test the missing session-invalid transition from Samsung
