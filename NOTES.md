@@ -2,6 +2,25 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0273 first successful S8 disk reads — 2026-12-02
+
+Exact CI46933740225 SUCCESS at ba003dc09280147e46717d0f25fdd2a8cb9f9465.
+Artifact PASS17 sources,13 symbols,136 diagnostics. Kernel SHA256
+4f2e5d8f5ad663c2c3db657d3978bb00336703b27c8073403c36d54d2f974cb7.
+Probe18485264B SHA256
+456aab5288cf2127969d860146f977d6efd1a617ea0fb5a6f901b92c88e663f0.
+BOOT package/mode7/stock metadata/USB opt-in PASS. BOOT-only upload100%,
+reboot, USB without replug, control transfers and418018-byte console PASS.
+Private fs0264-build/0273-probe-console.log. Phone currently runs0273 probe.
+
+Local connection verified; device NOP0, fDeviceInit SET0 and cleared after
+one poll. LU0 first TUR unit attention06/29/00, then success. GPT reads found
+USERDATA at exact first block0x141f80 and55844MiB; volume HFSX4858/version5.
+Probe done(0). This is the first verified XNU disk-read milestone on the S8.
+No root mount or userspace execution yet. Media writes remain disabled;
+USERDATA unchanged. Next: gated prepare-root0273.py, BOOT-only read-only
+root smoke with rd=ufsroot0, iOS execution/cache/watchdog args and -s -v.
+
 ## 0273 device-management initialization prepared — 2026-12-02
 
 Samsung ufshcd_verify_dev_init/complete_dev_init sends NOP then SET_FLAG
