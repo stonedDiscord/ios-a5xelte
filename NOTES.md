@@ -4,6 +4,12 @@
 
 ## Active USB cold-attach goal — 2026-12-02
 
+Latest recovery observation: user replugged0260, but host still sees no XNU
+or Download identity. Retained log unavailable. Await exact last display
+line; do not flash/reboot before inspecting it. Possible regression:0260
+holds UTMI sleep/suspend through core reset and failure paths can leave it
+asserted. This is source review, not measured failure evidence. No new flash.
+
 Latest0260: exact CI46832769020 SUCCESS, artifact verification PASS13 sources,
 11 symbols and140 diagnostics. Original-stock-header candidate
 shim/out/dreamlte-xnu-0260.img (18466832 bytes), SHA256

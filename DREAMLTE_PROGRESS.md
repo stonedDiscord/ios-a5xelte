@@ -1,5 +1,23 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0260 physical replug did not recover USB — 2026-12-02
+
+User reports replugged, then that the phone still does not appear. Host
+`lsusb` confirms neither XNU1209:0001 nor Samsung Download04e8:685d;
+USB control check finds zero gadgets. Retained0260 console is unavailable.
+This differs from0259 and earlier trials, where replug recovered access.
+Asked for the exact last visible display line before any reboot/flash.
+Host kernel journal had no entries available and dmesg access was denied;
+neither supplies evidence of phone signaling.
+
+Review identifies a possible0260 regression, not yet a diagnosed runtime
+failure: session_off() asserts UTMI sleep/suspend before core reset and the
+retry clears those bits only after endpoint rearm. Reset/restore failure
+returns can leave the PHY suspended/session invalid. The helper host test
+covers its register writes/rollback, not successful core reset or retry error
+cleanup. Recover the display evidence first; do not assume a normal boot or
+repeat cable cycling. BOOT remains0260; no further device writes were made.
+
 ## 0260 verified and flashed BOOT-only — 2026-12-02
 
 Exact CI46832769020 SUCCESS at source
