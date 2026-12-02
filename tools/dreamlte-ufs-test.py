@@ -64,12 +64,25 @@ static uint8_t memory[DMA_SIZE];
 static uint8_t disk[4 * UFS_BLOCK];
 static uint32_t regs[0x1300 / 4];
 static unsigned doorbells, timeout_mode, fail_ocs, fail_upiu, fail_tag;
-static unsigned bad_list, writes;
+static unsigned bad_list, writes, hce_timeout, post_hcs, uic_timeout, uic_error;
 static uint32_t ufs_rd(uint32_t off) { assert(off<sizeof(regs)); return regs[off/4]; }
 static void ufs_wr(uint32_t off,uint32_t value) {
     assert(off<sizeof(regs)); ++writes;
     if (bad_list && off==REG_UTRLBA) return;
+    if (off==REG_IS) { regs[off/4]&=~value; return; }
     regs[off/4]=value;
+    if (off==REG_HCE) {
+        assert(value==1); regs[off/4]=hce_timeout?0:1;
+        regs[REG_HCS/4]=post_hcs; return;
+    }
+    if (off==REG_UICCMD) {
+        assert(value==0x16 && !regs[REG_UICARG1/4] && !regs[REG_UICARG3/4]);
+        if(!uic_timeout) {
+            regs[REG_IS/4]|=1u<<10; regs[REG_UICARG2/4]=uic_error;
+            if(!uic_error) regs[REG_HCS/4]=0xf;
+        }
+        return;
+    }
     if (off!=REG_UTRLDBR) return;
     ++doorbells;
     assert(value==1 && regs[VS_UTRL_NEXUS_TYPE/4]&1);
@@ -107,6 +120,7 @@ static void ufs_wr(uint32_t off,uint32_t value) {
 program += '\nstatic int\n' + function('ufs_scsi')
 program += '\nstatic int\n' + function('ufs_read_blocks')
 program += '\nstatic int\n' + function('ufs_find_partition')
+program += '\nstatic int\n' + function('ufs_enable_host')
 program += '\nstatic int\n' + function('ufs_take_over_host')
 program += '\nstatic int\n' + function('ufs_write_blocks')
 program += r'''
@@ -116,6 +130,7 @@ static void reset(void) {
     clock_now=0; doorbells=0; writes=0; timeout_mode=fail_ocs=fail_upiu=fail_tag=bad_list=0;
     regs[VS_TXPRDT_ENTRY_SIZE/4]=0x8000000c; regs[VS_RXPRDT_ENTRY_SIZE/4]=12;
     regs[REG_HCE/4]=1; regs[REG_HCS/4]=3;
+    hce_timeout=uic_timeout=uic_error=0;post_hcs=0xf;regs[REG_VER/4]=0x210;
 }
 static void gpt(uint64_t first,uint64_t blocks) {
     memset(disk,0,sizeof(disk)); memcpy(disk+4096,"EFI PART",8);
@@ -157,6 +172,22 @@ int main(void) {
         if(fault==5) bad_list=1;
         assert(ufs_take_over_host()!=0 && !doorbells);
         if(fault<5) assert(!writes);
+    }
+    reset();su.enable=true;regs[REG_HCE/4]=0;regs[REG_HCS/4]=0xf;
+    assert(!ufs_take_over_host() && !doorbells && regs[REG_HCE/4]==1);
+    reset();su.enable=true;regs[REG_HCE/4]=0;regs[REG_HCS/4]=0xf;hce_timeout=1;
+    assert(ufs_take_over_host()==ETIMEDOUT && !doorbells && writes==1);
+    reset();su.enable=true;regs[REG_HCE/4]=0;regs[REG_HCS/4]=0xf;post_hcs=0xe;
+    assert(!ufs_take_over_host() && regs[REG_UICCMD/4]==0x16 && !doorbells);
+    for(unsigned fault=1;fault<=5;fault++) {
+        reset();su.enable=true;regs[REG_HCE/4]=0;regs[REG_HCS/4]=0xf;post_hcs=0xe;
+        if(fault==1) uic_timeout=1;
+        if(fault==2) uic_error=1;
+        if(fault==3) post_hcs=0;
+        if(fault==4) regs[REG_UTMRLDBR/4]=1;
+        if(fault==5) regs[REG_VER/4]=0x200;
+        assert(ufs_take_over_host()!=0 && !doorbells);
+        if(fault>=4) assert(!writes);
     }
     reset(); gpt(1318784,14296064); assert(!ufs_find_partition("USERDATA"));
     assert(su.first_block==1318784 && su.nblocks==14296064);

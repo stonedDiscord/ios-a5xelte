@@ -2,6 +2,43 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0264 UFS host evidence; 0265 enable and quieter USB prepared — 2026-12-02
+
+Exact corrected CI46899692563 SUCCESS atbdad894e02d81f4b9b6f176978566a82e4bad20a.
+Artifact verification PASS17 sources,13 symbols,150 diagnostics; kernel SHA256
+84296383653211d6e8aa77c430cf80a00f2141d01754f08293f836d2d66635a5.
+Packaged0264 probe/root variants preserve stock S8 metadata/ramdisk/DTBH,
+loader/payload/USB opt-in and40MiB fit. Probe18485264 bytes SHA256
+3a7308ccc09067e86c7e9652bbe4b41580201956e3aa206ec55fc108c8562e27.
+Existing TWRP BOOT-only write to sda7, padded40MiB full-partition readback
+SHA256367a5ac473987a79418259bbfa61a2bc4577f3e5084789e5d39049da3781e5d1
+PASS. Previous0263 whole BOOT saved privately as fs0264-build/before0264-boot.img
+and matched the protected-partition receipt before writing. No other write.
+
+After adb reboot, XNU USB1209:0001 appeared without replug, controls PASS,
+retained425101-byte console saved fs0264-build/0264-probe-console.log.
+UFS CAP1303ff0f VER00000210 HCE00000000 HCS0000000f DBR0 RSR1;
+vendor TXPRDT/RXPRDT0000000c NEXUS0000ffff.0264 refuses HCE0,
+logs host-not-ready/probe errno6 and returns to Apple_HFS wait. No SCSI
+command was submitted: this trial establishes readable inherited UFS host
+state, not GPT/data reads or a root mount. Phone is running0264 probe.
+
+Pinned Samsung hw-rev4 uses ufshcd.c __ufshcd_hba_enable: write HCE1,
+wait1ms and poll5ms. Prepared0265 opt-in dreamlteufs=2: require exact
+VER210, HCE0, all four HCS ready/present bits and idle transfer/task lists;
+then write HCE1 and bounded poll. If HCE init clears device-present, issue
+bounded DME_LINKSTARTUP only with UIC-ready. No device reset, PHY, clock or
+protector writes added. Model covers HCE success/timeout, conditional link
+startup success/timeout/error, UIC refusal and busy/wrong-version rejection.
+Read-only command restriction and exact USERDATA bounds remain.
+
+User requested next-build SWEET USB diagnostic suppression.0265 removes
+routine S8 setup/event/frame/status chatter through a compile-time no-op,
+retaining explicit USB errors and DREAMLTE/UFS diagnostics. Other board
+profiles retain routine logs. Source models and ARM64 compile verification
+are being completed before next exact CI; no0265 BOOT write yet.
+
+
 ## Verified iOS filesystem installed on S8 USERDATA — 2026-12-02
 
 Existing TWRP3.7.0_9-0 deployment completed via new S8-specific writer.

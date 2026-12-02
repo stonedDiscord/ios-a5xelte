@@ -15,6 +15,7 @@ code=r'''
 #include <stdio.h>
 #include <assert.h>
 #define DREAMLTE 1
+#define usb_diag(...) do { if (0) printf(__VA_ARGS__); } while (0)
 #define UD_SETUP 0
 #define UD_DATA 64
 #define DCFG 0
