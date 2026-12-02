@@ -50,8 +50,12 @@ recovery. A live USB connection still requires verification of Exynos PHY
 initialization and DWC3 endpoint/DMA operation. See dreamlte-usb.md.
 
 The current candidate uses dreamlteusb=2 for guarded firmware-state takeover.
-A wait for root is expected because the S8 UFS driver is unfinished. Root
-conversion/deployment does not establish runtime mounting or an iOS GUI.
+The 32 GiB converted HFSX root was deployed through existing TWRP on
+2026-12-02 and its complete on-device SHA-256 matches the source; protected
+partitions and GPT stayed unchanged. See dreamlte-storage.md for the
+deployment tool and read-only S8 UFS candidate. The installed 0263 kernel
+still has no UFS provider, so its wait for root is expected. Root deployment
+does not establish runtime mounting or an iOS GUI.
 Later work: verified DECON/DSIM scanout, bounded UFS reads, rootfs compatibility,
 then touch/keys/PMIC. S7 clock, GPU and Wi-Fi routines must not run on S8.
 

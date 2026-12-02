@@ -27,6 +27,8 @@ macro; local model passes. Also made UFS init single-attempt per boot, so a
 failed probe cannot re-zero a possibly device-owned DMA list on root lookup.
 Driver ARM64 object revalidated. A new exact CI from the corrected commit is
 required;46895937040 is not approved for a BOOT trial.
+Corrected exact CI46899692563 dispatched atbdad894e02d81f4b9b6f176978566a82e4bad20a.
+Poll this run without replacement; phone stays in existing TWRP on0263 BOOT.
 
 ## iOS USERDATA deployment through existing TWRP — 2026-12-02
 
