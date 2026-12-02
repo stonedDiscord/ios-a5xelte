@@ -17,8 +17,12 @@ Manual Download session was visible04e8:685d bus1/address46. Direct
 BOOT upload100%, reboot. No other partition was specified.
 
 Untouched-cable observation began08:55:46 UTC and is saved to
-`research/dreamlte/0261/untouched-usb-poll.log`. Runtime USB result pending;
-build, source verification and successful flash are not a success claim.
+`research/dreamlte/0261/untouched-usb-poll.log`. The125second untouched-cable poll completed without either XNU1209:0001 or
+Samsung Download04e8:685d; automatic enumeration failed again. User observed
+`DREAMLTE USB ATTACH: type=3 link=3 info=0003` (U3), consistent with no host
+reset/connect before the test ended. The console remains on screen but cannot
+be fetched until USB recovers; request the full last attach poll line after
+this failed trial. Do not flash again before obtaining diagnostic state.
 
 ## 0260 screen evidence and 0261 wake ordering fix — 2026-12-02
 

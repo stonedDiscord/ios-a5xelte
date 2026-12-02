@@ -9,8 +9,11 @@ candidate shim/out/dreamlte-xnu-0261.img (18466832 bytes), SHA256
 781e29c53ec10e17178f363def2e7e48ba3fbbfd73f4b498d7865c9429503ff2,
 flashed BOOT-only successfully from manual Download: PIT read and BOOT upload
 100%, then reboot. 0261 is installed. Untouched-cable poll started08:55:46
-UTC; log research/dreamlte/0261/untouched-usb-poll.log. Runtime outcome
-pending. No protected partition written. See top DREAMLTE_PROGRESS.md.
+UTC; log research/dreamlte/0261/untouched-usb-poll.log. Poll completed125seconds without XNU or Download enumeration; automatic
+attach still fails. User reports link state3 (U3). Request full last ATTACH
+poll line before another change; console cannot be read over USB. Do not flash
+again until diagnostic state is recorded. No protected partition was written.
+See top DREAMLTE_PROGRESS.md.
 
 0260 display evidence: DSTS=00120000 DCTL=0 DCFG=0 UTMI=463 LINK=180.
 XNU polls but controller stopped and PHY sleep/suspend asserted.0261 clears
