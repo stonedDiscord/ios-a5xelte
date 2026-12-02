@@ -9,11 +9,18 @@ PASS=`0x00`, meaning both USB data pins were routed open. Samsung's pinned
 driver selects AP data route `COM_USB_AP=0x89`. Prepared overlay0263 to write
 only CONTROL1=`0x89` after gadget rearm when the guarded initial read is
 successful and differs; it restores GPIO state and verifies by reading back.
-Local route and retry models plus exact incremental patch reproduction pass.
-The no-replug goal remains unverified. Complete model suite, update CI source
-manifest, commit/push, run exact S8 CI, verify its artifact, then use the
-authorized BOOT-only trial if USB/Download is available. Never touch protected
-partitions. See the top DREAMLTE_PROGRESS.md entry.
+Local USB/MUIC model suite and exact incremental patch reproduction pass.
+Commit870175a is pushed to build/dreamlte-bringup. Exact CI46855883771
+SUCCESS; artifact verification PASS13 sources,11 symbols,145 diagnostics;
+kernel SHA256a632e7197c946416ca437908cb63aded3caa9514eb95125d666a81d71d129ab0.
+The verified stock-header candidate is
+/tmp/dreamlte-0263-package/dreamlte-xnu-0263.img (18466832 bytes), SHA256
+a1a9dd2e77d92e30d04c4d667d5f0e31e55fd09fb58e3479b91bda31ed0526f9. Host
+currently sees XNU1209:0001; Heimdall detects no Download device. The image is
+not flashed. Next step: manually enter Download mode with the cable attached;
+the already authorized BOOT-only flash and untouched-cable trial can then
+proceed. Never touch protected partitions. See the top DREAMLTE_PROGRESS.md
+entry.
 
 0262 exact CI46848168649 and artifact verification PASS13 sources,11 symbols,
 144 diagnostics. Stock-header image shim/out/dreamlte-xnu-0262.img

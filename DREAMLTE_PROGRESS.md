@@ -21,12 +21,19 @@ The incremental0263 patch exactly reproduces its reviewed C source.
 
 CI USB/MUIC models and supplementary preflight, clock, PIPE, prerequisite and
 resource-wake models pass on the0263 source; the console model also passes.
-The route model includes write NACK and readback mismatch failures. CI source
-manifest, exact build, artifact verification, BOOT-only flash and
-untouched-cable trial are pending. The phone was recovered on0262 by physical replug for the retained
-log; current USB availability must be checked before attempting Download.
-No partition has been written for0263. Keep the no-replug result unresolved
-until an untouched-cable host observation confirms enumeration.
+The route model includes write NACK and readback mismatch failures. Exact CI
+46855883771 SUCCESS at commit870175ac6cab4c8cccb4f68babff04b931e3fddc.
+Artifact verifier PASS:13 sources,11 symbols,145 diagnostics; kernel SHA256
+a632e7197c946416ca437908cb63aded3caa9514eb95125d666a81d71d129ab0.
+The candidate `dreamlte-xnu-0263.img` preserves the stock S8 header, ramdisk
+and DTBH and fits the40MiB BOOT partition; size18466832, SHA256
+a1a9dd2e77d92e30d04c4d667d5f0e31e55fd09fb58e3479b91bda31ed0526f9.
+It is staged privately under `/tmp/dreamlte-0263-package/`; no partition has
+been written for0263. Host currently sees XNU1209:0001 with control transfers,
+and Heimdall does not see Download mode. The already authorized BOOT-only
+flash and untouched-cable trial are pending manual Download entry. Keep the
+no-replug result unresolved until an untouched-cable host observation
+confirms enumeration.
 
 ## 0262 route-read BOOT trial — 2026-12-02
 
