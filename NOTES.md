@@ -2,6 +2,26 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0272 hardware result and USB logging confirmation — 2026-12-02
+
+Routine SWEET USB and DREAMLTE USB/MUIC/CMU/PREREQ logging remains disabled
+by overlays0265/0267 and is included automatically in subsequent S8 builds.
+Confirmed in the417333-byte private fs0264-build/0272-probe-console.log:
+zero occurrences of these prefixes;53 UFS messages remain. Explicit USB
+failures/timeouts and failure register dumps remain enabled. Actual USB
+source SHA256 matches the CI source manifest.
+
+Exact CI46932178760 SUCCESS at ee04f44d8d5510156f891b7bdd35a9c26f200eb7;
+artifact verification PASS17 sources,13 symbols,131 diagnostics. Kernel SHA256
+89cc3f53c2aa4448f4b9279c79155792479c57479ca7c576af2cceba36fd65b4.
+BOOT-only upload completed; USB controls and retained console retrieval
+passed without replug. Phone now runs0272 probe. Local CPort connection
+verified, but device W-LUN0xd0 TUR and all three ACTIVE attempts returned
+sense05/25/00 (logical unit not supported), after initial06/29/00 unit
+attention. Probe ended EIO(5); no successful disk read or root mount.
+USERDATA unchanged. Next storage investigation: Samsung device-management
+NOP and fDeviceInit ordering before another hardware trial; no0273 prepared.
+
 ## 0271 CPort connected, real NOT READY response; 0272 device ACTIVE — 2026-12-02
 
 CI46929154218 SUCCESS at41ac1127953fb9014bab69c183fb699614f934b3.
