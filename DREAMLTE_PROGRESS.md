@@ -16,6 +16,8 @@ was dispatched immediately before this request. Supersede with combined0267
 build after recording its status; no0266 BOOT write. Current phone remains
 on0265 probe with working USB, HCE enabled but TUR timed out. USERDATA image
 is fully deployed/verified; XNU disk reads/root mount remain unverified.
+Commit6e6871c pushed; superseded0266 CI46911377574 cancellation requested.
+Combined0267 exact CI46912242763 dispatched; poll same run, no duplicate.
 
 ## 0265 HCE enabled, SCSI timeout; 0266 descriptor correction — 2026-12-02
 
