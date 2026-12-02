@@ -35,6 +35,10 @@ ARM64 object and plain overlay/source equality pass. Commit3f514bb pushed;
 exact CI46918551654 at3f514bb7a3604fd70dc22f8c873cfb51cb363108 queued.
 Monitor same run; package0268 probe with dreamlteufs=3 only after SUCCESS
 and exact artifact verification. No0268 flash yet.
+Continuation: same CI verified live in compile step; phone stays0267.
+Prepared private prepare-root0268.py for the later read-only root smoke test
+with donor iOS execution/cache/watchdog args; it never flashes and must wait
+for successful S8 reads. Storage recipe updated. No root mount claimed.
 
 ## Routine DREAMLTE USB diagnostics disabled for next build — 2026-12-02
 

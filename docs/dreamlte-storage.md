@@ -105,3 +105,19 @@ and power results directly from UniPro; require command and asynchronous
 completion plus direct CNF=0/IND=1. This is a hypothesis test, not evidence
 that the S8 link was in Hibern8. Failure aborts without resets or new DMA;
 media commands remain TUR/READ10 only. `dreamlteufs=2` keeps the baseline.
+
+After the read probe succeeds, the first root smoke trial should retain
+`dreamlteusb=2 ufsprobe=1 dreamlteufs=3` and add:
+
+```
+rd=ufsroot0 -s -v cs_enforcement_disable=1 unentitled_ios_sim_launch=1 ignition_level=1 launchd_unsecure_cache=1 wdt=-1 -wdt_no_pmu wdt_test=no_user_checkin
+```
+
+These are the donor's iOS execution/cache/watchdog arguments, with single-user
+mode for the initial read-only trial. The original minimal root package lacks
+these userspace arguments. A private0268 root-smoke packager is prepared in
+`research/dreamlte/fs0264-build/prepare-root0268.py`; it re-verifies the exact
+CI artifact and final BOOT package, and never flashes. This prepares a test;
+it does not establish S8 reads, root mounting or launchd execution. The S8
+driver still rejects all media writes. A usable iOS runtime will need writable
+storage after transport and root mounting have been verified.
