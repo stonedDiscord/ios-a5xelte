@@ -10,6 +10,7 @@ sleep/suspend and restores session before core reset; removes suspension
 during endpoint rearm. Eight local USB/MUIC checks pass including executable
 actual retry/failure model. CI/artifact/device validation pending. Asked user
 for manual Download mode; USB reboot unavailable. BOOT-only trial authorized.
+Exact CI46840474473 queued at c8095536846a7f7c130350e21ae7d7764acb49b9.
 
 Latest recovery observation: user replugged0260, but host still sees no XNU
 or Download identity. Retained log unavailable. Await exact last display

@@ -22,6 +22,8 @@ on ordinary failure exits. It is included in CI. All eight local USB/MUIC
 checks pass. Compiled-kernel and physical no-replug results remain pending.
 User asked to enter Download manually because the USB reboot endpoint is
 unreachable. Only BOOT is authorized for the corrected trial.
+Exact CI46840474473 dispatched at source c8095536846a7f7c130350e21ae7d7764acb49b9
+on build/dreamlte-bringup. Poll this run; do not dispatch a duplicate.
 
 ## 0260 physical replug did not recover USB — 2026-12-02
 
