@@ -1,5 +1,26 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## Verified iOS filesystem installed on S8 USERDATA — 2026-12-02
+
+Existing TWRP3.7.0_9-0 deployment completed via new S8-specific writer.
+All32768MiB passed chunk readback; independent complete on-device SHA256
+matches the validated source:
+35427cc9d9f40b6383afabf1b0f5370ebc4f85a42d3f079708b6548121dca3e7.
+Receipt research/dreamlte/root/twrp-flash-20261202-retry1.json records
+complete=true,34359738368 verified bytes, protected_unchanged=true and
+gpt_unchanged=true. All23 named partitions other than USERDATA and mounted
+CACHE match their pre-write hashes; primary/backup GPT match too. BOOT,
+RECOVERY, bootloaders, EFS/CPEFS preserved. No Android restoration.
+
+Read-only HFS parser over ADB independently lists installed/System/Library
+and finds/sbin/launchd regular mode0755,541600 bytes. Extracted privately as
+root/deployed-launchd, SHA256
+12370e5ee35bf28ae479b6c4b4455f4f4693ab803e37c5eb3032537c18cac61c.
+This establishes verified filesystem deployment and readback, not an XNU
+mount or launchd execution. Current phone remains in TWRP with working0263
+BOOT unchanged. Read-only UFS overlay0264 at13256fa is in exact CI46895937040;
+await full success and compiled-source verification before a BOOT trial.
+
 ## iOS USERDATA deployment through existing TWRP — 2026-12-02
 
 User explicitly renewed authorization to replace USERDATA with the converted
@@ -35,7 +56,11 @@ timeout, and exposes only exact measured USERDATA geometry. Actual C host
 model PASS:256 PRDT sizes, rejected data-out/opcodes, completion/tag errors,
 timeout lockout, host preflight and malformed/mismatched GPT. ARM64 objects
 for driver and IOKit root hook compile with linked public symbols present.
-No hardware UFS read or XNU root-mount result yet. Full CI is next.
+No hardware UFS read or XNU root-mount result yet.
+Commit13256fa pushed to build/dreamlte-bringup. Exact full CI46895937040
+at13256fa8ef4a4decc55febe678a447575036904d is building; do not dispatch a
+duplicate. USERDATA retry has verified all32768MiB chunk-by-chunk and is
+now hashing the complete on-device image before protected/GPT comparison.
 
 ## 0263 USB without replug verified across four reboots — 2026-12-02
 

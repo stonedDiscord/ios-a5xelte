@@ -76,3 +76,12 @@ sequence confirmation at0%, then failed end-session (exit1). This rules out
 the previous resume-session failure as the sole obstacle. It does not prove
 a particular sparse-format, storage or bootloader-policy cause. Exact phone
 error is pending; preserve the failed-session log and avoid blind repeats.
+
+2026-12-02: deployment through existing TWRP3.7.0_9-0 succeeded with
+`tools/dreamlte-flash-root.py`. The complete32GiB on-device image SHA256
+matches the validated raw source above, after every128MiB chunk also passed
+readback. All23 other named partitions except TWRP's mounted CACHE, and both
+GPT regions, match their pre-write hashes. No new Heimdall USERDATA attempt
+was made. Read-only ADB HFS catalog/launchd extraction also passes. This
+supersedes the earlier unsuccessful deployment status, but XNU mounting
+still needs the S8 UFS provider. See dreamlte-storage.md and the active handoff.

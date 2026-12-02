@@ -29,7 +29,9 @@ prefix = r'''
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
+#ifndef __unused
 #define __unused __attribute__((unused))
+#endif
 #define MIN(a,b) ((a)<(b)?(a):(b))
 #define test_bzero(p,n) memset(p,0,n)
 #define THREAD_UNINT 0
