@@ -24,6 +24,10 @@ bus cleanup and unrelated-field preservation. All eight prior USB/MUIC
 models and the new route model pass; incremental patch matches tested source.
 Exact CI/build and hardware measurement are pending. Current phone is running
 0261 with control transfers restored after replug; no new flash yet.
+Exact CI46848168649 dispatched at source aac13c9b392bda2d2083215202856b985c6a3af1
+on build/dreamlte-bringup; currently in progress. Do not dispatch another.
+Current USB1209:0001 bus1/address47 works; it can enter Download via XNU's
+reboot endpoint if CI and artifact checks pass.
 
 ## 0261 verified BOOT-only flash and cold-attach trial — 2026-12-02
 

@@ -10,7 +10,9 @@ DWC3 restarts, returns to U3, then a later host reset leads to high-speed
 enumeration. This is post-replug, not proof of automatic enumeration.
 0262 adds read-only MAX77865 CONTROL1 measurement via guarded GPIO I2C on
 GPE5-6/7; it logs route, restores GPIO, and never changes route. All local
-USB/MUIC tests pass. CI pending; 0261 remains installed, no new flash yet.
+USB/MUIC tests pass. Exact CI46848168649 active at aac13c9b392bda2d2083215202856b985c6a3af1.
+0261 remains installed with USB control transfers; can use its reboot endpoint
+after verified build to enter Download. No flash yet.
 See top DREAMLTE_PROGRESS.md.
 
 0261 exact CI46843109056 and source/artifact verification passed. Stock-header
