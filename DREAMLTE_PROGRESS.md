@@ -21,6 +21,13 @@ mount or launchd execution. Current phone remains in TWRP with working0263
 BOOT unchanged. Read-only UFS overlay0264 at13256fa is in exact CI46895937040;
 await full success and compiled-source verification before a BOOT trial.
 
+CI46895937040 kernel compilation succeeded, but its new host UFS test failed
+on macOS's existing __unused macro (Werror redefinition). Guarded the test
+macro; local model passes. Also made UFS init single-attempt per boot, so a
+failed probe cannot re-zero a possibly device-owned DMA list on root lookup.
+Driver ARM64 object revalidated. A new exact CI from the corrected commit is
+required;46895937040 is not approved for a BOOT trial.
+
 ## iOS USERDATA deployment through existing TWRP — 2026-12-02
 
 User explicitly renewed authorization to replace USERDATA with the converted

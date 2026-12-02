@@ -54,7 +54,7 @@ diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
 new file mode 100644
 --- /dev/null
 +++ b/bsd/dev/dreamlte_ufs.c
-@@ -0,0 +1,719 @@
+@@ -0,0 +1,725 @@
 +/*
 + * DREAMLTE (Galaxy S8, Exynos 8895) internal UFS root device.
 + *
@@ -662,6 +662,12 @@ new file mode 100644
 +static int
 +dreamlte_ufs_init(void)
 +{
++	static bool attempted;
++	/* A probe failure must never zero a possibly still-owned DMA list. */
++	if (attempted) {
++		return EIO;
++	}
++	attempted = true;
 +	DTEntry node;
 +	uintptr_t const *reg = NULL;
 +	unsigned int size = 0;

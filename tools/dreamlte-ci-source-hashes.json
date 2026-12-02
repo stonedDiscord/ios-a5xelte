@@ -17,7 +17,7 @@
     "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
-    "bsd/dev/dreamlte_ufs.c": "eede73ae2091e0df072b7415c7ac55e4a9260bd57fa7ab248548c12e915baa95"
+    "bsd/dev/dreamlte_ufs.c": "3b50b2e1c9fb9d4cbc128810a9ca51ec13938dbbd95fad2361101e170e0fa849"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
