@@ -1,0 +1,47 @@
+diff --git a/bsd/dev/sweet_usb.c b/bsd/dev/sweet_usb.c
+--- a/bsd/dev/sweet_usb.c
++++ b/bsd/dev/sweet_usb.c
+@@ -14,6 +14,7 @@
+ #if defined(ARM64_BOARD_CONFIG_SWEET) || defined(DREAMLTE)
+ #include <sys/param.h>
+ #include <sys/systm.h>
++#include <libkern/libkern.h>
+ #include <kern/clock.h>
+ #include <kern/thread.h>
+ #include <kern/sched_prim.h>
+@@ -70,6 +71,35 @@
+ #else
+ #define DWC3_PA 0x10c00000
+ #define DWC3_SIZE 0x10000
++#endif
++
++/* USB attach is established. Keep routine board/clock/route/event
++ * diagnostics out of the kernel console while storage bring-up continues.
++ * Apply only to this USB translation unit; UFS and other logs are unaffected.
++ */
++#if defined(DREAMLTE)
++static bool
++dreamlte_usb_log_allowed(const char *format)
++{
++	if (strnstr(format, "DREAMLTE USB", strlen(format)) || strnstr(format, "DREAMLTE MUIC", strlen(format)) ||
++	    strnstr(format, "DREAMLTE CMU", strlen(format)) || strnstr(format, "DREAMLTE PREREQ", strlen(format))) {
++		return strnstr(format, "FAIL", strlen(format)) || strnstr(format, "failed", strlen(format)) ||
++		       strnstr(format, "timeout", strlen(format)) || strnstr(format, "timed out", strlen(format)) ||
++		       strnstr(format, "refus", strlen(format)) || strnstr(format, "unsupported", strlen(format)) ||
++		       strnstr(format, "mismatch", strlen(format)) || strnstr(format, "invalid", strlen(format)) ||
++		       strnstr(format, "stuck", strlen(format)) || strnstr(format, "held in reset", strlen(format)) ||
++		       strnstr(format, "clock bring-up required", strlen(format)) ||
++		       /* These register dumps run only on endpoint command failure. */
++		       strnstr(format, "DREAMLTE USB CORE:", strlen(format)) ||
++		       strnstr(format, "DREAMLTE USB CSR:", strlen(format)) ||
++		       strnstr(format, "DREAMLTE USB POWER:", strlen(format)) ||
++		       strnstr(format, "DREAMLTE USB PHY:", strlen(format));
++	}
++	return true;
++}
++#define printf(format, ...) do { \
++	if (dreamlte_usb_log_allowed(format)) printf(format, ##__VA_ARGS__); \
++} while (0)
+ #endif
+ 
+ /* Keep normal SWEET USB chatter off the S8 bring-up screen. Error

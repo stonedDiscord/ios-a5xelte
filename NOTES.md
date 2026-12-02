@@ -2,6 +2,24 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## Routine DREAMLTE USB diagnostics disabled for next build — 2026-12-02
+
+User additionally requested disabling DREAMLTE USB logging now that USB is
+working. Prepared0267 USB-local logging filter: routine USB/ATTACH, CMU,
+PREREQ and MUIC route/preflight messages are suppressed; explicit failures,
+refusals, timeouts and failure-only register dumps remain. Existing0265
+SWEET USB routine suppression remains. UFS and other translation-unit logs
+are unaffected. USB/MUIC source models pass, filter behavior checked with
+actual extracted helper, and real ARM64 USB object compiles. Actual source
+hash manifest updated; routine markers removed from required diagnostics.
+
+0266 exact CI46911377574 at61370d14aea706a74161ebe5ff94f2a499df7c68
+was dispatched immediately before this request. Supersede with combined0267
+build after recording its status; no0266 BOOT write. Current phone remains
+on0265 probe with working USB, HCE enabled but TUR timed out. USERDATA image
+is fully deployed/verified; XNU disk reads/root mount remain unverified.
+
+
 ## 0265 HCE enabled, SCSI timeout; 0266 descriptor correction — 2026-12-02
 
 Exact CI46905083908 SUCCESS at37c013b2dc1650def5c5f33401961f4e9f1d5905.
