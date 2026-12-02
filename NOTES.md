@@ -14,7 +14,9 @@ on build/dreamlte-bringup; poll this run, do not dispatch another. Artifact
 verification and BOOT-only trial pending. Charging/data-mode source tracing
 is recorded in docs/dreamlte-usb.md: gadget unbind/rebind and external MUIC
 routing are distinct paths. GPIO-I2C read-only probing is a possible next
-measurement, not implemented or run.
+measurement: a private draft and passing wire-protocol/fault model now live
+under research/dreamlte/muic-gpio-probe/. They are not staged in0260 or tested
+on hardware. Test0260 first, then consider this read-only diagnostic.
 
 0259 is installed after a successful BOOT-only flash; exact CI46676628349
 passed (source ac3880fcff94d5806590ee0cd0470e143e99edd5). It still required a

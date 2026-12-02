@@ -26,6 +26,17 @@ routing. Confirmed live DT SDA=GPE5-6/SCL=GPE5-7 and inherited GPIO outputs
 high; a bounded read-only GPIO-I2C probe may avoid the unresolved HSI2C clock
 assumption. No probe or route write has been made.
 
+The read-only GPIO-I2C draft is now saved privately at
+`research/dreamlte/muic-gpio-probe/probe.c`, with executable host model
+`test.py`. The model checks all256 returned bytes, exact address/pointer
+sequence4a/19/4b, repeated START, final NACK and STOP, all three transmitted
+byte NACKs, delayed clock release, clock-stretch timeout, preflight refusal,
+and stuck-bus cleanup. It checks preservation of other GPIO fields and no
+active high drive during ownership. A stuck-low bus is left in input mode
+instead of forcing the inherited high outputs. It is not staged into0260,
+not compiled as kernel code and has not run on hardware. No MUIC route write
+is implemented. Evaluate it for a diagnostic0261 only if0260 still fails.
+
 ## 0259 BOOT trial: replug still required — 2026-12-02
 
 0259 was flashed BOOT-only successfully following exact CI46676628349
