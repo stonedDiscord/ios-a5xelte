@@ -166,3 +166,12 @@ command timeout forbids further DMA. Media writes remain disabled.
 The prepared `prepare-root0273.py` requires probe success, the exact measured
 USERDATA bounds and HFSX header before packaging a read-only root trial.
 Do not reuse the older mode3 recipe unless its reads have separately passed.
+
+0273 hardware passed management initialization, GPT/USERDATA bounds and HFSX
+header reads. Its read-only root smoke mounted iOSRoot and executed launchd,
+which completed ignition and began fsck. USB then stopped answering; no
+early-boot completion or GUI is established. Prepared same-kernel retry adds
+`ufswait=1` to test sleepable UFS waits. Follow the console immediately using
+`tools/dreamlte-usb-console.py PRIVATE_LOG --follow-seconds 300` to preserve
+last received bytes if USB fails again. This is still read-only; usable
+writable runtime and display remain subsequent milestones.

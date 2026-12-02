@@ -2,6 +2,38 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0273 iOSRoot mounted and launchd running; fsck/USB stall — 2026-12-02
+
+Gated read-only root-smoke package18485264B SHA256
+4910ff3efe1de8fbbd53608cfa2796ff4832e4df8436d55d19d6ac0a2b374d5e;
+exact0273 CI artifact and BOOT metadata/payload/USB/fit checks PASS.
+BOOT-only upload100%, reboot, USB without replug and initial controls PASS.
+Private fs0264-build/0273-root-smoke-console.log420213B and later
+0273-root-smoke-later-console.log421935B confirm:
+- HFS mounted iOSRoot on b(1,0); devfs and bsd_init completed.
+- /sbin/launchd executed; ignition completed and found the dyld-cache directory.
+- Shared-region warnings were followed by further launchd execution, so are
+  not established as fatal. Darwin Bootstrapper7.0.0 entered ondemand mode.
+- launchd started the fsck boot task and kernel logged exec fsck.
+
+After that snapshot, standard USB controls, retained-console reads and a15s
+header read timed out; software Download reboot also timed out. Device
+remains enumerated1209:0001 but that alone does not prove it is running.
+No early-boot completion, SpringBoard, GUI or durable writable runtime yet.
+Media writes remain disabled; root smoke did not modify USERDATA.
+Asked user to force restart into Download mode (Power/VolumeDown, then
+Power/Bixby/VolumeDown, confirm VolumeUp). Await actual04e8:685d, no flash yet.
+
+Prepared same-kernel root-wait retry: only new boot arg ufswait=1 enables
+existing sleepable runtime UFS command waits. This tests a scheduling
+hypothesis; the cause of the stall is not proven. Package SHA256
+67aeae242a03459531e476e148a778437ae0a20694f80cb501a0cd511d1f753e;
+private prepare-root-wait0273.py and prepare-root-wait0273.log. BOOT verifier
+PASS. tools/dreamlte-usb-console.py --follow-seconds now appends new console
+bytes every250ms and retains partial output on later USB errors. Syntax and
+mock transport stall/preserved bytes check PASS. Next flash this BOOT only
+from Download mode and immediately follow console to capture final output.
+
 ## 0273 first successful S8 disk reads — 2026-12-02
 
 Exact CI46933740225 SUCCESS at ba003dc09280147e46717d0f25fdd2a8cb9f9465.
