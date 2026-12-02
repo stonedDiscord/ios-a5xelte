@@ -32,7 +32,10 @@ DMA. Any unknown state, timeout, command error or mismatch aborts. Existing
 modes2/3/4 remain. Actual-C model exercises all8 SET failure/timeout positions,
 already-connected skip, seven unknown-value refusals, ignored writes/readback,
 attribute/value allowlist and prior transport/read-only/GPT constraints.
-ARM64 compile and incremental patch/source equality PASS. Exact CI pending.
+ARM64 compile and incremental patch/source equality PASS. Commit41ac112
+pushed; exact CI46929154218 dispatched at41ac1127953fb9014bab69c183fb699614f934b3.
+Monitor same run; private prepare-ci0271.py verifies/packages mode5, never
+flashes automatically. No0271 BOOT write yet.
 
 ## 0269 link startup completes, TUR transport timeout; 0270 tag/MIB trial — 2026-12-02
 
