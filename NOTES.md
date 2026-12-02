@@ -32,6 +32,11 @@ identity PASS. Commit3939124 pushed; exact CI46926370030 dispatched at
 3939124cacfe1b3f07238855894865ddbb3f4fd3. Monitor same run, no duplicate.
 Private prepare-ci0270.py will verify/package mode4; no auto-flash.
 No0270 flash yet. USERDATA unchanged.
+Continuation offline image catalog checks PASS: /dev exists root:wheel0555,
+/var -> private/var, /tmp -> private/var/tmp with target01777; launchd/dyld/
+SpringBoard are root:wheel0755 plain arm64 with expected Mach-O types2/7/2.
+Private receipt root/root-smoke-prerequisites.json. This is image-layout
+evidence only, not new device readback/runtime proof. Same0270 CI is live.
 
 ## 0268 Hibern8 exit rejected; 0269 explicit link startup prepared — 2026-12-02
 
