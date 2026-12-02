@@ -1,5 +1,25 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0261 verified BOOT-only flash and cold-attach trial — 2026-12-02
+
+Exact CI46843109056 SUCCESS at source8b2965f949fbfd40ff3e72fbaa6bca39fd19934f.
+The compiled USB source exactly matches overlay0261; SHA256
+ d7a85352827e66c91d7adae179cfe2330d11ce8d6b03791d861cd837ad46388e.
+Exact artifact verifier PASS:13 sources,11 symbols,142 diagnostics; kernel
+SHA256f18529ef97a11734e6afefbd76312065c09d6053540a217cd276c3da8851bffd.
+
+Candidate `shim/out/dreamlte-xnu-0261.img` retains stock S8 BOOT header,
+ramdisk and DTBH, appends the verified payload and fits the40MiB partition.
+Size18466832, SHA256
+781e29c53ec10e17178f363def2e7e48ba3fbbfd73f4b498d7865c9429503ff2.
+Manual Download session was visible04e8:685d bus1/address46. Direct
+`heimdall flash --BOOT shim/out/dreamlte-xnu-0261.img` succeeded: PIT read,
+BOOT upload100%, reboot. No other partition was specified.
+
+Untouched-cable observation began08:55:46 UTC and is saved to
+`research/dreamlte/0261/untouched-usb-poll.log`. Runtime USB result pending;
+build, source verification and successful flash are not a success claim.
+
 ## 0260 screen evidence and 0261 wake ordering fix — 2026-12-02
 
 User transcribed: `DREAMLTE USB ATTACH: poll t=43416234303 event=00000000
