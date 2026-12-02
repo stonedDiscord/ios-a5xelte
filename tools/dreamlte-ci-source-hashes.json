@@ -1,10 +1,10 @@
 {
-  "description": "DREAMLTE0250 combines the early pmap page allocation fix with a one-shot delayed DWC3 cold attach retry when the host has not reset or configured USB.",
+  "description": "DREAMLTE0260: one-shot cold USB retry drops forced VBUS session before PHY/core reset; early pmap fix retained.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
     "pexpert/arm/pe_serial.c": "42854c94830be5c3512508ecf8e3c5a2e65ff815e0576fd142957b06b425da0f",
-    "bsd/dev/sweet_usb.c": "d5267cd94f2edb91611178dd76e3d8ca87008e97150965977559cf95c2a238bc",
+    "bsd/dev/sweet_usb.c": "6958fa89439580f716dd444b05dbcd92f66e3fa25e4045d24301e8a24e680d33",
     "bsd/kern/bsd_init.c": "b6db3cceaad769cde821c993ea90de64284351b46b7ccf4ca405aea8c94cf0b8",
     "pexpert/pexpert/arm64/A5XELTE.h": "a30be1df0ef4b417c621a8b03a8c789e35da7ad8eda52723b79b48c888ec0ae4",
     "osfmk/arm64/start.s": "69246efc9e3a208c0434a3ad37639780087158ac2fcc314e1816b9503e26340d",
@@ -152,7 +152,10 @@
     "DREAMLTE USB: cold retry PHY read failed",
     "DREAMLTE USB: cold retry PHY power cycle TEST=",
     "DREAMLTE USB: cold retry PHY power restore failed",
-    "DREAMLTE USB: cold retry DP holdoff failed"
+    "DREAMLTE USB: cold retry DP holdoff failed",
+    "DREAMLTE USB: session off LINK=",
+    "DREAMLTE USB: session restored LINK=",
+    "DREAMLTE USB: cold retry session-off failed"
   ],
   "symbols": [
     "_dreamlte_log_cursor",

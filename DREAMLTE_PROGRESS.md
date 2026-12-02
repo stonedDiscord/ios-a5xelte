@@ -1,5 +1,27 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0260 verified and flashed BOOT-only — 2026-12-02
+
+Exact CI46832769020 SUCCESS at source
+bcb425074f468180883b503c1fd3e4b283693ec7. All13 compiled sources match the
+reviewed inputs, including USB source SHA256
+6958fa89439580f716dd444b05dbcd92f66e3fa25e4045d24301e8a24e680d33.
+Exact artifact verifier PASS:13 sources,11 symbols,140 diagnostics. Kernel
+SHA2564b50977d8731126d16003caa8bda051f0ea1b69c37761973b53103ceef662b59.
+
+Packaged `shim/out/dreamlte-xnu-0260.img` from the verified kernel and saved
+0249 ADT, retaining actual stock S8 BOOT metadata, ramdisk and DTBH. Payload
+suffix/header/40MiB partition-fit checks PASS; size18466832, SHA256
+09988560bcdf29e203ed345f21434502973be1d0c8a3f88a53ccd73b1eff2ad1.
+XNU's reboot endpoint entered Download without cable movement; Heimdall
+protocol/PIT and BOOT upload succeeded100%, then rebooted. No other
+partition was specified. 0260 is now installed.
+
+A single monotonic untouched-cable observation started at07:50:27 UTC,
+saved to `research/dreamlte/0260/untouched-usb-poll.log`. Runtime automatic
+enumeration is pending; do not equate the successful build/flash with the
+USB goal. Keep the cable attached until the observation completes.
+
 ## 0260 full session-off retry prepared — 2026-12-02
 
 Review of pinned Samsung CAL disable() identified a missing session-invalid

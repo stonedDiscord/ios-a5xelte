@@ -4,6 +4,16 @@
 
 ## Active USB cold-attach goal — 2026-12-02
 
+Latest0260: exact CI46832769020 SUCCESS, artifact verification PASS13 sources,
+11 symbols and140 diagnostics. Original-stock-header candidate
+shim/out/dreamlte-xnu-0260.img (18466832 bytes), SHA256
+09988560bcdf29e203ed345f21434502973be1d0c8a3f88a53ccd73b1eff2ad1,
+was flashed BOOT-only successfully100% and rebooted. 0260 is installed;
+protected partitions were not written. One untouched-cable USB poll started
+07:50:27 UTC (session49879); log research/dreamlte/0260/untouched-usb-poll.log.
+Automatic enumeration remains pending. See top DREAMLTE_PROGRESS.md.
+Older pending/installed0259 statuses below are historical.
+
 Prepared0260 to test the missing session-invalid transition from Samsung
 CAL disable(): clear LINK forced-valid bits8:7 and UTMI VBUS override bits10:9
 for500ms before the existing retry reset. Off-state readbacks are checked;
