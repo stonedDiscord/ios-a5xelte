@@ -18,6 +18,14 @@ All seven local USB/MUIC models pass. Added the session test to S8 CI. Kernel
 build, artifact verification and BOOT-only device test remain pending.
 0259 remains installed with working post-replug USB.
 
+CI46832769020 is building source bcb425074f468180883b503c1fd3e4b283693ec7
+on the exact build/dreamlte-bringup ref. Do not dispatch a duplicate build.
+User suggested tracing charging-only/data-mode switching. Source review in
+`docs/dreamlte-usb.md` separates gadget unbind/rebind from MUIC charger/data
+routing. Confirmed live DT SDA=GPE5-6/SCL=GPE5-7 and inherited GPIO outputs
+high; a bounded read-only GPIO-I2C probe may avoid the unresolved HSI2C clock
+assumption. No probe or route write has been made.
+
 ## 0259 BOOT trial: replug still required — 2026-12-02
 
 0259 was flashed BOOT-only successfully following exact CI46676628349

@@ -1091,3 +1091,47 @@ source-backed omission observed at initialU0, but is not proven to fix
 automatic attachment. No blind retries, MUIC transactions or VM changes.
 Host dispatcher replay covers all16link states with other event-info bits
 set and both initial signal values,plus wakeup. Full CI/hardware pending.
+
+### Charging/data-mode transition review — 2026-12-02
+
+The user's charging-only/data-mode hint identifies two different source paths
+in the pinned Samsung kernel (`3cfb914658ab077aef9ed500aa4a583782971fbf`):
+
+* `drivers/usb/gadget/configfs.c:enable_store()` disables a gadget with
+  `unregister_gadget()` and enables it with driver attachment followed by
+  `usb_gadget_connect()`. `drivers/usb/gadget/udc/udc-core.c` disconnects,
+  unbinds and stops the driver. This path changes the exported USB function;
+  it does not itself write MAX77865 CONTROL1. It supports software USB mode
+  changes without unplugging, but does not prove which path stock Android's
+  UI selects on this particular installed firmware.
+* `drivers/muic/universal/muic_regmap_max77865.c:max77865_attach_ta()` writes
+  CONTROL1=COM_OPEN (0x80). `muic_apis.c:attach_usb()` calls
+  `attach_usb_util()` -> `switch_to_ap_usb()` -> `com_to_usb_ap()` ->
+  `regmap_com_to(COM_USB_AP)` (0x89). This is charger/data classification and
+  external D+/D- routing. XNU currently implements neither detection nor this
+  route transition. Its inherited route has not been measured.
+* `drivers/usb/dwc3/otg.c:dwc3_otg_start_gadget()` initializes PHY/core,
+  selects peripheral mode, then calls `usb_gadget_vbus_connect()`; stopping
+  disconnects the gadget and exits the core/runtime power state.
+
+0260 tests a missing internal session-invalid interval: Samsung CAL's
+`phy-samsung-usb3-cal.c:samsung_exynos_cal_usb3phy_disable()` clears LINK
+FORCE_BVALID/FORCE_VBUSVALID and UTMI VBUS override/selector when the board
+uses no physical VBUS pad. Previous retries left LINK force-valid asserted.
+It does not alter the external MUIC route. If0260 still needs a replug, the
+external routing branch remains a concrete measurement target rather than
+another reason to pulse the same DWC3 bits.
+
+Current retained0259 preflight reads GPE5 CON=11000000, DAT=000000c0 and
+PUD=00000555; HSI2C configuration/timing registers are zero. Live DT confirms
+SDA=GPE5-6 and SCL=GPE5-7 on HSI2C0x10970000; the pinned board's
+`exynos8895-dreamlte_gpio_10.dtsi` also names those pins IF_PMIC_SDA/SCL.
+Both are inherited GPIO outputs high, rather than hardware-I2C function2.
+This suggests considering bounded open-drain GPIO bit-banging for a
+CONTROL1 read, avoiding an assumed HSI2C functional clock. It is not yet
+implemented or tested. A probe must check stable GPIO/bus clocks and idle
+lines, never drive either line high, handle ACK/clock stretching/timeouts,
+restore pin/data state on every exit, and issue only address0x25/register0x19
+read transactions. GPIO idle-high values alone do not prove pull-ups will
+hold the lines high after switching them to inputs. No I2C transaction or
+route write has been attempted.
