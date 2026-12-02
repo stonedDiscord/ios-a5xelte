@@ -8,6 +8,12 @@ the converted IPSW root on existing USERDATA/sda24 are explicitly authorized.
 The user prohibits restoring Android. Preserve GPT, RECOVERY, bootloaders,
 EFS/CPEFS and all other partitions.
 
+For the active S8 USB attach work, use DREAMLTE_PROGRESS.md as the handoff.
+The0262 post-replug diagnostic measured MAX77865 CONTROL1=`0x00`; overlay
+0263 tests the Samsung AP data route `0x89` after gadget rearm. Build success
+and a route readback are not evidence of host enumeration. Confirm USB
+enumeration with the cable untouched after the authorized BOOT-only trial.
+
 ## Local build / validation
 
     sh shim/dreamlte/build.sh

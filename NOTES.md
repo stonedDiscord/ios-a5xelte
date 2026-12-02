@@ -4,15 +4,26 @@
 
 ## Active USB cold-attach goal — 2026-12-02
 
+0262 retained console retrieved after replug: guarded MAX77865 CONTROL1 read
+PASS=`0x00`, meaning both USB data pins were routed open. Samsung's pinned
+driver selects AP data route `COM_USB_AP=0x89`. Prepared overlay0263 to write
+only CONTROL1=`0x89` after gadget rearm when the guarded initial read is
+successful and differs; it restores GPIO state and verifies by reading back.
+Local route and retry models plus exact incremental patch reproduction pass.
+The no-replug goal remains unverified. Complete model suite, update CI source
+manifest, commit/push, run exact S8 CI, verify its artifact, then use the
+authorized BOOT-only trial if USB/Download is available. Never touch protected
+partitions. See the top DREAMLTE_PROGRESS.md entry.
+
 0262 exact CI46848168649 and artifact verification PASS13 sources,11 symbols,
 144 diagnostics. Stock-header image shim/out/dreamlte-xnu-0262.img
 (18466832 bytes), SHA25662c587f72528bb83165e518cbcf3f15f200cb69a35f2817a15fe4c4ac3caa108,
 flashed BOOT-only successfully100% and rebooted; no other partition written.
 Untouched-cable poll started09:31:14 UTC in research/dreamlte/0262/.
 Poll completed125seconds without XNU or Download identity; automatic attach
-still fails. User reported link U3. Replug once to restore access and retrieve
-the route-read diagnostic; do not flash again before reading it. The probe
-never writes MUIC CONTROL1. See top DREAMLTE_PROGRESS.md.
+still fails. User reported link U3. Replug restored USB access and the
+retained log showed CONTROL1=`0x00`. 0262 itself never wrote MUIC CONTROL1.
+See the top DREAMLTE_PROGRESS.md entry for0263.
 
 0261 post-replug console now captured (429513 bytes), host EP0 PASS at
 1209:0001 bus1/address47. Retry readbacks and core/endpoint rearm succeed;

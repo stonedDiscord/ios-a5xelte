@@ -1,5 +1,33 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0263 AP USB route selection prepared — 2026-12-02
+
+The retained0262 post-replug console logged MAX77865 CONTROL1=`0x00` through
+the guarded GPIO-I2C probe. This routes both USB data pins open. Samsung's
+pinned MAX77865 driver selects `COM_USB_AP=0x89` for AP data mode. This is
+direct device evidence plus a source-backed route value; it does not yet prove
+that applying the route will cause host enumeration.
+
+Overlay0263 keeps the guarded route read at retry entry. After the gadget
+rearm, if that read succeeded and the route differs from`0x89`, it writes
+only CONTROL1=`0x89` over the same GPIO-I2C pins, restores inherited GPIO
+state, reads CONTROL1 back, and logs verification. Failed preflight, transfer,
+or verification is reported and does not prevent the USB retry from returning.
+The host route model checks all256 route values, transaction sequencing,
+NACKs, stuck-bus cleanup, GPIO preservation and write/readback. The actual
+retry model also checks route-read ordering and that route writes happen only
+after pull-up rearm; failed reads and an already selected AP route skip writes.
+The incremental0263 patch exactly reproduces its reviewed C source.
+
+CI USB/MUIC models and supplementary preflight, clock, PIPE, prerequisite and
+resource-wake models pass on the0263 source; the console model also passes.
+The route model includes write NACK and readback mismatch failures. CI source
+manifest, exact build, artifact verification, BOOT-only flash and
+untouched-cable trial are pending. The phone was recovered on0262 by physical replug for the retained
+log; current USB availability must be checked before attempting Download.
+No partition has been written for0263. Keep the no-replug result unresolved
+until an untouched-cable host observation confirms enumeration.
+
 ## 0262 route-read BOOT trial — 2026-12-02
 
 Exact CI46848168649 SUCCESS at source aac13c9b392bda2d2083215202856b985c6a3af1.

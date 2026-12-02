@@ -1,0 +1,120 @@
+--- a/bsd/dev/sweet_usb.c
++++ b/bsd/dev/sweet_usb.c
+@@ -892,8 +892,76 @@
+ 	return result;
+ }
+ 
++/* Samsung max77865_com_value_tbl[COM_USB_AP] is 0x89: AP on D+/D-
++ * (route fields 001/001) and BC comparator enabled. Use the same guarded
++ * GPIO-I2C transport as the read probe; no other MUIC register is touched.
++ */
++static int
++dreamlte_muic_route_write(uint8_t value)
++{
++	if (!dreamlte_muic_cmu || !dreamlte_muic_gpio) return -1;
++	uint32_t bus = usb_rd(dreamlte_muic_cmu, 0x100);
++	uint32_t sync = usb_rd(dreamlte_muic_cmu, 0x2044);
++	uint32_t gate = usb_rd(dreamlte_muic_cmu, 0x2028);
++	if (bus == 0xffffffffu || (bus & (1u << 7)) ||
++	    !dreamlte_muic_gate_ready(sync) || !dreamlte_muic_gate_ready(gate) ||
++	    bus != usb_rd(dreamlte_muic_cmu, 0x100) ||
++	    sync != usb_rd(dreamlte_muic_cmu, 0x2044) ||
++	    gate != usb_rd(dreamlte_muic_cmu, 0x2028)) return -1;
++	uint32_t saved_con = usb_rd(dreamlte_muic_gpio, 0xc0);
++	uint32_t saved_dat = usb_rd(dreamlte_muic_gpio, 0xc4);
++	if (saved_con == 0xffffffffu || saved_dat == 0xffffffffu ||
++	    (saved_con & DREAMLTE_MUIC_FUNCS) != 0x11000000u ||
++	    (saved_dat & DREAMLTE_MUIC_PINS) != DREAMLTE_MUIC_PINS) return -1;
++
++	/* Release first; then clear data latches so output mode only pulls low. */
++	dreamlte_muic_gpio_write(0xc0, saved_con & ~DREAMLTE_MUIC_FUNCS);
++	delay(10);
++	if ((usb_rd(dreamlte_muic_gpio, 0xc0) & DREAMLTE_MUIC_FUNCS) != 0) {
++		dreamlte_muic_gpio_write(0xc0, saved_con);
++		return -1;
++	}
++	bool idle = dreamlte_muic_gpio_high(DREAMLTE_MUIC_SDA) &&
++	    dreamlte_muic_gpio_high(DREAMLTE_MUIC_SCL);
++	dreamlte_muic_gpio_write(0xc4,
++	    usb_rd(dreamlte_muic_gpio, 0xc4) & ~DREAMLTE_MUIC_PINS);
++	int result = -1;
++	if (idle && !dreamlte_muic_gpio_start() &&
++	    !dreamlte_muic_gpio_send(0x4a) &&
++	    !dreamlte_muic_gpio_send(0x19) &&
++	    !dreamlte_muic_gpio_send(value)) result = 0;
++	if (idle && dreamlte_muic_gpio_stop()) result = -1;
++	dreamlte_muic_gpio_line(DREAMLTE_MUIC_SCL, true);
++	dreamlte_muic_gpio_line(DREAMLTE_MUIC_SDA, true);
++	bool released_high = dreamlte_muic_gpio_high(DREAMLTE_MUIC_SDA) &&
++	    dreamlte_muic_gpio_high(DREAMLTE_MUIC_SCL);
++	dreamlte_muic_gpio_write(0xc4,
++	    (usb_rd(dreamlte_muic_gpio, 0xc4) & ~DREAMLTE_MUIC_PINS) |
++	    (saved_dat & DREAMLTE_MUIC_PINS));
++	if (released_high) {
++		dreamlte_muic_gpio_write(0xc0,
++		    (usb_rd(dreamlte_muic_gpio, 0xc0) & ~DREAMLTE_MUIC_FUNCS) |
++		    (saved_con & DREAMLTE_MUIC_FUNCS));
++	} else {
++		printf("DREAMLTE MUIC: GPIO route write bus stuck; pins left released\n");
++		result = -1;
++	}
++	if (!result) {
++		uint8_t check = 0xff;
++		if (dreamlte_muic_route_read(&check) || check != value) {
++			printf("DREAMLTE MUIC: CONTROL1 verify failed requested=%02x got=%02x\n",
++			    value, check);
++			return -1;
++		}
++		printf("DREAMLTE MUIC: CONTROL1 verified=%02x AP=%u CP=%u\n",
++		    check, (check >> 3) & 7u, check & 7u);
++	}
++	return result;
++}
++
+ /* One bounded retry if startup is still unconfigured. Drop the emulated
+- * VBUS session as well as resetting DWC3; never switch clocks or MUIC routes.
++ * VBUS session as well as resetting DWC3; route changes are limited to the
++ * verified AP USB route after controller rearm.
+  */
+ static void
+ dreamlte_usb_cold_attach_retry(void)
+@@ -903,18 +971,11 @@
+ 		printf("DREAMLTE USB: cold retry refused DCTL=%08x\n", dctl);
+ 		return;
+ 	}
+-
+-#if defined(DREAMLTE)
+-	static bool dreamlte_muic_route_checked;
+-	if (!dreamlte_muic_route_checked) {
+-		dreamlte_muic_route_checked = true;
+-		uint8_t route = 0xff;
+-		int route_error = dreamlte_muic_route_read(&route);
+-		printf("DREAMLTE MUIC: MAX77865 CONTROL1 read %s value=%02x AP=%u CP=%u\n",
+-		    route_error ? "failed" : "PASS", route,
+-		    (route >> 3) & 7u, route & 7u);
+-	}
+-#endif
++	uint8_t route = 0xff;
++	int route_error = dreamlte_muic_route_read(&route);
++	printf("DREAMLTE MUIC: MAX77865 CONTROL1 read %s value=%02x AP=%u CP=%u\n",
++	    route_error ? "failed" : "PASS", route,
++	    (route >> 3) & 7u, route & 7u);
+ 	/* Make the retry visible to a host that already saw a stale attach:
+ 	 * Samsung's gadget_pullup(false) clears VBUSVLDEXT before Run/Stop. */
+ 	if (dreamlte_usb_dp_pullup(false)) {
+@@ -1016,6 +1077,15 @@
+ 	}
+ 	printf("DREAMLTE USB: cold retry restarted DSTS=%08x after %u ms\n",
+ 	    dwc_rd(DSTS), i);
++	/* The measured inherited route is open (CONTROL1=0); Samsung Android
++	 * selects COM_USB_AP=0x89 after recognizing a USB data cable. Select
++	 * that source-backed data route after the gadget is ready, then verify.
++	 */
++	if (!route_error && route != 0x89u) {
++		int route_write = dreamlte_muic_route_write(0x89u);
++		printf("DREAMLTE MUIC: AP USB route write %s\n",
++		    route_write ? "FAILED" : "PASS");
++	}
+ }
+ #endif
+ 
