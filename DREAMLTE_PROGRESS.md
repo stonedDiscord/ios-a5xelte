@@ -1,5 +1,30 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0261 retained trace: retry succeeds, host reset still required — 2026-12-02
+
+After the user reported the device appeared, host check PASS: XNU1209:0001
+bus1/address47; retained console captured to ignored file
+`research/dreamlte/2026-12-02-0261-post-replug-console.log` (429513 bytes).
+Trace shows initial full-speed reset then U3. The 5-second retry successfully
+clears DP, clears LINK forced-valid bits, holds session off, verifies UTMI
+wake, power-cycles PHY, restores session, rearms endpoints, and restarts
+DWC3. Thereafter it returns to U3 and remains there through several poll
+samples. A later host bus reset is followed by high-speed connect and EP0
+traffic. Since this trace was retrieved after the user's requested replug,
+it does not demonstrate automatic cold enumeration. The corrected0261 code
+fixed the0260 stopped-controller regression but did not solve host attach.
+
+Following the user's charging/data-mode hint, overlay0262 adds a one-shot
+read-only MAX77865 CONTROL1 register measurement before the retry. It uses
+open-drain GPIO bit-banging on live-DT GPE5-6/7, reads only address0x25
+register0x19, logs the route nibble, and restores inherited GPIO state. It
+never writes the MUIC route. Host model exercises all256 values, address and
+repeated-start sequencing, ACK/NACK, STOP, clock stretching, timeout, stuck
+bus cleanup and unrelated-field preservation. All eight prior USB/MUIC
+models and the new route model pass; incremental patch matches tested source.
+Exact CI/build and hardware measurement are pending. Current phone is running
+0261 with control transfers restored after replug; no new flash yet.
+
 ## 0261 verified BOOT-only flash and cold-attach trial — 2026-12-02
 
 Exact CI46843109056 SUCCESS at source8b2965f949fbfd40ff3e72fbaa6bca39fd19934f.

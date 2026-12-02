@@ -145,6 +145,7 @@ jobs:
           python3 tools/dreamlte-usb-dp-test.py dxb/xnu/bsd/dev/sweet_usb.c
           python3 tools/dreamlte-usb-session-test.py dxb/xnu/bsd/dev/sweet_usb.c
           python3 tools/dreamlte-usb-retry-test.py dxb/xnu/bsd/dev/sweet_usb.c
+          python3 tools/dreamlte-muic-route-test.py dxb/xnu/bsd/dev/sweet_usb.c
           strings "$kernel" > dreamlte-strings.txt
           for marker in 'DREAMLTE WAIT' 'DREAMLTE START' 'dreamlte_ios16_provisional_reply' 'dreamlte_sandbox_disabled'; do
             grep -F "$marker" dreamlte-strings.txt >/dev/null || exit 1

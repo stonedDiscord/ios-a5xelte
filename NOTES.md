@@ -4,6 +4,15 @@
 
 ## Active USB cold-attach goal — 2026-12-02
 
+0261 post-replug console now captured (429513 bytes), host EP0 PASS at
+1209:0001 bus1/address47. Retry readbacks and core/endpoint rearm succeed;
+DWC3 restarts, returns to U3, then a later host reset leads to high-speed
+enumeration. This is post-replug, not proof of automatic enumeration.
+0262 adds read-only MAX77865 CONTROL1 measurement via guarded GPIO I2C on
+GPE5-6/7; it logs route, restores GPIO, and never changes route. All local
+USB/MUIC tests pass. CI pending; 0261 remains installed, no new flash yet.
+See top DREAMLTE_PROGRESS.md.
+
 0261 exact CI46843109056 and source/artifact verification passed. Stock-header
 candidate shim/out/dreamlte-xnu-0261.img (18466832 bytes), SHA256
 781e29c53ec10e17178f363def2e7e48ba3fbbfd73f4b498d7865c9429503ff2,
