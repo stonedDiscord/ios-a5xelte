@@ -24,6 +24,12 @@ User asked to enter Download manually because the USB reboot endpoint is
 unreachable. Only BOOT is authorized for the corrected trial.
 Exact CI46840474473 dispatched at source c8095536846a7f7c130350e21ae7d7764acb49b9
 on build/dreamlte-bringup. Poll this run; do not dispatch a duplicate.
+CI46840474473 completed: kernel compilation succeeded, but the DREAMLTE
+profile verification failed in the new host retry harness because macOS Xcode
+16 expands bzero as a secure macro and rejects the harness function name.
+This is a harness compile failure, not a kernel compile or device result. The
+helper has been renamed test_bzero and passes the same local model. Retry CI
+from the corrected source before any flash.
 User entered Download mode; host confirms04e8:685d bus1/address46.
 No Heimdall handshake or flash was started while CI builds. Incremental0261
 patch application exactly matches the tested source; the new retry model

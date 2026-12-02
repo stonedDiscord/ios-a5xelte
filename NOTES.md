@@ -11,6 +11,9 @@ during endpoint rearm. Eight local USB/MUIC checks pass including executable
 actual retry/failure model. CI/artifact/device validation pending. Asked user
 for manual Download mode; USB reboot unavailable. BOOT-only trial authorized.
 Exact CI46840474473 building at c8095536846a7f7c130350e21ae7d7764acb49b9.
+Run failed only in new host harness: Xcode16 treats bzero as a secure macro.
+Kernel compile succeeded. Fixed harness helper name test_bzero; locally passes.
+Rerun corrected CI before flash.
 User entered Download, visible04e8:685d bus1/address46. No protocol handshake
 or flash yet. Verify artifacts after this run completes and flash BOOT
 directly; no prior PIT session. New retry model rejects0260 and passes0261.

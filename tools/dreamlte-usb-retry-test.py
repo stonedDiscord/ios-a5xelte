@@ -34,7 +34,7 @@ static bool off,dwelled;
 static uintptr_t dreamlte_phy;
 static char dma[4096];
 static struct {uintptr_t dwc,dma; uint64_t dma_pa; unsigned evt_pos;} ud;
-static void bzero(void *p,unsigned n){memset(p,0,n);}
+static void test_bzero(void *p,unsigned n){memset(p,0,n);}
 static void awake(void){assert(!(phy[2]&3));}
 static unsigned fault(void){return ++step==fail;}
 static uint32_t usb_rd(uintptr_t base,unsigned offset){assert(base==dreamlte_phy);return phy[offset/4];}
