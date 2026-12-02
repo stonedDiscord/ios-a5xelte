@@ -2,6 +2,34 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0271 CPort connected, real NOT READY response; 0272 device ACTIVE — 2026-12-02
+
+CI46929154218 SUCCESS at41ac1127953fb9014bab69c183fb699614f934b3.
+Artifact PASS17 sources,13 symbols,129 diagnostics. Kernel SHA256
+276ae37c3bcae36cf359c23864f90cb2918c941e3d844f364617ddcecd6c5893.
+Probe18485264B SHA256
+4949148f6da0ae2cf5bb7527e39fcf8899986f2580a2ea08dc596150857addec.
+BOOT package/mode5/stock metadata/USB opt-in PASS. BOOT-only upload100%,
+reboot, USB without replug, live controls and416888-byte console PASS.
+Private fs0264-build/0271-probe-console.log. Phone currently runs0271 probe.
+
+All8 local DME SETs returned0; readback ID0/valid1/CPortCONNECTED1/peerID1/
+peerCPort0/TC0/flags6 PASS. TUR now completes with response UPIU21/status2,
+OCS7/response1. First sense UNIT ATTENTION06/29/00; next two NOT READY02/04/02
+(initializing command required). No command timeout. This proves real
+transport response after connection setup, not successful disk reads.
+No root mount; USERDATA unchanged.
+
+Prepared0272 opt-in dreamlteufs=6 retains startup/connection and sends device
+W-LUN0xd0 TUR then exact START STOP UNIT ACTIVE CDB1b0000001000, following
+Samsung ufshcd_set_dev_pwr_mode and matching donor NOT READY evidence.
+Only this no-data command is newly allowed, only on W-LUN with mode6;
+media writes remain forbidden. Bounded3 attempts, timeout lockout preserved,
+LUN0 restored on all completion paths. Then existing LU0 TUR/GPT/HFS reads.
+Model covers success, error/retry, timeout/no further commands, LUN restore,
+wrong LUN/mode/length/data/direction and each altered CDB byte; prior tests
+remain. ARM64 compile and incremental source equality PASS. Exact CI pending.
+
 ## 0270 local CPort idle; 0271 guarded connection setup — 2026-12-02
 
 Exact CI46926370030 SUCCESS at3939124cacfe1b3f07238855894865ddbb3f4fd3.

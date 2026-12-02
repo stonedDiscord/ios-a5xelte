@@ -147,3 +147,11 @@ with exact measured-idle preflight and complete target readback. Samsung
 skips manual connection setup on normal hw-rev4 initialization; this trial
 responds to the actual idle firmware handoff. No peer or PHY configuration,
 resets or media writes. No disk reads or root mount established yet.
+
+0271 hardware: local connection readback passed; TUR returned a real
+CHECK CONDITION response (OCS7/UPIU21/response1/status2), first UNIT ATTENTION
+06/29/00 then NOT READY02/04/02. No timeout.0272 adds `dreamlteufs=6`:
+startup/connection, then device W-LUN0xd0 TUR and exact START STOP UNIT ACTIVE
+(no data). This matches Samsung device-power handling and the donor's
+initialization-required case. Media writes remain prohibited. No disk reads
+or root mount have been established; probe those after power activation.

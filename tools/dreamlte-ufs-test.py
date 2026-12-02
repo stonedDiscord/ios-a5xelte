@@ -68,6 +68,7 @@ static unsigned exit_no_cmd, exit_no_async, exit_cnf, exit_ind, exit_uic_error;
 static uint32_t mib[0x5000];
 static unsigned connection_model, set_calls, set_fault, set_timeout, set_ignore;
 static unsigned startup_calls, startup_no_device, get_calls, get_timeout, get_error;
+static unsigned active_calls;
 static unsigned doorbells, timeout_mode, fail_ocs, fail_upiu, fail_tag;
 static unsigned bad_list, writes, hce_timeout, post_hcs, uic_timeout, uic_error, reset_prdt;
 static uint32_t ufs_rd(uint32_t off) { assert(off<sizeof(regs)); return regs[off/4]; }
@@ -130,8 +131,12 @@ static void ufs_wr(uint32_t off,uint32_t value) {
     assert(t->ucdba==(uint32_t)(su.dma_pa+DMA_UCD) && !t->ucdbau);
     assert(t->resp==(512u<<16|512u));
     assert((t->dw0>>28)==0); /* Samsung UTP_CMD_TYPE_SCSI. */
-    assert(u->cmd[0]==1 && u->cmd[2]==0 && u->cmd[3]==0 && su.tag==0);
-    assert(u->cmd[16]==0x00 || u->cmd[16]==0x28);
+    assert(u->cmd[0]==1 && u->cmd[2]==su.lun && u->cmd[3]==0 && su.tag==0);
+    assert(u->cmd[16]==0x00 || u->cmd[16]==0x28 || u->cmd[16]==0x1b);
+    if(u->cmd[16]==0x1b) {
+        const uint8_t expected[6]={0x1b,0,0,0,0x10,0};
+        assert(su.activate && su.lun==0xd0 && !memcmp(u->cmd+16,expected,6));++active_calls;
+    }
     uint32_t len=(uint32_t)u->cmd[12]<<24 | (uint32_t)u->cmd[13]<<16 |
                  (uint32_t)u->cmd[14]<<8 | u->cmd[15];
     assert(!(t->dw0&(1u<<25))); /* Never DATA OUT. */
@@ -161,6 +166,7 @@ program += '\nstatic uint32_t\n' + function('ufs_unipro_rd')
 program += '\nstatic void\n' + function('ufs_link_diag')
 program += '\nstatic int\n' + function('ufs_wake_link')
 program += '\nstatic int\n' + function('ufs_scsi')
+program += '\nstatic int\n' + function('ufs_activate_device')
 program += '\nstatic int\n' + function('ufs_read_blocks')
 program += '\nstatic int\n' + function('ufs_find_partition')
 program += '\nstatic int\n' + function('ufs_start_link')
@@ -177,7 +183,7 @@ static void reset(void) {
     su.dma=(uintptr_t)memory; su.dma_pa=0x94000000;
     su.unipro=(uintptr_t)unipro;memset(unipro,0,sizeof(unipro));
     exit_no_cmd=exit_no_async=exit_cnf=exit_uic_error=0;exit_ind=1;startup_calls=startup_no_device=get_calls=get_timeout=get_error=0;
-    clock_now=0; doorbells=0; writes=0; timeout_mode=fail_ocs=fail_upiu=fail_tag=bad_list=0;
+    clock_now=0; doorbells=0;active_calls=0; writes=0; timeout_mode=fail_ocs=fail_upiu=fail_tag=bad_list=0;
     regs[VS_TXPRDT_ENTRY_SIZE/4]=0x8000000c; regs[VS_RXPRDT_ENTRY_SIZE/4]=12;
     regs[REG_HCE/4]=1; regs[REG_HCS/4]=3;
     hce_timeout=uic_timeout=uic_error=reset_prdt=0;post_hcs=0xf;regs[REG_VER/4]=0x210;
@@ -309,6 +315,27 @@ int main(void) {
     assert(ufs_connection_attr(0x1571,true,&invalid)==EINVAL);
     assert(ufs_connection_attr(0x4020,true,&invalid)==EINVAL);
     assert(ufs_connection_attr(0x3000,true,&invalid)==EINVAL && before==writes);
+    reset();su.activate=true;assert(!ufs_activate_device() && su.lun==0 && active_calls==1 && doorbells==2);
+    reset();su.activate=true;timeout_mode=1;
+    assert(ufs_activate_device()==ETIMEDOUT && su.failed && su.lun==0 && doorbells==1 && !active_calls);
+    reset();su.activate=true;fail_ocs=1;
+    assert(ufs_activate_device()==EIO && su.lun==0 && doorbells==6 && active_calls==3);
+    reset();assert(ufs_activate_device()==EIO && !doorbells && su.lun==0);
+    uint8_t active[6]={0x1b,0,0,0,0x10,0};
+    reset();su.activate=true;
+    assert(ufs_scsi(active,6,0,false)==EROFS && !doorbells); /* wrong LUN */
+    su.lun=0xd0;su.activate=false;
+    assert(ufs_scsi(active,6,0,false)==EROFS && !doorbells); /* no opt-in */
+    su.activate=true;
+    assert(ufs_scsi(active,6,0,true)==EROFS && !doorbells);
+    assert(ufs_scsi(active,6,4096,false)==EROFS && !doorbells);
+    assert(ufs_scsi(active,5,0,false)==EROFS && !doorbells);
+    assert(ufs_scsi(active,7,0,false)==EROFS && !doorbells);
+    for(unsigned pos=0;pos<6;pos++) {
+        uint8_t bad[6];memcpy(bad,active,6);bad[pos]^=0x80;
+        assert(ufs_scsi(bad,6,0,false)==EROFS && !doorbells);
+    }
+    assert(!ufs_scsi(active,6,0,false) && active_calls==1);
     reset(); gpt(1318784,14296064); assert(!ufs_find_partition("USERDATA"));
     assert(su.first_block==1318784 && su.nblocks==14296064);
     for(unsigned delta=1;delta<20;delta++) {
@@ -319,7 +346,7 @@ int main(void) {
     reset();gpt(1318784,14296064);uint32_t huge=UINT32_MAX;memcpy(disk+4096+80,&huge,4);
     assert(ufs_find_partition("USERDATA")==ENXIO);
     reset();gpt(1318784,14296064);disk[4096]=0;assert(ufs_find_partition("USERDATA")==ENXIO);
-    puts("PASS: actual UFS DMA/PRDT, read-only commands, response faults, timeout lockout, host preflight, slot0 tags, bounded local connection setup/readback, DME GET, direct-result link startup/Hibern8 exit and GPT bounds");
+    puts("PASS: actual UFS DMA/PRDT, read-only commands, response faults, timeout lockout, host preflight, device ACTIVE allowlist/timeout/LUN restore, slot0 tags, bounded local connection setup/readback, DME GET, direct-result link startup/Hibern8 exit and GPT bounds");
 }
 '''
 with tempfile.TemporaryDirectory() as directory:

@@ -1,0 +1,84 @@
+diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
+--- a/bsd/dev/dreamlte_ufs.c
++++ b/bsd/dev/dreamlte_ufs.c
+@@ -123,6 +123,7 @@
+ 	int bmajor, cmajor;
+ 	dev_t bdev;
+ 	bool ready;
++	bool activate; /* mode6: UFS device W-LUN START STOP UNIT ACTIVE. */
+ 	bool connect; /* mode5: measured idle CPort connection trial. */
+ 	bool startup, link_started; /* mode4: request link startup even with stale DP. */
+ 	bool wake; /* dreamlteufs=3: one bounded Hibern8 exit before DMA. */
+@@ -241,8 +242,11 @@
+ 	if (su.failed) {
+ 		return EIO;
+ 	}
++	static const uint8_t active[6] = {0x1b,0,0,0,0x10,0};
++	bool active_cmd = su.activate && su.lun == 0xd0 && !write && len == 0 &&
++	    cdb_len == sizeof(active) && memcmp(cdb, active, sizeof(active)) == 0;
+ 	if (write || cdb_len == 0 || cdb_len > 16 || len > BOUNCE_SIZE ||
+-	    (cdb[0] != 0x00 && cdb[0] != 0x28)) {
++	    (cdb[0] != 0x00 && cdb[0] != 0x28 && !active_cmd)) {
+ 		return EROFS;
+ 	}
+ 	bzero(utrd, sizeof(*utrd));
+@@ -363,6 +367,35 @@
+ 		return EIO;
+ 	}
+ 	return 0;
++}
++
++/* Samsung ufshcd_set_dev_pwr_mode sends START STOP UNIT ACTIVE to
++ * UFS device W-LUN0xd0.0271 returned NOT READY04/02 on the connected LU.
++ * This changes device power state only; no media write opcode is allowed.
++ */
++static int
++ufs_activate_device(void)
++{
++	static const uint8_t tur[6] = {0};
++	static const uint8_t active[6] = {0x1b,0,0,0,0x10,0};
++	if (!su.activate || su.failed || su.lun != 0) return EIO;
++	su.lun = 0xd0;
++	int error = 0;
++	for (unsigned i = 0; i < 3; i++) {
++		error = ufs_scsi(tur, sizeof(tur), 0, false);
++		if (!error || su.failed) break;
++	}
++	printf("DREAMLTE UFS: device W-LUN TUR %d sense=%02x/%02x/%02x\n",
++	    error, su.sense_key, su.asc, su.ascq);
++	if (!su.failed) {
++		for (unsigned i = 0; i < 3; i++) {
++			error = ufs_scsi(active, sizeof(active), 0, false);
++			if (!error || su.failed) break;
++		}
++		printf("DREAMLTE UFS: device W-LUN ACTIVE %d\n", error);
++	}
++	su.lun = 0;
++	return error;
+ }
+ 
+ /* READ(10) of count device blocks at lba into the bounce buffer. */
+@@ -937,9 +970,10 @@
+ 	PE_parse_boot_argn("ufsroot", want, sizeof(want));
+ 	uint32_t enable = 0;
+ 	PE_parse_boot_argn("dreamlteufs", &enable, sizeof(enable));
+-	su.enable = (enable >= 2 && enable <= 5);
+-	su.connect = (enable == 5);
+-	su.startup = (enable == 4 || enable == 5);
++	su.enable = (enable >= 2 && enable <= 6);
++	su.activate = (enable == 6);
++	su.connect = (enable == 5 || enable == 6);
++	su.startup = (enable >= 4 && enable <= 6);
+ 	su.wake = (enable == 3);
+ 	uint32_t rw = 0;
+ 	PE_parse_boot_argn("ufsrw", &rw, sizeof(rw));
+@@ -971,6 +1005,9 @@
+ 
+ 	lck_mtx_lock(&dreamlte_ufs_lock);
+ 	error = ufs_take_over_host();
++	if (!error && su.activate) {
++		error = ufs_activate_device();
++	}
+ 	if (!error) {
+ 		static const uint8_t tur[6] = { 0x00 };
+ 		/* The first command after the bootloader may report a unit attention. */
