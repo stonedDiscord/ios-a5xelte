@@ -1,5 +1,23 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0262 route-read BOOT trial — 2026-12-02
+
+Exact CI46848168649 SUCCESS at source aac13c9b392bda2d2083215202856b985c6a3af1.
+Compiled USB source matches reviewed0262 exactly (SHA256
+e6878bdbe0863d806e303085695bf6ace872925fd1a3afdd75b93aaee855de89).
+Artifact verifier PASS:13 sources,11 symbols,144 diagnostics; kernel SHA256
+ae2ea12e5aa1c94701c4595d7c5e99fb4e8a6efc70d975bc2ba516e30a864611.
+Candidate shim/out/dreamlte-xnu-0262.img preserves stock S8 header, ramdisk,
+DTBH and fits40MiB; size18466832, SHA256
+62c587f72528bb83165e518cbcf3f15f200cb69a35f2817a15fe4c4ac3caa108.
+0261 reboot endpoint entered Download; direct Heimdall BOOT-only flash reached
+100% and rebooted. No other partition specified.
+
+Cable-untouched observation began09:31:14 UTC; result pending in
+`research/dreamlte/0262/untouched-usb-poll.log`. The diagnostic reads only
+MAX77865 CONTROL1 if GPIO/clock preflight permits and restores GPIO pins; it
+does not alter route. Do not call build/flash success USB success.
+
 ## 0261 retained trace: retry succeeds, host reset still required — 2026-12-02
 
 After the user reported the device appeared, host check PASS: XNU1209:0001
