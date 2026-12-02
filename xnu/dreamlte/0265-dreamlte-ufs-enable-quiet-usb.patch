@@ -85,20 +85,27 @@ diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
  static int
  ufs_take_over_host(void)
  {
-@@ -376,6 +439,12 @@
+@@ -374,6 +437,19 @@
+ 	    ufs_rd(VS_UTRL_NEXUS_TYPE));
+ 	if ((ufs_rd(VS_TXPRDT_ENTRY_SIZE) & 0x1f) != 12 ||
  	    (ufs_rd(VS_RXPRDT_ENTRY_SIZE) & 0x1f) != 12) {
- 		return ENXIO;
- 	}
++		return ENXIO;
++	}
 +	int enable_error = ufs_enable_host();
 +	if (enable_error) {
 +		return enable_error;
 +	}
 +	hce = ufs_rd(REG_HCE);
 +	hcs = ufs_rd(REG_HCS);
- 	if (!(hce & 1) || !(hcs & HCS_DP) || !(hcs & HCS_UTRLRDY)) {
- 		printf("DREAMLTE UFS: host not ready (hce 0x%x hcs 0x%x)\n", hce, hcs);
++	/* HCE initialization must not silently change descriptor geometry. */
++	if ((ufs_rd(VS_TXPRDT_ENTRY_SIZE) & 0x1f) != 12 ||
++	    (ufs_rd(VS_RXPRDT_ENTRY_SIZE) & 0x1f) != 12) {
++		printf("DREAMLTE UFS: post-enable PRDT mismatch TX=%08x RX=%08x\n",
++		    ufs_rd(VS_TXPRDT_ENTRY_SIZE), ufs_rd(VS_RXPRDT_ENTRY_SIZE));
  		return ENXIO;
-@@ -624,6 +693,9 @@
+ 	}
+ 	if (!(hce & 1) || !(hcs & HCS_DP) || !(hcs & HCS_UTRLRDY)) {
+@@ -624,6 +700,9 @@
  		return ENXIO;
  	}
  	PE_parse_boot_argn("ufsroot", want, sizeof(want));

@@ -64,7 +64,7 @@ static uint8_t memory[DMA_SIZE];
 static uint8_t disk[4 * UFS_BLOCK];
 static uint32_t regs[0x1300 / 4];
 static unsigned doorbells, timeout_mode, fail_ocs, fail_upiu, fail_tag;
-static unsigned bad_list, writes, hce_timeout, post_hcs, uic_timeout, uic_error;
+static unsigned bad_list, writes, hce_timeout, post_hcs, uic_timeout, uic_error, reset_prdt;
 static uint32_t ufs_rd(uint32_t off) { assert(off<sizeof(regs)); return regs[off/4]; }
 static void ufs_wr(uint32_t off,uint32_t value) {
     assert(off<sizeof(regs)); ++writes;
@@ -73,7 +73,7 @@ static void ufs_wr(uint32_t off,uint32_t value) {
     regs[off/4]=value;
     if (off==REG_HCE) {
         assert(value==1); regs[off/4]=hce_timeout?0:1;
-        regs[REG_HCS/4]=post_hcs; return;
+        regs[REG_HCS/4]=post_hcs; if(reset_prdt) regs[VS_RXPRDT_ENTRY_SIZE/4]=0; return;
     }
     if (off==REG_UICCMD) {
         assert(value==0x16 && !regs[REG_UICARG1/4] && !regs[REG_UICARG3/4]);
@@ -130,7 +130,7 @@ static void reset(void) {
     clock_now=0; doorbells=0; writes=0; timeout_mode=fail_ocs=fail_upiu=fail_tag=bad_list=0;
     regs[VS_TXPRDT_ENTRY_SIZE/4]=0x8000000c; regs[VS_RXPRDT_ENTRY_SIZE/4]=12;
     regs[REG_HCE/4]=1; regs[REG_HCS/4]=3;
-    hce_timeout=uic_timeout=uic_error=0;post_hcs=0xf;regs[REG_VER/4]=0x210;
+    hce_timeout=uic_timeout=uic_error=reset_prdt=0;post_hcs=0xf;regs[REG_VER/4]=0x210;
 }
 static void gpt(uint64_t first,uint64_t blocks) {
     memset(disk,0,sizeof(disk)); memcpy(disk+4096,"EFI PART",8);
@@ -189,6 +189,8 @@ int main(void) {
         assert(ufs_take_over_host()!=0 && !doorbells);
         if(fault>=4) assert(!writes);
     }
+    reset();su.enable=true;regs[REG_HCE/4]=0;regs[REG_HCS/4]=0xf;reset_prdt=1;
+    assert(ufs_take_over_host()==ENXIO && !doorbells);
     reset(); gpt(1318784,14296064); assert(!ufs_find_partition("USERDATA"));
     assert(su.first_block==1318784 && su.nblocks==14296064);
     for(unsigned delta=1;delta<20;delta++) {

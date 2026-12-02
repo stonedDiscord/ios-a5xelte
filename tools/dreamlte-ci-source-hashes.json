@@ -17,7 +17,7 @@
     "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
-    "bsd/dev/dreamlte_ufs.c": "e0dfcbcbb04ab3dc9304274a5339958e7ef3136322cd4d1b4ec75c12ecb710d5"
+    "bsd/dev/dreamlte_ufs.c": "dadd29661d26d477d41a1734deea79411067fcc9025d5c79b545eef15cd618f1"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -174,7 +174,8 @@
     "DREAMLTE UFS: HCE enable timeout",
     "DREAMLTE UFS: link startup timeout",
     "DREAMLTE UFS: enabled HCE=",
-    "DREAMLTE UFS: link startup result="
+    "DREAMLTE UFS: link startup result=",
+    "DREAMLTE UFS: post-enable PRDT mismatch"
   ],
   "symbols": [
     "_dreamlte_log_cursor",
