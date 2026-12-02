@@ -1,5 +1,46 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0263 USB without replug verified across four reboots — 2026-12-02
+
+Audit found the original0263 payload omitted `dreamlteusb=2` (and
+`startup_debug=1`). The probe defaults disabled and returns before its first
+USB diagnostic. Thus the original0263 silent USB, replug failure and media-wait
+observations did not exercise the USB or MUIC change. Earlier suggestions of
+a route-ordering regression were unproven; no new kernel overlay is needed
+to correct this packaging error.
+
+Repackaged the exact verified CI46855883771 kernel with the saved0249 ADT and
+the established command line: `debug=0xc serial=3 cpus=1 keepsyms=1
+-enable_kprintf_spam -noprogress startup_debug=1 dreamlteusb=2`.
+Candidate `shim/out/dreamlte-xnu-0263-enabled.img`,18466832 bytes, SHA256
+a8353eaf6cbb6dab773fb42a5638d4bdb9f45f3522998e44f52ac6514acb54e6.
+Verified the final image's actual embedded command line, payload, loader,
+stock header fields, ramdisk, DTBH, and40MiB partition fit. Re-ran exact CI
+artifact verifier: PASS13 sources,11 symbols,145 diagnostics. Direct Heimdall
+BOOT-only upload completed100% and rebooted. No other partition specified.
+
+Host sees XNU1209:0001 bus1/address52 without replug; live control transfers
+PASS. User independently reports many SWEET USB events without replug.
+Retained427659-byte console in `research/dreamlte/0263/enabled-no-replug-console.log`
+shows CONTROL1 read00, retry rearm, verified89, route-write PASS, then host
+reset and high-speed connect. The125second untouched-cable observation
+retained address52 throughout (`enabled-untouched-usb-poll.log`).
+All four subsequent normal reboots returned on the same physical port at new
+addresses53,54,55,56 without replug. Each passed live descriptor/configuration/
+status control transfers and retained console retrieval. Each retained trace
+again shows00->89 route verification and high-speed enumeration. Results:
+`research/dreamlte/0263/enabled-reboot-validation.log` and
+`enabled-reboot-{1,2,3,4}-console.log`. A final live check at address56 passes.
+The fourth retained console is426009 bytes. This establishes automatic USB
+enumeration and working control/console transfers on the corrected0263 image
+for the initial BOOT trial and four normal reboots. No claim is made about
+iOS root mounting or an iOS GUI; those are outside this USB goal.
+
+Added `tools/dreamlte-verify-boot.py` and corrected the packaging recipe to
+require the USB opt-in in the actual final BOOT image. The verifier passes
+the corrected package and rejects the original0263 package for its missing
+USB opt-in. The requested no-replug USB goal is verified for these trials.
+
 ## 0263 AP USB route selection prepared — 2026-12-02
 
 The retained0262 post-replug console logged MAX77865 CONTROL1=`0x00` through

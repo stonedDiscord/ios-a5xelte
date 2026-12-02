@@ -2,7 +2,28 @@
 
 ## Active S8 handoff — 2026-11-19
 
-## Active USB cold-attach goal — 2026-12-02
+## USB without replug verified — 2026-12-02
+
+Latest: original0263 packaging omitted `dreamlteusb=2`, disabling USB before
+any logging. Repacked exact CI46855883771 kernel with saved0249 ADT and the
+established boot args including startup_debug=1 and dreamlteusb=2. Corrected
+image `shim/out/dreamlte-xnu-0263-enabled.img`, SHA256
+a8353eaf6cbb6dab773fb42a5638d4bdb9f45f3522998e44f52ac6514acb54e6,
+flashed BOOT-only100%. Without replug, USB returned at bus1/address52,
+control transfers and retained console PASS, stable throughout125seconds.
+Trace proves CONTROL1 read00, write/verify89, then high-speed host connection.
+User confirms USB events without replug. All four subsequent normal reboots
+passed at new addresses53,54,55,56 on the same port, with live control transfers
+and retained console retrieval. Each trace verifies00->89 and high-speed
+enumeration. Final live check at56 passes. Logs are ignored under
+research/dreamlte/0263/ (enabled-reboot-validation.log and
+enabled-reboot-{1,2,3,4}-console.log). Added final-image USB opt-in verifier and
+fixed the docs recipe. No new kernel change or CI is required. Earlier0263
+silent USB failures were trials with USB disabled, not tests of the MUIC route.
+The no-replug USB goal is verified by initial boot plus four normal reboots;
+phone remains running the working corrected0263 image. Historical entries
+below are superseded by this verified result. iOS storage/root remains a
+separate unfinished task. Do not write protected partitions.
 
 0262 retained console retrieved after replug: guarded MAX77865 CONTROL1 read
 PASS=`0x00`, meaning both USB data pins were routed open. Samsung's pinned

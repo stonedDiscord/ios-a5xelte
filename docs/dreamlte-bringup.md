@@ -31,8 +31,15 @@ the expected iPhone X product identity. Keep that Apple-derived tree ignored.
 
 Package only after a successful S8-profile kernel build:
 
-    python3 tools/mkpayload.py KERNEL shim/out/dreamlte.adt shim/out/dreamlte-payload.bin --cmdline 'debug=0xc serial=3 cpus=1 keepsyms=1 -enable_kprintf_spam -noprogress'
+    python3 tools/mkpayload.py KERNEL shim/out/dreamlte.adt shim/out/dreamlte-payload.bin --cmdline 'debug=0xc serial=3 cpus=1 keepsyms=1 -enable_kprintf_spam -noprogress startup_debug=1 dreamlteusb=2'
     python3 tools/herolte-pack-boot.py pack backup/galaxy-s8-2026-11-13/boot.img shim/dreamlte/out/xnu_boot.Image shim/out/dreamlte-xnu.img --chip 8895 --append shim/out/dreamlte-payload.bin --partition-size 41943040
+    python3 tools/dreamlte-verify-boot.py backup/galaxy-s8-2026-11-13/boot.img shim/dreamlte/out/xnu_boot.Image shim/out/dreamlte-payload.bin shim/out/dreamlte-xnu.img
+
+Run the BOOT verifier before every USB trial. `dreamlteusb=2` is required:
+without it the probe returns before logging or initializing USB. The original
+0263 package omitted this argument, so its silent-USB observations do not test
+the MUIC change. The corrected package enables USB and uses the saved0249 ADT;
+see DREAMLTE_PROGRESS.md for physical enumeration and reboot results.
 
 A loader-only packaging smoke test exists in shim/out but has no XNU
 payload; never flash it. The loader halts on failure and logs in RAM.
