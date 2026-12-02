@@ -155,3 +155,14 @@ startup/connection, then device W-LUN0xd0 TUR and exact START STOP UNIT ACTIVE
 (no data). This matches Samsung device-power handling and the donor's
 initialization-required case. Media writes remain prohibited. No disk reads
 or root mount have been established; probe those after power activation.
+
+0272 hardware: device W-LUN0xd0 rejects TUR and ACTIVE with sense05/25/00
+(logical unit not supported). Transport remains responsive and USB works,
+but no disk reads or root mount passed.0273 introduces `dreamlteufs=7`:
+startup/local connection followed by Samsung's management NOP and
+fDeviceInit SET_FLAG/READ_FLAG handshake before LU0 SCSI. Management uses
+UTRD type2, nexus clear, LUN0/tag0 and only flag IDN1. Polling is bounded;
+command timeout forbids further DMA. Media writes remain disabled.
+The prepared `prepare-root0273.py` requires probe success, the exact measured
+USERDATA bounds and HFSX header before packaging a read-only root trial.
+Do not reuse the older mode3 recipe unless its reads have separately passed.
