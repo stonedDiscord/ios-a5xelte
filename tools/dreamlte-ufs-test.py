@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Execute actual S8 UFS transport and GPT parser with modeled DMA/MMIO."""
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+source = pathlib.Path(sys.argv[1]).read_text()
+
+
+def function(name):
+    match = re.search(r'\b' + name + r'\([^;{}]*\)\s*\{', source)
+    assert match, name
+    end = source.index('{', match.start()) + 1
+    depth = 1
+    while depth:
+        depth += (source[end] == '{') - (source[end] == '}')
+        end += 1
+    return source[match.start():end].replace('__builtin_arm_dsb(0xf)', '(void)0').replace('bzero(', 'test_bzero(')
+
+
+prefix = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <stdbool.h>
+#include <string.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#define __unused __attribute__((unused))
+#define MIN(a,b) ((a)<(b)?(a):(b))
+#define test_bzero(p,n) memset(p,0,n)
+#define THREAD_UNINT 0
+#define TIMEOUT_URGENCY_SYS_CRITICAL 0
+#define THREAD_WAITING 1
+#define THREAD_CONTINUE_NULL 0
+typedef uintptr_t vm_offset_t;
+typedef void *event_t;
+#define NSEC_PER_SEC 1000000000ull
+#define NSEC_PER_USEC 1000ull
+static uint64_t clock_now;
+static void nanoseconds_to_absolutetime(uint64_t a, uint64_t *b) { *b=a; }
+static uint64_t mach_absolute_time(void) { return clock_now+=1000000000ull; }
+static int ml_get_interrupts_enabled(void) { return 0; }
+static int ml_at_interrupt_context(void) { return 0; }
+static int get_preemption_level(void) { return 0; }
+static int assert_wait_deadline_with_leeway(event_t e,int a,int b,uint64_t c,int d) {
+    (void)e;(void)a;(void)b;(void)c;(void)d; return 0;
+}
+static void thread_block(int x) { (void)x; }
+static void delay(unsigned x) { (void)x; }
+static void dma_sync(unsigned a,unsigned b) { (void)a;(void)b; }
+static void dma_clean(unsigned a,unsigned b) { (void)a;(void)b; }
+'''
+defines = '\n'.join(line for line in source.splitlines() if line.startswith('#define '))
+structs = source[source.index('struct utrd {'):source.index('static LCK_GRP_DECLARE')]
+structs = re.sub(r'\bdev_t\b', 'unsigned', structs)
+program = prefix + defines + '\n' + structs + r'''
+static uint8_t memory[DMA_SIZE];
+static uint8_t disk[4 * UFS_BLOCK];
+static uint32_t regs[0x1300 / 4];
+static unsigned doorbells, timeout_mode, fail_ocs, fail_upiu, fail_tag;
+static unsigned bad_list, writes;
+static uint32_t ufs_rd(uint32_t off) { assert(off<sizeof(regs)); return regs[off/4]; }
+static void ufs_wr(uint32_t off,uint32_t value) {
+    assert(off<sizeof(regs)); ++writes;
+    if (bad_list && off==REG_UTRLBA) return;
+    regs[off/4]=value;
+    if (off!=REG_UTRLDBR) return;
+    ++doorbells;
+    assert(value==1 && regs[VS_UTRL_NEXUS_TYPE/4]&1);
+    struct utrd *t=(void *)(memory+DMA_UTRL);
+    struct ucd *u=(void *)(memory+DMA_UCD);
+    assert(t->ucdba==(uint32_t)(su.dma_pa+DMA_UCD) && !t->ucdbau);
+    assert(t->resp==(512u<<16|512u));
+    assert(u->cmd[0]==1 && u->cmd[2]==0 && u->cmd[3]==su.tag);
+    assert(u->cmd[16]==0x00 || u->cmd[16]==0x28);
+    uint32_t len=(uint32_t)u->cmd[12]<<24 | (uint32_t)u->cmd[13]<<16 |
+                 (uint32_t)u->cmd[14]<<8 | u->cmd[15];
+    assert(!(t->dw0&(1u<<25))); /* Never DATA OUT. */
+    if (len) {
+        assert(u->cmd[1]==0x40 && t->dw0&(2u<<25));
+        unsigned n=(len+4095)/4096;
+        assert(t->prdt==(1024u<<16 | n*16));
+        for(unsigned i=0;i<n;i++) {
+            assert(u->prdt[i].addr_lo==su.dma_pa+DMA_BOUNCE+4096*i);
+            assert(!u->prdt[i].addr_hi && !u->prdt[i].rsvd);
+            assert(u->prdt[i].dbc==MIN(4096,len-4096*i)-1);
+        }
+        uint8_t *c=&u->cmd[16];
+        uint32_t lba=(uint32_t)c[2]<<24 | (uint32_t)c[3]<<16 | (uint32_t)c[4]<<8 | c[5];
+        assert(len==(((unsigned)c[7]<<8)|c[8])*4096);
+        if(lba<4 && len<=sizeof(disk)-lba*4096)
+            memcpy(memory+DMA_BOUNCE,disk+lba*4096,len);
+    } else assert(!u->cmd[1] && !t->prdt);
+    if (timeout_mode) return;
+    t->dw2=fail_ocs?1:0;
+    u->resp[0]=fail_upiu?0:0x21;
+    u->resp[3]=fail_tag?su.tag+1:su.tag;
+    regs[REG_UTRLDBR/4]=0;
+}
+'''
+program += '\nstatic int\n' + function('ufs_scsi')
+program += '\nstatic int\n' + function('ufs_read_blocks')
+program += '\nstatic int\n' + function('ufs_find_partition')
+program += '\nstatic int\n' + function('ufs_take_over_host')
+program += '\nstatic int\n' + function('ufs_write_blocks')
+program += r'''
+static void reset(void) {
+    memset(&su,0,sizeof(su)); memset(memory,0,sizeof(memory)); memset(regs,0,sizeof(regs));
+    su.dma=(uintptr_t)memory; su.dma_pa=0x94000000;
+    clock_now=0; doorbells=0; writes=0; timeout_mode=fail_ocs=fail_upiu=fail_tag=bad_list=0;
+    regs[VS_TXPRDT_ENTRY_SIZE/4]=0x8000000c; regs[VS_RXPRDT_ENTRY_SIZE/4]=12;
+    regs[REG_HCE/4]=1; regs[REG_HCS/4]=3;
+}
+static void gpt(uint64_t first,uint64_t blocks) {
+    memset(disk,0,sizeof(disk)); memcpy(disk+4096,"EFI PART",8);
+    uint64_t table=2; uint32_t count=32,sz=128;
+    memcpy(disk+4096+72,&table,8); memcpy(disk+4096+80,&count,4); memcpy(disk+4096+84,&sz,4);
+    uint8_t *e=disk+8192; uint64_t last=first+blocks-1;
+    memcpy(e+32,&first,8); memcpy(e+40,&last,8);
+    const char *name="USERDATA"; for(unsigned i=0;name[i];i++) e[56+2*i]=name[i];
+}
+int main(void) {
+    uint8_t tur[6]={0}, other[16]={0x2a};
+    reset(); assert(!ufs_take_over_host());
+    assert(regs[REG_UTRLBA/4]==0x94000000 && !regs[REG_UTRLBAU/4]);
+    for(unsigned n=1;n<=256;n++) { assert(!ufs_read_blocks(100,n)); }
+    assert(!ufs_scsi(tur,6,0,false));
+    unsigned before=doorbells;
+    assert(ufs_scsi(other,10,4096,true)==EROFS);
+    for(unsigned op=0;op<256;op++) {
+        if(op==0 || op==0x28) continue;
+        other[0]=op; assert(ufs_scsi(other,10,0,false)==EROFS);
+    }
+    assert(ufs_scsi(tur,17,0,false)==EROFS && ufs_scsi(tur,0,0,false)==EROFS);
+    assert(ufs_read_blocks(0,0)==EINVAL && ufs_read_blocks(0,257)==EINVAL);
+    assert(ufs_read_blocks(UINT32_MAX,2)==EINVAL);
+    assert(ufs_write_blocks(1318784,1)==EROFS && doorbells==before);
+    for(unsigned fault=1;fault<=3;fault++) {
+        reset(); fail_ocs=fault==1; fail_upiu=fault==2; fail_tag=fault==3;
+        assert(ufs_scsi(tur,6,0,false)==EIO);
+    }
+    reset(); timeout_mode=1; assert(ufs_scsi(tur,6,0,false)==ETIMEDOUT);
+    before=doorbells; assert(su.failed && regs[REG_UTRLCLR/4]==1);
+    assert(ufs_read_blocks(0,1)==EIO && doorbells==before);
+    for(unsigned fault=1;fault<=5;fault++) {
+        reset();
+        if(fault==1) regs[VS_TXPRDT_ENTRY_SIZE/4]=0;
+        if(fault==2) regs[REG_HCE/4]=0;
+        if(fault==3) regs[REG_HCS/4]=0;
+        if(fault==4) regs[REG_UTRLDBR/4]=1;
+        if(fault==5) bad_list=1;
+        assert(ufs_take_over_host()!=0 && !doorbells);
+        if(fault<5) assert(!writes);
+    }
+    reset(); gpt(1318784,14296064); assert(!ufs_find_partition("USERDATA"));
+    assert(su.first_block==1318784 && su.nblocks==14296064);
+    for(unsigned delta=1;delta<20;delta++) {
+        reset(); gpt(1318784+delta,14296064); assert(ufs_find_partition("USERDATA")==ENXIO);
+        reset(); gpt(1318784,14296064+delta); assert(ufs_find_partition("USERDATA")==ENXIO);
+    }
+    reset();gpt(1318784,14296064);assert(ufs_find_partition("BOOT")==ENOENT);
+    reset();gpt(1318784,14296064);uint32_t huge=UINT32_MAX;memcpy(disk+4096+80,&huge,4);
+    assert(ufs_find_partition("USERDATA")==ENXIO);
+    reset();gpt(1318784,14296064);disk[4096]=0;assert(ufs_find_partition("USERDATA")==ENXIO);
+    puts("PASS: actual UFS DMA/PRDT, read-only commands, response faults, timeout lockout, host preflight and GPT bounds");
+}
+'''
+with tempfile.TemporaryDirectory() as directory:
+    path = pathlib.Path(directory)
+    (path / 'test.c').write_text(program)
+    subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+                    str(path / 'test.c'), '-o', str(path / 'test')], check=True)
+    result = subprocess.run([str(path / 'test')], check=True, capture_output=True, text=True)
+    print(result.stdout.splitlines()[-1])

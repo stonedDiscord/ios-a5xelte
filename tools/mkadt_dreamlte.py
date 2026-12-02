@@ -2,7 +2,7 @@
 """Minimal dreamlte ADT for the HEROLTE-derived 4K kernel bring-up.
 
 One verified boot A53; upper 512 MiB RAM window has no live DT reservation.
-No UFS, GPU, PMIC, touch, Wi-Fi or framebuffer driver nodes are published.
+UFS is optional; no GPU, PMIC, touch, Wi-Fi or framebuffer nodes are published.
 This is a kernel-only tree, not a configured iOS root or Apple A8 identity.
 """
 import argparse
@@ -15,7 +15,7 @@ from mkadt_herolte import child, set_prop
 DRAM_BASE, DRAM_SIZE = 0x880000000, 0x20000000
 SOC_BASE = 0x10000000
 
-def build():
+def build(ufs=False):
     root = donor_build(seed=os.urandom(64), qemu=True)
     set_prop(root, 'compatible', cstr('samsung,a5xelte') +
              cstr('samsung,dreamlte') + cstr('samsung,exynos8895') + cstr('AppleARM'))
@@ -47,13 +47,19 @@ def build():
         ('virtual-timer-intid',u32(27)),
         ('reg',u64(0x10201000-SOC_BASE,0x1000,0x10202000-SOC_BASE,0x1000)),
     ])]
+    if ufs:
+        root.children.append(node('dreamlte-ufs', [
+            ('compatible', cstr('samsung,exynos8895-ufs')),
+            ('reg', u64(0x11120000, 0x1300)),
+        ]))
     return root
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('output',type=Path)
+    p.add_argument('--ufs', action='store_true', help='publish the S8 read-only UFS controller')
     a=p.parse_args()
-    blob=adt.serialize(build())
+    blob=adt.serialize(build(ufs=a.ufs))
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_bytes(blob)
-    print(a.output, len(blob),'bytes; kernel-only, single A53, 4K target')
+    print(a.output, len(blob),'bytes; single A53, 4K target; UFS', a.ufs)

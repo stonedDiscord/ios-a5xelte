@@ -1,0 +1,66 @@
+# S8 storage and HFSX root
+
+The connected phone is dreamlte/SM-G950F. USERDATA is `/dev/block/sda24`,
+aliased by `/dev/block/platform/11120000.ufs/by-name/USERDATA`.
+The user explicitly renewed authorization to replace its contents with the
+converted iOS filesystem on 2026-12-02. Preserve GPT, BOOT, RECOVERY,
+bootloaders, EFS/CPEFS and other partitions during root deployment.
+
+Existing TWRP 3.7.0_9-0 provides the deployment transport. It reports
+58,556,678,144 bytes of USERDATA, start 10,550,272 and length 114,368,512
+in sysfs 512-byte sectors. UFS logical blocks are 4096 bytes: USERDATA
+starts at LBA 1,318,784 and spans 14,296,064 blocks on LUN 0.
+
+`tools/dreamlte-flash-root.py` verifies the complete raw HFSX source hash,
+device identity, exact USERDATA alias/capacity and unmounted state. With
+`--write`, it uploads compressed chunks to recovery RAM, verifies their
+decompressed size/hash, writes only sda24 and reads each chunk back. It
+also verifies the full on-device image hash, all named partitions except
+USERDATA and TWRP's mounted CACHE, and primary/backup GPT. Receipts remain
+private. `--diff` reads before writing, allowing a new verified attempt to
+skip matching chunks; it does not trust old receipt offsets.
+
+```sh
+python3 tools/dreamlte-flash-root.py PRIVATE_ROOT.img \
+  --sha256 VALIDATED_SHA256 --receipt PRIVATE_NEW_RECEIPT.json --write
+python3 tools/dreamlte-hfs-read.py stat /sbin/launchd
+python3 tools/dreamlte-hfs-read.py ls /System/Library
+```
+
+TWRP has no HFS kernel driver; the read-only reader parses HFS over ADB.
+Image conversion limitations remain in dreamlte-root-conversion.md.
+
+Overlay 0264 introduces a separate S8 read-only UFS root driver. It is
+derived from the S7 polled driver, with the following S8 requirements:
+
+* Pinned Samsung exynos8895.dtsi: standard HCI `0x11120000`, vendor bank
+  `0x11121100`; S7's adjacent vendor-bank offsets cannot be used.
+* Samsung ufs-exynos.c: byte-based UTRD fields, 4 KiB PRDT chunks, broken
+  request-list-clear semantics, per-slot SCSI nexus and a 32-bit DMA mask.
+* XNU manages upper-bank RAM above 32 GiB. The initial driver uses a dedicated
+  uncached normal-memory DMA mapping at `0x94000000`, size `0x104000`.
+  Current live TWRP DT has first-bank RAM `0x80000000..0xbc800000`, no
+  reserved-memory intersection, and loader/log/display buffers elsewhere.
+  This range is valid only for the current upper-bank XNU profile; do not
+  combine it with a low-bank kernel allocation.
+* The driver reuses firmware host/link state, requires idle/ready hardware
+  and inherited PRDT size 12, then verifies its own transfer-list base.
+  It does not initialize PHY, reset UFS, program clocks or write protector
+  registers. Unexpected firmware state returns an error for diagnosis.
+* Only TEST UNIT READY and READ(10) commands can reach the controller.
+  Writes return EROFS regardless of `ufsrw`. A timeout permanently blocks
+  further commands in this boot, preventing reuse of possibly active DMA.
+* GPT selection exposes only USERDATA with the independently measured S8
+  start/length. The root hook is selected with `rd=ufsroot0`.
+
+Generate the optional ADT with `tools/mkadt_dreamlte.py OUTPUT --ufs`.
+For a first diagnostic BOOT use the established USB arguments plus
+`ufsprobe=1`; it reports inherited host state and the USERDATA volume header.
+For a read-only root trial add `rd=ufsroot0 -s -v`; this is not a writable
+iOS runtime. Keep the exact verified 0263 BOOT as the fallback.
+
+The executable host model checks actual transport/PRDT construction,
+read-only command rejection, completion/tag errors, timeout lockout,
+host preflight failures and GPT bounds. ARM64 object compilation and full
+CI are separate checks. Successful image deployment, UFS reads, root mount,
+launchd execution and a graphical iOS session are separate milestones.

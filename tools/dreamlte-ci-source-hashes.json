@@ -1,5 +1,5 @@
 {
-  "description": "DREAMLTE0263: select and verify Samsung MAX77865 AP USB data route after guarded cold-attach retry.",
+  "description": "DREAMLTE0264: S8 read-only UFS USERDATA root and diagnostic probe; verified S8 MMIO/DMA geometry.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
@@ -13,7 +13,11 @@
     "osfmk/vm/vm_resident.c": "7e21de2b99db24fb73e8cef9d290066704397cae66310e32422b19890e9a2f11",
     "osfmk/vm/vm_init.c": "c3b729b905ac311814707a8ce3fdfa26edee831ad2ef414de18d59e77c730c12",
     "osfmk/arm/pmap/pmap.c": "164beeb24de9100f3adecb89bb0c0111c134c003157ca2189b3f6b5089700f41",
-    "osfmk/arm/pmap/pmap_data.c": "f2b8a9dabc22de7036abccc48a7843e8501d00267173a7199029a36a85953f60"
+    "osfmk/arm/pmap/pmap_data.c": "f2b8a9dabc22de7036abccc48a7843e8501d00267173a7199029a36a85953f60",
+    "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
+    "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
+    "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
+    "bsd/dev/dreamlte_ufs.c": "eede73ae2091e0df072b7415c7ac55e4a9260bd57fa7ab248548c12e915baa95"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -160,7 +164,12 @@
     "DREAMLTE USB: cold retry wake readback failed",
     "DREAMLTE MUIC: MAX77865 CONTROL1 read %s value=%02x AP=%u CP=%u",
     "DREAMLTE MUIC: GPIO probe bus stuck; pins left released",
-    "DREAMLTE MUIC: AP USB route write %s"
+    "DREAMLTE MUIC: AP USB route write %s",
+    "DREAMLTE UFS: cap=",
+    "DREAMLTE UFS: txprdt=",
+    "DREAMLTE UFS: volume signature",
+    "DREAMLTE UFS: probe done",
+    "IOFindBSDRoot: DREAMLTE UFS root unavailable: %d"
   ],
   "symbols": [
     "_dreamlte_log_cursor",
@@ -173,6 +182,8 @@
     "_dreamlte_console_copy",
     "_ud_log_thread",
     "_dreamlte_pmap_array_mapping",
-    "_dreamlte_pmap_array_enter_count"
+    "_dreamlte_pmap_array_enter_count",
+    "_dreamlte_ufs_probe",
+    "_dreamlte_ufs_rootdev"
   ]
 }

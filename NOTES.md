@@ -2,6 +2,44 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## iOS USERDATA deployment through existing TWRP — 2026-12-02
+
+User explicitly renewed authorization to replace USERDATA with the converted
+iOS filesystem, superseding the previous AGENTS.md USERDATA-preservation
+line. Existing recovery was entered physically without replacing BOOT or
+RECOVERY. Live TWRP3.7.0_9-0 reports dreamlte/Galaxy S8;
+`/dev/block/platform/11120000.ufs/by-name/USERDATA` resolves to `/dev/block/sda24`,
+58,556,678,144 bytes and unmounted. Logical device blocks4096 bytes, LUN0;
+USERDATA sysfs start10550272 and size114368512 in512-byte sectors.
+Controller11120000.ufs, Samsung KLUCG4J1ED-B0C1 revision0003, queue depth16.
+
+Source32GiB HFSX image SHA256 revalidated:
+35427cc9d9f40b6383afabf1b0f5370ebc4f85a42d3f079708b6548121dca3e7.
+Fresh full read-only fsck passes. New `tools/dreamlte-flash-root.py` binds
+writes to the verified S8 USERDATA alias/capacity, requires explicit --write,
+checks source/uploaded chunk/device chunk hashes, then full device image,
+all named protected partitions except mounted CACHE, and primary/backup GPT.
+Source verification precedes any data write; receipts stay private.
+First attempt stopped before a USERDATA write because recovery BusyBox lacks
+stat -c; protected/GPT hashes unchanged. Corrected to wc -c and verified
+recovery gzip/hash/dd/fsync tools. Retry is active in
+research/dreamlte/root/twrp-flash-20261202-retry1.{log,json}.
+No deployment success or XNU mount claimed until verification completes.
+The unchanged0263 kernel still has no S8 UFS root provider.
+
+Prepared overlay0264: separate read-only S8 UFS root/probe driver, correct
+standard11120000/vendor11121100 banks and fixed uncached low DMA94000000
+outside the current upper-bank XNU allocations. Live DT first DRAM bank
+80000000..bc800000 and reserved-memory reviewed; no intersection at the
+104000-byte DMA range. Driver allows only TUR/READ10, requires idle ready
+firmware host and4KiB PRDT setting, permanently refuses commands after a
+timeout, and exposes only exact measured USERDATA geometry. Actual C host
+model PASS:256 PRDT sizes, rejected data-out/opcodes, completion/tag errors,
+timeout lockout, host preflight and malformed/mismatched GPT. ARM64 objects
+for driver and IOKit root hook compile with linked public symbols present.
+No hardware UFS read or XNU root-mount result yet. Full CI is next.
+
+
 ## USB without replug verified — 2026-12-02
 
 Latest: original0263 packaging omitted `dreamlteusb=2`, disabling USB before
