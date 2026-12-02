@@ -6,7 +6,7 @@ m=re.search(r'\bdreamlte_usb_cold_attach_retry\(void\)\s*\{',s);assert m
 b=s.index('{',m.start())+1;depth=1
 while depth:
  depth+=(s[b]=='{')-(s[b]=='}');b+=1
-body=re.sub(r'__asm__ volatile\("[^"\n]*" ::: "memory"\);','',s[m.start():b])
+body=re.sub(r'__asm__ volatile\("[^"\n]*" ::: "memory"\);','',s[m.start():b]).replace('bzero(', 'test_bzero(')
 code=r'''
 #include <stdint.h>
 #include <stdbool.h>

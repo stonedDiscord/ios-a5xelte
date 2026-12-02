@@ -28,8 +28,9 @@ CI46840474473 completed: kernel compilation succeeded, but the DREAMLTE
 profile verification failed in the new host retry harness because macOS Xcode
 16 expands bzero as a secure macro and rejects the harness function name.
 This is a harness compile failure, not a kernel compile or device result. The
-helper has been renamed test_bzero and passes the same local model. Retry CI
-from the corrected source before any flash.
+first rename attempt still left the extracted retry calling bzero; corrected
+the test to rewrite that extracted call to test_bzero. The local actual-retry
+model now passes. Retry CI from the corrected source before any flash.
 User entered Download mode; host confirms04e8:685d bus1/address46.
 No Heimdall handshake or flash was started while CI builds. Incremental0261
 patch application exactly matches the tested source; the new retry model
