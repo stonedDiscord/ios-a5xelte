@@ -10,10 +10,10 @@ sleep/suspend and restores session before core reset; removes suspension
 during endpoint rearm. Eight local USB/MUIC checks pass including executable
 actual retry/failure model. CI/artifact/device validation pending. Asked user
 for manual Download mode; USB reboot unavailable. BOOT-only trial authorized.
-Exact CI46840474473 building at c8095536846a7f7c130350e21ae7d7764acb49b9.
+Exact CI46840474473 failed in new host test only (Xcode16 bzero macro); kernel compiled.
 Run failed only in new host harness: Xcode16 treats bzero as a secure macro.
 Kernel compile succeeded. Fixed harness helper name and rewrote the extracted retry bzero call; actual
-retry model now passes locally. Rerun corrected CI before flash.
+retry model now passes locally. Exact CI46843109056 at 8b2965f949fbfd40ff3e72fbaa6bca39fd19934f is active. Download mode remains available; no flash until build/artifact checks pass.
 User entered Download, visible04e8:685d bus1/address46. No protocol handshake
 or flash yet. Verify artifacts after this run completes and flash BOOT
 directly; no prior PIT session. New retry model rejects0260 and passes0261.

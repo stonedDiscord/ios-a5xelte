@@ -22,8 +22,12 @@ on ordinary failure exits. It is included in CI. All eight local USB/MUIC
 checks pass. Compiled-kernel and physical no-replug results remain pending.
 User asked to enter Download manually because the USB reboot endpoint is
 unreachable. Only BOOT is authorized for the corrected trial.
-Exact CI46840474473 dispatched at source c8095536846a7f7c130350e21ae7d7764acb49b9
-on build/dreamlte-bringup. Poll this run; do not dispatch a duplicate.
+Exact CI46840474473 failed profile verification: kernel build succeeded; the
+new host test collided with macOS Xcode16's bzero macro. Corrected extracted
+call, verified local model and dispatched exact CI46843109056 at source
+8b2965f949fbfd40ff3e72fbaa6bca39fd19934f. This run is active; do not
+start another build. Download mode remains available at04e8:685d; no flash
+until this build and exact artifact checks pass.
 CI46840474473 completed: kernel compilation succeeded, but the DREAMLTE
 profile verification failed in the new host retry harness because macOS Xcode
 16 expands bzero as a secure macro and rejects the harness function name.
