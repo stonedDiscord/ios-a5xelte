@@ -19,6 +19,12 @@ faults, busy/opt-in/opcode refusal, stuck flag, timeout lockout and return
 to SCSI nexus. Prior tests remain. ARM64 compile, incremental patch/source
 equality and profile staging PASS. No0273 hardware result or root mount yet.
 
+Build commit ba003dc09280147e46717d0f25fdd2a8cb9f9465 pushed. Exact
+CI46933740225 is live in dependency setup; monitor same run, no duplicate.
+Private prepare-ci0273.py pins that SHA/run and packages dreamlteufs=7
+only after success and artifact verification; no automatic flash. Root-smoke
+packager remains gated on successful GPT/HFSX probe. Phone stays0272.
+
 ## 0272 hardware result and USB logging confirmation — 2026-12-02
 
 Routine SWEET USB and DREAMLTE USB/MUIC/CMU/PREREQ logging remains disabled
