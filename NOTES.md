@@ -36,7 +36,13 @@ User requested next-build SWEET USB diagnostic suppression.0265 removes
 routine S8 setup/event/frame/status chatter through a compile-time no-op,
 retaining explicit USB errors and DREAMLTE/UFS diagnostics. Other board
 profiles retain routine logs. Source models and ARM64 compile verification
-are being completed before next exact CI; no0265 BOOT write yet.
+PASS across13 USB/MUIC checks and the extended UFS model; ARM64 objects
+compile. Final plain-apply/source equality PASS. Commit37c013b pushed;
+exact CI46905083908 at37c013b2dc1650def5c5f33401961f4e9f1d5905 dispatched.
+Poll same run without replacement. No0265 BOOT write yet. Phone runs0264
+probe with working USB, deployed filesystem verified and all media writes
+disabled in XNU. Next: exact artifact verification,0265 probe BOOT trial
+with dreamlteufs=2, then rd=ufsroot0 only after successful read evidence.
 
 
 ## Verified iOS filesystem installed on S8 USERDATA — 2026-12-02

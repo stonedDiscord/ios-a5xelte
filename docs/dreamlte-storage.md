@@ -64,3 +64,15 @@ read-only command rejection, completion/tag errors, timeout lockout,
 host preflight failures and GPT bounds. ARM64 object compilation and full
 CI are separate checks. Successful image deployment, UFS reads, root mount,
 launchd execution and a graphical iOS session are separate milestones.
+
+0264 hardware diagnostic (2026-12-02): HCI registers are readable,
+CAP=1303ff0f/VER=210/HCS=f, but HCE=0. The strict inherited-state probe
+returned ENXIO before any SCSI command. This does not test disk reads.
+0265 adds explicit `dreamlteufs=2` controller enable with bounded polling,
+using Samsung's HCE=1 sequence. It requires idle transfer/task lists and
+exact observed version/readiness first. After enable it rechecks PRDT
+geometry and device presence, issuing bounded DME_LINKSTARTUP only if
+initialization cleared presence and UIC is ready. No device reset, PHY,
+clock or protector programming is added. Runtime results remain pending.
+Routine SWEET USB diagnostic chatter is suppressed on the S8 from0265;
+explicit USB failures and DREAMLTE/UFS diagnostics remain enabled.
