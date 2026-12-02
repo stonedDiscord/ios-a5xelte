@@ -1,0 +1,121 @@
+diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
+--- a/bsd/dev/dreamlte_ufs.c
++++ b/bsd/dev/dreamlte_ufs.c
+@@ -123,6 +123,7 @@
+ 	int bmajor, cmajor;
+ 	dev_t bdev;
+ 	bool ready;
++	bool connect; /* mode5: measured idle CPort connection trial. */
+ 	bool startup, link_started; /* mode4: request link startup even with stale DP. */
+ 	bool wake; /* dreamlteufs=3: one bounded Hibern8 exit before DMA. */
+ 	bool enable; /* dreamlteufs=2: bounded controller enable if firmware left HCE clear. */
+@@ -526,6 +527,86 @@
+ 	return 0;
+ }
+ 
++/* Only local connection attributes from Samsung establish_connt().
++ * Media, peer, PHY and clock configuration are outside this helper.
++ */
++static int
++ufs_connection_attr(uint16_t attr, bool set, uint32_t *value)
++{
++	if (attr != 0x3000 && attr != 0x3001 && attr != 0x4020 &&
++	    attr != 0x4021 && attr != 0x4022 && attr != 0x4023 && attr != 0x4025) return EINVAL;
++	if (set) {
++		uint32_t expected = (attr == 0x3001 || attr == 0x4021) ? 1u :
++		    attr == 0x4025 ? 6u : 0u;
++		if (attr == 0x4020) {
++			if (*value > 1) return EINVAL;
++		} else if (*value != expected) return EINVAL;
++	}
++	if (!su.link_started || !(ufs_rd(REG_HCE) & 1) ||
++	    (ufs_rd(REG_HCS) & 0xf) != 0xf || ufs_rd(REG_UTRLDBR) ||
++	    ufs_rd(REG_UTMRLDBR) || (ufs_rd(VS_CLKSTOP) & 0x1fu)) return ENXIO;
++	ufs_wr(REG_IS, 1u << 10);
++	ufs_wr(REG_UICARG1, (uint32_t)attr << 16);
++	ufs_wr(REG_UICARG2, 0); /* normal attribute set type */
++	ufs_wr(REG_UICARG3, set ? *value : 0);
++	__builtin_arm_dsb(0xf);
++	ufs_wr(REG_UICCMD, set ? 2 : 1);
++	unsigned polls;
++	for (polls = 0; polls < 100 && !(ufs_rd(REG_IS) & (1u << 10)); polls++) delay(1000);
++	uint32_t status = ufs_rd(REG_IS), result = ufs_rd(REG_UICARG2) & 0xff;
++	uint32_t got = ufs_rd(REG_UICARG3);
++	printf("DREAMLTE UFS: connection %s %04x result=%u value=%08x IS=%08x\n",
++	    set ? "SET" : "GET", attr, result, got, status);
++	ufs_wr(REG_IS, status & (1u << 10));
++	if (!(status & (1u << 10))) return ETIMEDOUT;
++	if (result) return EIO;
++	if (!set) *value = got;
++	return 0;
++}
++
++static int
++ufs_connect_transport(void)
++{
++	/* The exact idle values measured on0270. Refuse an unexpected state.
++	 * Already connected with the target values needs no configuration.
++	 */
++	static const uint16_t attrs[] = {0x3000,0x3001,0x4020,0x4021,0x4022,0x4023,0x4025};
++	static const uint32_t idle[] = {0,0,0,0,0,0,6};
++	static const uint32_t target[] = {0,1,1,1,0,0,6};
++	bool matches_idle = true, matches_target = true;
++	for (unsigned i = 0; i < 7; i++) {
++		uint32_t value = 0;
++		int error = ufs_connection_attr(attrs[i], false, &value);
++		if (error) return error;
++		matches_idle &= value == idle[i];
++		matches_target &= value == target[i];
++	}
++	if (matches_target) return 0;
++	if (!matches_idle) {
++		printf("DREAMLTE UFS: connection state refused\n");
++		return ENXIO;
++	}
++	/* Samsung sequence: IDLE, local/peer IDs, flags/TC, CONNECTED. */
++	static const uint16_t order[] = {0x4020,0x3000,0x3001,0x4021,0x4022,0x4025,0x4023,0x4020};
++	static const uint32_t values[] = {0,0,1,1,0,6,0,1};
++	for (unsigned i = 0; i < 8; i++) {
++		uint32_t value = values[i];
++		int error = ufs_connection_attr(order[i], true, &value);
++		if (error) return error;
++	}
++	for (unsigned i = 0; i < 7; i++) {
++		uint32_t value = 0;
++		int error = ufs_connection_attr(attrs[i], false, &value);
++		if (error) return error;
++		if (value != target[i]) {
++			printf("DREAMLTE UFS: connection readback mismatch %04x\n", attrs[i]);
++			return EIO;
++		}
++	}
++	printf("DREAMLTE UFS: local CPort connection verified\n");
++	return 0;
++}
++
+ /* Samsung ufshcd.c __ufshcd_hba_enable writes HCE=1, waits1ms,
+  * then polls at5ms intervals. This scoped trial never clears HCE, resets
+  * the device, or programs PHY/clocks. Link startup is conditional on DP
+@@ -621,6 +702,10 @@
+ 	ufs_wr(REG_UTRLRSR, 1);
+ 	if (su.startup) {
+ 		int error = ufs_transport_diag();
++		if (error) return error;
++	}
++	if (su.connect) {
++		int error = ufs_connect_transport();
+ 		if (error) return error;
+ 	}
+ 	/* Never ring a doorbell unless the host uses our list. */
+@@ -852,8 +937,9 @@
+ 	PE_parse_boot_argn("ufsroot", want, sizeof(want));
+ 	uint32_t enable = 0;
+ 	PE_parse_boot_argn("dreamlteufs", &enable, sizeof(enable));
+-	su.enable = (enable >= 2 && enable <= 4);
+-	su.startup = (enable == 4);
++	su.enable = (enable >= 2 && enable <= 5);
++	su.connect = (enable == 5);
++	su.startup = (enable == 4 || enable == 5);
+ 	su.wake = (enable == 3);
+ 	uint32_t rw = 0;
+ 	PE_parse_boot_argn("ufsrw", &rw, sizeof(rw));

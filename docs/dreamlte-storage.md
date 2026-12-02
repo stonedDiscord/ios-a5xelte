@@ -138,3 +138,12 @@ UniPro error90000, no response.0270 matches UPIU task tag to hardware slot0
 (Samsung queuecommand uses lrbp->task_tag=tag) and reads ten local transport/
 power attributes via bounded DME_GET before DMA. No DME_SET or peer queries;
 no root mount yet. Physical reads remain the gate for the root smoke trial.
+
+0270 hardware: all local DME reads complete; local device ID0/valid0,
+CPort IDLE0, peer ID0/CPort0, flags6/TC0, PA power55, two connected lanes.
+Tag0 alone did not fix TUR; transport timeout persists.0271 introduces
+`dreamlteufs=5` guarded local connection setup using Samsung's fixed values,
+with exact measured-idle preflight and complete target readback. Samsung
+skips manual connection setup on normal hw-rev4 initialization; this trial
+responds to the actual idle firmware handoff. No peer or PHY configuration,
+resets or media writes. No disk reads or root mount established yet.

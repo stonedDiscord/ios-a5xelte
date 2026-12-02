@@ -65,6 +65,8 @@ static uint8_t disk[4 * UFS_BLOCK];
 static uint32_t regs[0x1300 / 4];
 static uint32_t unipro[0x8000 / 4];
 static unsigned exit_no_cmd, exit_no_async, exit_cnf, exit_ind, exit_uic_error;
+static uint32_t mib[0x5000];
+static unsigned connection_model, set_calls, set_fault, set_timeout, set_ignore;
 static unsigned startup_calls, startup_no_device, get_calls, get_timeout, get_error;
 static unsigned doorbells, timeout_mode, fail_ocs, fail_upiu, fail_tag;
 static unsigned bad_list, writes, hce_timeout, post_hcs, uic_timeout, uic_error, reset_prdt;
@@ -79,6 +81,19 @@ static void ufs_wr(uint32_t off,uint32_t value) {
         regs[REG_HCS/4]=post_hcs; if(reset_prdt) regs[VS_RXPRDT_ENTRY_SIZE/4]=0; return;
     }
     if (off==REG_UICCMD) {
+        if(value==2) {
+            assert(connection_model && su.connect && su.link_started);
+            unsigned attr=regs[REG_UICARG1/4]>>16;
+            static const unsigned order[]={0x4020,0x3000,0x3001,0x4021,0x4022,0x4025,0x4023,0x4020};
+            static const unsigned values[]={0,0,1,1,0,6,0,1};
+            assert(set_calls<8 && attr==order[set_calls]);
+            assert(regs[REG_UICARG3/4]==values[set_calls] && !regs[REG_UICARG2/4]);
+            ++set_calls;
+            if(set_timeout!=set_calls) regs[REG_IS/4]|=1u<<10;
+            regs[REG_UICARG2/4]=set_fault==set_calls?1:0;
+            if(set_fault!=set_calls && set_ignore!=set_calls) mib[attr]=regs[REG_UICARG3/4];
+            return;
+        }
         if(value==1) {
             unsigned attr=regs[REG_UICARG1/4]>>16;
             assert(!(regs[REG_UICARG1/4]&0xffff) && !regs[REG_UICARG3/4]);
@@ -86,7 +101,7 @@ static void ufs_wr(uint32_t off,uint32_t value) {
                    attr==0x1571 || attr==0x1561 || attr==0x1581);
             ++get_calls;
             if(!get_timeout) regs[REG_IS/4]|=1u<<10;
-            regs[REG_UICARG2/4]=get_error;regs[REG_UICARG3/4]=attr^0x8895;
+            regs[REG_UICARG2/4]=get_error;regs[REG_UICARG3/4]=connection_model?mib[attr]:attr^0x8895;
             return;
         }
         assert((value==0x16 || value==0x18) && !regs[REG_UICARG1/4] && !regs[REG_UICARG3/4]);
@@ -150,12 +165,15 @@ program += '\nstatic int\n' + function('ufs_read_blocks')
 program += '\nstatic int\n' + function('ufs_find_partition')
 program += '\nstatic int\n' + function('ufs_start_link')
 program += '\nstatic int\n' + function('ufs_transport_diag')
+program += '\nstatic int\n' + function('ufs_connection_attr')
+program += '\nstatic int\n' + function('ufs_connect_transport')
 program += '\nstatic int\n' + function('ufs_enable_host')
 program += '\nstatic int\n' + function('ufs_take_over_host')
 program += '\nstatic int\n' + function('ufs_write_blocks')
 program += r'''
 static void reset(void) {
     memset(&su,0,sizeof(su)); memset(memory,0,sizeof(memory)); memset(regs,0,sizeof(regs));
+    memset(mib,0,sizeof(mib));mib[0x4025]=6;connection_model=set_calls=set_fault=set_timeout=set_ignore=0;
     su.dma=(uintptr_t)memory; su.dma_pa=0x94000000;
     su.unipro=(uintptr_t)unipro;memset(unipro,0,sizeof(unipro));
     exit_no_cmd=exit_no_async=exit_cnf=exit_uic_error=0;exit_ind=1;startup_calls=startup_no_device=get_calls=get_timeout=get_error=0;
@@ -265,6 +283,32 @@ int main(void) {
         if(fault>=6) assert(!writes);
         if(fault==1 || fault==2) assert(clock_now==0); /* bounded delay polls */
     }
+    reset();connection_model=1;su.connect=su.startup=true;regs[REG_HCS/4]=0xf;
+    assert(!ufs_take_over_host() && set_calls==8 && !doorbells);
+    assert(mib[0x3001]==1 && mib[0x4020]==1 && mib[0x4021]==1 && mib[0x4025]==6);
+    reset();connection_model=1;su.connect=su.startup=true;regs[REG_HCS/4]=0xf;
+    mib[0x3001]=mib[0x4020]=mib[0x4021]=1;
+    assert(!ufs_take_over_host() && !set_calls && !doorbells);
+    const unsigned attrs[]={0x3000,0x3001,0x4020,0x4021,0x4022,0x4023,0x4025};
+    for(unsigned i=0;i<7;i++) {
+        reset();connection_model=1;su.connect=su.startup=true;regs[REG_HCS/4]=0xf;
+        mib[attrs[i]]=9;assert(ufs_take_over_host()==ENXIO && !set_calls && !doorbells);
+    }
+    for(unsigned i=1;i<=8;i++) {
+        reset();connection_model=1;su.connect=su.startup=true;regs[REG_HCS/4]=0xf;set_fault=i;
+        assert(ufs_take_over_host()==EIO && set_calls==i && !doorbells);
+        reset();connection_model=1;su.connect=su.startup=true;regs[REG_HCS/4]=0xf;set_timeout=i;
+        assert(ufs_take_over_host()==ETIMEDOUT && set_calls==i && !doorbells);
+    }
+    for(unsigned i=3;i<=4;i++) {
+        reset();connection_model=1;su.connect=su.startup=true;regs[REG_HCS/4]=0xf;set_ignore=i;
+        assert(ufs_take_over_host()==EIO && set_calls==8 && !doorbells);
+    }
+    reset();connection_model=1;su.link_started=true;regs[REG_HCS/4]=0xf;
+    uint32_t invalid=2;before=writes;
+    assert(ufs_connection_attr(0x1571,true,&invalid)==EINVAL);
+    assert(ufs_connection_attr(0x4020,true,&invalid)==EINVAL);
+    assert(ufs_connection_attr(0x3000,true,&invalid)==EINVAL && before==writes);
     reset(); gpt(1318784,14296064); assert(!ufs_find_partition("USERDATA"));
     assert(su.first_block==1318784 && su.nblocks==14296064);
     for(unsigned delta=1;delta<20;delta++) {
@@ -275,7 +319,7 @@ int main(void) {
     reset();gpt(1318784,14296064);uint32_t huge=UINT32_MAX;memcpy(disk+4096+80,&huge,4);
     assert(ufs_find_partition("USERDATA")==ENXIO);
     reset();gpt(1318784,14296064);disk[4096]=0;assert(ufs_find_partition("USERDATA")==ENXIO);
-    puts("PASS: actual UFS DMA/PRDT, read-only commands, response faults, timeout lockout, host preflight, slot0 tags, DME GET, direct-result link startup/Hibern8 exit and GPT bounds");
+    puts("PASS: actual UFS DMA/PRDT, read-only commands, response faults, timeout lockout, host preflight, slot0 tags, bounded local connection setup/readback, DME GET, direct-result link startup/Hibern8 exit and GPT bounds");
 }
 '''
 with tempfile.TemporaryDirectory() as directory:

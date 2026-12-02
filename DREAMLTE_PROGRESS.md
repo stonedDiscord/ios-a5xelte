@@ -1,5 +1,37 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0270 local CPort idle; 0271 guarded connection setup — 2026-12-02
+
+Exact CI46926370030 SUCCESS at3939124cacfe1b3f07238855894865ddbb3f4fd3.
+Artifact PASS17 sources,13 symbols,125 diagnostics. Kernel SHA256
+6e357e36ce55c4b4fedf97882531c6c490434f67ccb6a7642bb905c80cd49484.
+Probe18485264B SHA256
+a4d1d0de893bff04af7c9833f79a4f6cb5619abfb4192fa948f66554e96e276b.
+Package/embedded mode4/stock metadata/USB opt-in PASS. BOOT-only upload100%,
+reboot, no-replug USB controls and415414-byte console retrieval PASS.
+Private fs0264-build/0270-probe-console.log. Phone currently runs0270.
+
+Link startup CNF0/HCSf after14 polls; all10 DME GET result0. Local N_DEVICEID
+3000=0, VALID3001=0, T_CONNECTIONSTATE4020=0, PEERDEVICE4021=0, PEERCPORT4022=0,
+TC4023=0, FLAGS4025=6; PA_PWRMODE1571=55, TX/RX connected lanes=2/2.
+This measures an invalid local device ID and idle CPort despite completed
+link startup. TUR with corrected tag0 still times out; transport80000000,
+UniPro ERR90000, no response/reads/root mount. USERDATA unchanged.
+
+Prepared0271 explicit dreamlteufs=5 local connection trial. Samsung pinned
+establish_connt sequence gives local ID0/valid1, peer ID1/CPort0, flags6/TC0,
+then CONNECTED1. Samsung normally skips this function at hw-rev4, so this
+is an evidence-driven trial for the measured idle handoff, not a claim that
+normal S8 Linux needs the old sequence. Exact measured idle preflight or
+already-correct target required. Only seven local attributes/fixed values
+allowed; no peer/PHY/clock/protector/reset or media-write commands added.
+Every SET must complete successfully; all target values read back before
+DMA. Any unknown state, timeout, command error or mismatch aborts. Existing
+modes2/3/4 remain. Actual-C model exercises all8 SET failure/timeout positions,
+already-connected skip, seven unknown-value refusals, ignored writes/readback,
+attribute/value allowlist and prior transport/read-only/GPT constraints.
+ARM64 compile and incremental patch/source equality PASS. Exact CI pending.
+
 ## 0269 link startup completes, TUR transport timeout; 0270 tag/MIB trial — 2026-12-02
 
 CI46922653563 SUCCESS atf4a14779c7bc1dbbae748c9c90494cea9898c2e4.
