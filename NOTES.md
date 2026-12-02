@@ -23,6 +23,13 @@ automatic enumeration still fails. Get the visible DREAMLTE console line to
 confirm route write/readback before another BOOT trial. Protected partitions
 were not written. See the top DREAMLTE_PROGRESS.md entry.
 
+The user replugged after the failed 0263 attach and saw no USB logging. The
+screen repeatedly shows `bsd_init: calling setconf`, waits on
+`IOProviderClass IOMedia Content Apple_HFS`, and reports failure to write the
+boot-picker bringup reason to NVRAM. This is root/media-provider wait evidence,
+not a USB route result. Await the force-reboot screen state before another
+write.
+
 0262 exact CI46848168649 and artifact verification PASS13 sources,11 symbols,
 144 diagnostics. Stock-header image shim/out/dreamlte-xnu-0262.img
 (18466832 bytes), SHA25662c587f72528bb83165e518cbcf3f15f200cb69a35f2817a15fe4c4ac3caa108,

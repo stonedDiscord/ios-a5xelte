@@ -36,6 +36,14 @@ fails. Need the visible 0263 console line to determine route-write/readback
 status. Do not flash again before collecting that evidence. Protected
 partitions were not written.
 
+After the 0263 failed cold attach, the user replugged and saw no USB logging
+or host identity. The user then twice reported the same visible lines:
+`bsd_init: calling setconf`; `Waiting on IOProviderClass IOMEdia Content
+Apple_HFS`; `Failed to write boot picker bringup reason to NVRAM`. This proves
+the kernel reaches bsd_init and waits for the unfinished media/root provider,
+but gives no USB attach or CONTROL1 route result. The user is force-rebooting;
+await the next screen state before another write.
+
 ## 0262 route-read BOOT trial — 2026-12-02
 
 Exact CI46848168649 SUCCESS at source aac13c9b392bda2d2083215202856b985c6a3af1.
