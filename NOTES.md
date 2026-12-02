@@ -30,6 +30,12 @@ boot-picker bringup reason to NVRAM. This is root/media-provider wait evidence,
 not a USB route result. Await the force-reboot screen state before another
 write.
 
+After the force reboot the same screen returned, and the phone was placed in
+Download mode again. Heimdall detects04e8:685d, but no USB identity or log was
+recovered after replug. `sweet_usb_probe()` precedes the later media wait, so
+the screen does not show whether the route retry ran. Do not reflash unchanged
+0263; the next trial needs an earlier or persistent USB diagnostic change.
+
 0262 exact CI46848168649 and artifact verification PASS13 sources,11 symbols,
 144 diagnostics. Stock-header image shim/out/dreamlte-xnu-0262.img
 (18466832 bytes), SHA25662c587f72528bb83165e518cbcf3f15f200cb69a35f2817a15fe4c4ac3caa108,

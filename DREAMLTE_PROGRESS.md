@@ -44,6 +44,13 @@ the kernel reaches bsd_init and waits for the unfinished media/root provider,
 but gives no USB attach or CONTROL1 route result. The user is force-rebooting;
 await the next screen state before another write.
 
+After the force reboot the user reported the same three lines again and then
+returned the phone to Download mode; Heimdall detects04e8:685d. No new USB
+identity or USB log was obtained after replug. Since `sweet_usb_probe()` runs
+before the later `setconf` media wait, this screen does not establish whether
+the 0263 route retry ran. Do not reflash unchanged0263; the next BOOT trial
+needs an earlier or persistent USB diagnostic change.
+
 ## 0262 route-read BOOT trial — 2026-12-02
 
 Exact CI46848168649 SUCCESS at source aac13c9b392bda2d2083215202856b985c6a3af1.
