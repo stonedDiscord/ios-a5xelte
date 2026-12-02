@@ -121,3 +121,13 @@ CI artifact and final BOOT package, and never flashes. This prepares a test;
 it does not establish S8 reads, root mounting or launchd execution. The S8
 driver still rejects all media writes. A usable iOS runtime will need writable
 storage after transport and root mounting have been verified.
+
+0268 hardware: inherited UIC PHY-adapter error80000010, UniPro FSM1717;
+Hibern8 exit returned direct CNF1/IND0 with only UIC command completion
+(IS400), then FSM0808. Probe aborted before DMA, correctly ignoring the
+standard ARG2=0. The link wake did not succeed. Overlay0269 introduces
+explicit `dreamlteufs=4`: one bounded DME_LINKSTARTUP even when HCS.DP is
+set, matching Samsung's post-enable startup sequencing. Direct CNF7854,
+command completion and device presence are required. No reset or media
+writes. Use this mode for the next probe; the root recipe above must use
+whichever mode actually establishes successful reads. No root trial yet.

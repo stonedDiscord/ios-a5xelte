@@ -1,5 +1,36 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0268 Hibern8 exit rejected; 0269 explicit link startup prepared — 2026-12-02
+
+Exact CI46918551654 SUCCESS at3f514bb7a3604fd70dc22f8c873cfb51cb363108.
+Artifact verifier PASS17 sources,13 symbols,123 diagnostics. Kernel SHA256
+e7e1edaa5486200b9d3a032159374c13a4354e90626f1bdc93c57311115d26c3.
+0268 probe18485264 bytes SHA256
+86865b0c16669c295195ac364ef4ca0294a93dc5182d8db321f39e96bf3845d0;
+package/actual cmdline dreamlteufs=3/USB opt-in/stock metadata PASS.
+Heimdall BOOT-only upload100%, reboot, USB without replug, controls and
+414213-byte retained console PASS. Phone currently runs0268 probe.
+Trace fs0264-build/0268-probe-console.log:
+Inherited PA=80000010, DL/N/T/DME0; HOLD0 CLKSTOP0 FORCEde0 FSM0 ACG1.
+UniPro FSM1717 FLAGS1 LINK0 ERR10 EXIT0/0. HCE enable1/HCSf.
+Hibern8 exit IS400 ARG2=0 CNF1 IND0 after100 polls; no asynchronous bit5.
+After-exit errors0, UniPro FSM0808 FLAGS0 LINK0 ERR0 EXIT1/0.
+Probe errno60. No DMA command submitted; no disk read or root mount.
+Direct-result checking prevented treating the zero ARG2 as success.
+
+Samsung ufshcd_link_startup explicitly issues DME_LINKSTARTUP after host
+enable, without using DP as a reason to skip it. Prepared0269 opt-in
+`dreamlteufs=4` enables host then requests exactly one bounded LINKSTARTUP,
+with idle queues, UIC-ready, inherited clocks running, direct hw-rev4 CNF7854,
+completion and device-present checks. Modes2/3 remain. No reset, PHY/clock/
+protector writes, media writes or automatic retry/reset path added. Removed
+duplicate inline link-startup code in favor of the shared checked helper;
+post-enable absent-DP path uses the same helper, mode4 never repeats it.
+Actual-C model covers HCE0/1, stale DP, missing completion/stale flag, direct
+error, absent device, stopped clock, busy queue/missing mapping and exactly
+one startup; prior read-only/timeout/GPT checks remain. ARM64 compile PASS,
+plain patch/source equality PASS. Exact CI pending; no0269 flash yet.
+
 ## 0267 quiet USB verified; UFS link error; 0268 wake trial prepared — 2026-12-02
 
 Exact CI46912242763 SUCCESS at6e6871c9b11c4c071c67db6593ae550da280e11a.

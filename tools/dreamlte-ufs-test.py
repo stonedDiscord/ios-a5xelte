@@ -65,6 +65,7 @@ static uint8_t disk[4 * UFS_BLOCK];
 static uint32_t regs[0x1300 / 4];
 static uint32_t unipro[0x8000 / 4];
 static unsigned exit_no_cmd, exit_no_async, exit_cnf, exit_ind, exit_uic_error;
+static unsigned startup_calls, startup_no_device;
 static unsigned doorbells, timeout_mode, fail_ocs, fail_upiu, fail_tag;
 static unsigned bad_list, writes, hce_timeout, post_hcs, uic_timeout, uic_error, reset_prdt;
 static uint32_t ufs_rd(uint32_t off) { assert(off<sizeof(regs)); return regs[off/4]; }
@@ -88,10 +89,11 @@ static void ufs_wr(uint32_t off,uint32_t value) {
             regs[REG_UICARG2/4]=0xff;
             return;
         }
+        ++startup_calls;
         if(!uic_timeout) {
             regs[REG_IS/4]|=1u<<10; regs[REG_UICARG2/4]=0xff;
             unipro[0x7854/4]=uic_error;
-            if(!uic_error) regs[REG_HCS/4]=0xf;
+            if(!uic_error) regs[REG_HCS/4]=startup_no_device?0xe:0xf;
         }
         return;
     }
@@ -136,6 +138,7 @@ program += '\nstatic int\n' + function('ufs_wake_link')
 program += '\nstatic int\n' + function('ufs_scsi')
 program += '\nstatic int\n' + function('ufs_read_blocks')
 program += '\nstatic int\n' + function('ufs_find_partition')
+program += '\nstatic int\n' + function('ufs_start_link')
 program += '\nstatic int\n' + function('ufs_enable_host')
 program += '\nstatic int\n' + function('ufs_take_over_host')
 program += '\nstatic int\n' + function('ufs_write_blocks')
@@ -144,7 +147,7 @@ static void reset(void) {
     memset(&su,0,sizeof(su)); memset(memory,0,sizeof(memory)); memset(regs,0,sizeof(regs));
     su.dma=(uintptr_t)memory; su.dma_pa=0x94000000;
     su.unipro=(uintptr_t)unipro;memset(unipro,0,sizeof(unipro));
-    exit_no_cmd=exit_no_async=exit_cnf=exit_uic_error=0;exit_ind=1;
+    exit_no_cmd=exit_no_async=exit_cnf=exit_uic_error=0;exit_ind=1;startup_calls=startup_no_device=0;
     clock_now=0; doorbells=0; writes=0; timeout_mode=fail_ocs=fail_upiu=fail_tag=bad_list=0;
     regs[VS_TXPRDT_ENTRY_SIZE/4]=0x8000000c; regs[VS_RXPRDT_ENTRY_SIZE/4]=12;
     regs[REG_HCE/4]=1; regs[REG_HCS/4]=3;
@@ -209,6 +212,25 @@ int main(void) {
     }
     reset();su.enable=true;regs[REG_HCE/4]=0;regs[REG_HCS/4]=0xf;reset_prdt=1;
     assert(ufs_take_over_host()==ENXIO && !doorbells);
+    for(unsigned initial_hce=0;initial_hce<=1;initial_hce++) {
+        reset();su.startup=true;su.enable=true;
+        regs[REG_HCE/4]=initial_hce;regs[REG_HCS/4]=0xf;
+        assert(!ufs_take_over_host() && su.link_started && startup_calls==1 && !doorbells);
+    }
+    reset();su.startup=true;su.enable=true;regs[REG_HCE/4]=0;regs[REG_HCS/4]=0xf;post_hcs=0xe;
+    assert(!ufs_take_over_host() && su.link_started && startup_calls==1 && !doorbells);
+    for(unsigned fault=1;fault<=7;fault++) {
+        reset();su.startup=true;regs[REG_HCS/4]=0xf;
+        if(fault==1) { uic_timeout=1;regs[REG_IS/4]=1u<<10; }
+        if(fault==2) uic_error=1;
+        if(fault==3) startup_no_device=1;
+        if(fault==4) regs[VS_CLKSTOP/4]=1;
+        if(fault==5) regs[REG_HCS/4]=7;
+        if(fault==6) regs[REG_UTMRLDBR/4]=1;
+        if(fault==7) su.unipro=0;
+        assert(ufs_take_over_host()!=0 && !su.link_started && !doorbells);
+        if(fault>=4) assert(!writes && !startup_calls);
+    }
     reset();su.wake=true;regs[REG_HCS/4]=0xf;
     regs[REG_IS/4]=(1u<<10)|(1u<<5)|(1u<<2); /* stale flags must be cleared */
     assert(!ufs_take_over_host() && !doorbells && regs[REG_UICCMD/4]==0x18);
@@ -238,7 +260,7 @@ int main(void) {
     reset();gpt(1318784,14296064);uint32_t huge=UINT32_MAX;memcpy(disk+4096+80,&huge,4);
     assert(ufs_find_partition("USERDATA")==ENXIO);
     reset();gpt(1318784,14296064);disk[4096]=0;assert(ufs_find_partition("USERDATA")==ENXIO);
-    puts("PASS: actual UFS DMA/PRDT, read-only commands, response faults, timeout lockout, host preflight, direct-result Hibern8 exit and GPT bounds");
+    puts("PASS: actual UFS DMA/PRDT, read-only commands, response faults, timeout lockout, host preflight, direct-result link startup/Hibern8 exit and GPT bounds");
 }
 '''
 with tempfile.TemporaryDirectory() as directory:

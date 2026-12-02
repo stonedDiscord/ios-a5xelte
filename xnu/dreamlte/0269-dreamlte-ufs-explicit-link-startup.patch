@@ -1,0 +1,109 @@
+diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
+--- a/bsd/dev/dreamlte_ufs.c
++++ b/bsd/dev/dreamlte_ufs.c
+@@ -123,6 +123,7 @@
+ 	int bmajor, cmajor;
+ 	dev_t bdev;
+ 	bool ready;
++	bool startup, link_started; /* mode4: request link startup even with stale DP. */
+ 	bool wake; /* dreamlteufs=3: one bounded Hibern8 exit before DMA. */
+ 	bool enable; /* dreamlteufs=2: bounded controller enable if firmware left HCE clear. */
+ 	bool failed; /* Never reuse DMA descriptors after a command timeout. */
+@@ -448,6 +449,46 @@
+ 	return ENOENT;
+ }
+ 
++/* Samsung ufshcd_link_startup always issues DME_LINKSTARTUP after host
++ * enable; HCS.DP alone is not proof of a usable inherited link. Mode4 tests
++ * that sequence without resetting the host/device or programming the PHY.
++ */
++static int
++ufs_start_link(void)
++{
++	if (!su.unipro || ufs_rd(REG_VER) != 0x210 ||
++	    !(ufs_rd(REG_HCE) & 1) || !(ufs_rd(REG_HCS) & (1u << 3)) ||
++	    ufs_rd(REG_UTRLDBR) || ufs_rd(REG_UTMRLDBR) ||
++	    (ufs_rd(VS_CLKSTOP) & 0x1fu)) {
++		printf("DREAMLTE UFS: link startup preflight refused\n");
++		return ENXIO;
++	}
++	ufs_wr(REG_IE, 0);
++	ufs_wr(REG_IS, (1u << 10) | (1u << 2));
++	ufs_wr(REG_UICARG1, 0);
++	ufs_wr(REG_UICARG2, 0);
++	ufs_wr(REG_UICARG3, 0);
++	__builtin_arm_dsb(0xf);
++	ufs_wr(REG_UICCMD, 0x16);
++	unsigned polls;
++	for (polls = 0; polls < 100 && !(ufs_rd(REG_IS) & (1u << 10)); polls++) {
++		delay(1000);
++	}
++	uint32_t status = ufs_rd(REG_IS);
++	uint32_t result = ufs_unipro_rd(0x7854); /* hw-rev4 CNF, not ARG2 */
++	printf("DREAMLTE UFS: link startup result=%u HCS=%08x IS=%08x ARG2=%08x polls=%u\n",
++	    result, ufs_rd(REG_HCS), status, ufs_rd(REG_UICARG2), polls);
++	ufs_link_diag("after-startup");
++	ufs_wr(REG_IS, status & (1u << 10));
++	if (!(status & (1u << 10))) {
++		printf("DREAMLTE UFS: link startup timeout\n");
++		return ETIMEDOUT;
++	}
++	if (result || !(ufs_rd(REG_HCS) & HCS_DP)) return EIO;
++	su.link_started = true;
++	return 0;
++}
++
+ /* Samsung ufshcd.c __ufshcd_hba_enable writes HCE=1, waits1ms,
+  * then polls at5ms intervals. This scoped trial never clears HCE, resets
+  * the device, or programs PHY/clocks. Link startup is conditional on DP
+@@ -479,28 +520,7 @@
+ 	printf("DREAMLTE UFS: enabled HCE=%08x HCS=%08x after%u polls\n",
+ 	    ufs_rd(REG_HCE), hcs, retries);
+ 	if (!(hcs & HCS_DP)) {
+-		if (!(hcs & (1u << 3)) || !su.unipro || (ufs_rd(VS_CLKSTOP) & 3u)) {
+-			return ENXIO;
+-		}
+-		ufs_wr(REG_IS, 1u << 10); /* clear stale UIC completion (W1C) */
+-		ufs_wr(REG_UICARG1, 0);
+-		ufs_wr(REG_UICARG2, 0);
+-		ufs_wr(REG_UICARG3, 0);
+-		ufs_wr(REG_UICCMD, 0x16); /* DME_LINKSTARTUP */
+-		for (retries = 0; retries < 100 && !(ufs_rd(REG_IS) & (1u << 10)); retries++) {
+-			delay(1000);
+-		}
+-		if (!(ufs_rd(REG_IS) & (1u << 10))) {
+-			printf("DREAMLTE UFS: link startup timeout\n");
+-			return ETIMEDOUT;
+-		}
+-		uint32_t result = ufs_unipro_rd(0x7854); /* hw-rev4 LINKSTARTUP CNF */
+-		ufs_wr(REG_IS, 1u << 10);
+-		printf("DREAMLTE UFS: link startup result=%u HCS=%08x\n",
+-		    result, ufs_rd(REG_HCS));
+-		if (result) {
+-			return EIO;
+-		}
++		return ufs_start_link();
+ 	}
+ 	return 0;
+ }
+@@ -523,6 +543,10 @@
+ 	int enable_error = ufs_enable_host();
+ 	if (enable_error) {
+ 		return enable_error;
++	}
++	if (su.startup && !su.link_started) {
++		int error = ufs_start_link();
++		if (error) return error;
+ 	}
+ 	hce = ufs_rd(REG_HCE);
+ 	hcs = ufs_rd(REG_HCS);
+@@ -787,7 +811,8 @@
+ 	PE_parse_boot_argn("ufsroot", want, sizeof(want));
+ 	uint32_t enable = 0;
+ 	PE_parse_boot_argn("dreamlteufs", &enable, sizeof(enable));
+-	su.enable = (enable == 2 || enable == 3);
++	su.enable = (enable >= 2 && enable <= 4);
++	su.startup = (enable == 4);
+ 	su.wake = (enable == 3);
+ 	uint32_t rw = 0;
+ 	PE_parse_boot_argn("ufsrw", &rw, sizeof(rw));
