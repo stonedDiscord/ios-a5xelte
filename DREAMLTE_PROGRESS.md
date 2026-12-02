@@ -24,6 +24,12 @@ User asked to enter Download manually because the USB reboot endpoint is
 unreachable. Only BOOT is authorized for the corrected trial.
 Exact CI46840474473 dispatched at source c8095536846a7f7c130350e21ae7d7764acb49b9
 on build/dreamlte-bringup. Poll this run; do not dispatch a duplicate.
+User entered Download mode; host confirms04e8:685d bus1/address46.
+No Heimdall handshake or flash was started while CI builds. Incremental0261
+patch application exactly matches the tested source; the new retry model
+rejects0260's suspended-reset ordering and passes0261. Await this same CI
+run, verify exact artifacts, then directly flash BOOT without a prior PIT
+session. No further user action is required while Download remains present.
 
 ## 0260 physical replug did not recover USB — 2026-12-02
 
