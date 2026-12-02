@@ -1,5 +1,23 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0260 full session-off retry prepared — 2026-12-02
+
+Review of pinned Samsung CAL disable() identified a missing session-invalid
+transition:0250–0259 kept LINK FORCE_BVALID/FORCE_VBUSVALID asserted throughout
+the retry. Overlay0260 clears LINK bits8:7 and UTMI external-VBUS bits10:9,
+asserts UTMI suspend/sleep bits1:0 and holds500ms before the existing PHY/core
+reset. Existing vbus() restores the session before endpoint setup. Readbacks
+log both session-off and restored states; mismatched off readbacks roll back
+the original register values and abort the retry. No clocks, MUIC routes or
+partitions are added to the write scope. This is a test of session handling,
+not a claim that software has produced an electrical cable disconnect.
+
+New executable helper test checks unrelated-bit preservation and rollback for
+four injected read faults across65535 register patterns, plus retry ordering.
+All seven local USB/MUIC models pass. Added the session test to S8 CI. Kernel
+build, artifact verification and BOOT-only device test remain pending.
+0259 remains installed with working post-replug USB.
+
 ## 0259 BOOT trial: replug still required — 2026-12-02
 
 0259 was flashed BOOT-only successfully following exact CI46676628349

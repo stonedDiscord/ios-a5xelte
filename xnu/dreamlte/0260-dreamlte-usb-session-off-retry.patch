@@ -1,0 +1,76 @@
+--- a/bsd/dev/sweet_usb.c
++++ b/bsd/dev/sweet_usb.c
+@@ -410,6 +410,35 @@
+ 	return after == desired ? 0 : -1;
+ }
+ 
++/* Samsung CAL disable(), not_used_vbus_pad branch: remove both LINK
++ * force-valid signals and UTMI external-VBUS overrides. This tests a session
++ * transition; register readbacks do not prove an electrical disconnect.
++ * Preserve clock, mux, VBUS drive and all unrelated register fields.
++ */
++static int
++dreamlte_usb_session_off(void)
++{
++	if (!dreamlte_phy) return -1;
++	uint32_t link = usb_rd(dreamlte_phy, 0x04);
++	uint32_t utmi = usb_rd(dreamlte_phy, 0x08);
++	if (link == 0xffffffffu || utmi == 0xffffffffu) return -1;
++	uint32_t off_utmi = (utmi & ~((1u << 10) | (1u << 9))) | 3u;
++	uint32_t off_link = link & ~((1u << 8) | (1u << 7));
++	*(volatile uint32_t *)(dreamlte_phy + 0x08) = off_utmi;
++	*(volatile uint32_t *)(dreamlte_phy + 0x04) = off_link;
++	__asm__ volatile("dsb sy" ::: "memory");
++	uint32_t got_link = usb_rd(dreamlte_phy, 0x04);
++	uint32_t got_utmi = usb_rd(dreamlte_phy, 0x08);
++	printf("DREAMLTE USB: session off LINK=%08x->%08x UTMI=%08x->%08x\n",
++	    link, got_link, utmi, got_utmi);
++	if (got_link == off_link && got_utmi == off_utmi) return 0;
++	/* A failed detach must not leave a partially modified session. */
++	*(volatile uint32_t *)(dreamlte_phy + 0x04) = link;
++	*(volatile uint32_t *)(dreamlte_phy + 0x08) = utmi;
++	__asm__ volatile("dsb sy" ::: "memory");
++	return -1;
++}
++
+ static int
+ dreamlte_usb_pipe_config(vm_offset_t dwc)
+ {
+@@ -709,11 +738,8 @@
+ #if defined(DREAMLTE)
+ static int dreamlte_usb_retry_endpoints(void);
+ 
+-/* Some hosts retain the previous Download-mode port state across the
+- * bootloader-to-XNU handoff and never issue the first bus reset. Give them
+- * one fresh attach after startup if XNU has received no reset yet. This is
+- * the standard DWC3 device Run/Stop disconnect/reconnect sequence; preserve
+- * every other DCTL field and leave the EP0/event setup intact.
++/* One bounded retry if startup is still unconfigured. Drop the emulated
++ * VBUS session as well as resetting DWC3; never switch clocks or MUIC routes.
+  */
+ static void
+ dreamlte_usb_cold_attach_retry(void)
+@@ -730,8 +756,12 @@
+ 		printf("DREAMLTE USB: cold retry pullup-off failed\n");
+ 		return;
+ 	}
+-	/* Keep the physical disconnect asserted long enough for hubs that sample
+-	 * attach state on their polling interval before stopping the controller. */
++	if (dreamlte_usb_session_off()) {
++		printf("DREAMLTE USB: cold retry session-off failed\n");
++		(void)dreamlte_usb_dp_pullup(true);
++		return;
++	}
++	/* Allow the session-invalid state to settle before PHY/core reset. */
+ 	ud_sleep_ms(500);
+ 	/* Rebuild the controller state, as Samsung gadget_pullup() does after a
+ 	 * core reset. Run/Stop alone leaves the stale event and endpoint state. */
+@@ -769,6 +799,8 @@
+ 		return;
+ 	}
+ 	dreamlte_usb_vbus();
++	printf("DREAMLTE USB: session restored LINK=%08x UTMI=%08x\n",
++	    usb_rd(dreamlte_phy, 0x04), usb_rd(dreamlte_phy, 0x08));
+ 	/* vbus() restores session-valid and also sets the PHY DP bit. Keep the
+ 	 * physical disconnect asserted until the controller is fully rearmed. */
+ 	if (dreamlte_usb_dp_pullup(false)) {

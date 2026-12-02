@@ -4,6 +4,13 @@
 
 ## Active USB cold-attach goal — 2026-12-02
 
+Prepared0260 to test the missing session-invalid transition from Samsung
+CAL disable(): clear LINK forced-valid bits8:7 and UTMI VBUS override bits10:9
+for500ms before the existing retry reset. Off-state readbacks are checked;
+readback failure rolls back the session registers. Session-off/restored
+snapshots added. Seven local USB/MUIC models pass; new executable helper
+fault/preservation test is wired into CI. Build and BOOT-only trial pending.
+
 0259 is installed after a successful BOOT-only flash; exact CI46676628349
 passed (source ac3880fcff94d5806590ee0cd0470e143e99edd5). It still required a
 physical USB replug. Current host check PASS: XNU1209:0001, bus1/address44,
