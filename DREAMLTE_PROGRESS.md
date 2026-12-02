@@ -13,6 +13,9 @@ samples. A later host bus reset is followed by high-speed connect and EP0
 traffic. Since this trace was retrieved after the user's requested replug,
 it does not demonstrate automatic cold enumeration. The corrected0261 code
 fixed the0260 stopped-controller regression but did not solve host attach.
+The console's MUIC preflight also showed SDA/SCL GPIO states unchanged from
+boot; HSI2C control/timing registers read zero. These are not CONTROL1 route
+measurements, hence the new guarded read-only probe.
 
 Following the user's charging/data-mode hint, overlay0262 adds a one-shot
 read-only MAX77865 CONTROL1 register measurement before the retry. It uses
