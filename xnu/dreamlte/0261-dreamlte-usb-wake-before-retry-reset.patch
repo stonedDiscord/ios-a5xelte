@@ -1,0 +1,49 @@
+--- a/bsd/dev/sweet_usb.c
++++ b/bsd/dev/sweet_usb.c
+@@ -763,6 +763,25 @@
+ 	}
+ 	/* Allow the session-invalid state to settle before PHY/core reset. */
+ 	ud_sleep_ms(500);
++	/* Samsung CAL enable releases FORCESLEEP/FORCESUSPEND before core
++	 * initialization.0260 instead carried them across CSFTRST, leaving
++	 * the observed stopped controller with UTMI=463. End the off interval
++	 * before any PHY power or core command; never suspend during rearm. */
++	uint32_t utmi = usb_rd(dreamlte_phy, 0x08);
++	if (utmi == 0xffffffffu) {
++		printf("DREAMLTE USB: cold retry wake read failed\n");
++		return;
++	}
++	*(volatile uint32_t *)(dreamlte_phy + 0x08) = utmi & ~3u;
++	__asm__ volatile("dsb sy" ::: "memory");
++	delay(500);
++	uint32_t awake = usb_rd(dreamlte_phy, 0x08);
++	printf("DREAMLTE USB: cold retry awake UTMI=%08x->%08x\n", utmi, awake);
++	if (awake != (utmi & ~3u)) {
++		printf("DREAMLTE USB: cold retry wake readback failed\n");
++		return;
++	}
++	dreamlte_usb_vbus();
+ 	/* Rebuild the controller state, as Samsung gadget_pullup() does after a
+ 	 * core reset. Run/Stop alone leaves the stale event and endpoint state. */
+ 	uint32_t phytest = usb_rd(dreamlte_phy, 0x28);
+@@ -807,10 +826,6 @@
+ 		printf("DREAMLTE USB: cold retry DP holdoff failed\n");
+ 		return;
+ 	}
+-	uint32_t utmi = usb_rd(dreamlte_phy, 0x08);
+-	*(volatile uint32_t *)(dreamlte_phy + 0x08) = utmi | 0x3u;
+-	__asm__ volatile("dsb sy" ::: "memory");
+-	delay(100);
+ 	dwc_wr(GEVNTADRLO, (uint32_t)(ud.dma_pa + UD_EVT));
+ 	dwc_wr(GEVNTADRHI, (uint32_t)((ud.dma_pa + UD_EVT) >> 32));
+ 	dwc_wr(GEVNTSIZ, (1u << 31) | UD_EVT_SIZE);
+@@ -826,9 +841,6 @@
+ 	dwc_wr(DALEPENA, 0x3);
+ 
+ 	ud_sleep_ms(100);
+-	utmi = usb_rd(dreamlte_phy, 0x08);
+-	*(volatile uint32_t *)(dreamlte_phy + 0x08) = utmi & ~0x3u;
+-	__asm__ volatile("dsb sy" ::: "memory");
+ 	dwc_wr(DCTL, DCTL_RUN_STOP);
+ 	for (i = 0; i < 500 && (dwc_rd(DSTS) & DSTS_DEVCTRLHLT); i++) {
+ 		delay(1000);

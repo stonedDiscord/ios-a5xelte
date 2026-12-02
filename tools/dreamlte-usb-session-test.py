@@ -64,6 +64,6 @@ with tempfile.TemporaryDirectory() as directory:
 retry = function('dreamlte_usb_cold_attach_retry')
 assert retry.index('dreamlte_usb_session_off()') < retry.index('ud_sleep_ms(500)')
 assert retry.index('ud_sleep_ms(500)') < retry.index('DCTL_CSFTRST')
-assert retry.index('DCTL_CSFTRST') < retry.index('dreamlte_usb_vbus()')
+assert retry.index('ud_sleep_ms(500)') < retry.index('dreamlte_usb_vbus()') < retry.index('dwc_wr(DCTL, DCTL_CSFTRST)')
 assert retry.index('dreamlte_usb_vbus()') < retry.index('dreamlte_usb_retry_endpoints()')
 print('PASS: session-off field preservation, four read faults/rollback, retry ordering')

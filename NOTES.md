@@ -4,6 +4,13 @@
 
 ## Active USB cold-attach goal — 2026-12-02
 
+0260 display evidence: DSTS=00120000 DCTL=0 DCFG=0 UTMI=463 LINK=180.
+XNU polls but controller stopped and PHY sleep/suspend asserted.0261 clears
+sleep/suspend and restores session before core reset; removes suspension
+during endpoint rearm. Eight local USB/MUIC checks pass including executable
+actual retry/failure model. CI/artifact/device validation pending. Asked user
+for manual Download mode; USB reboot unavailable. BOOT-only trial authorized.
+
 Latest recovery observation: user replugged0260, but host still sees no XNU
 or Download identity. Retained log unavailable. Await exact last display
 line; do not flash/reboot before inspecting it. Possible regression:0260

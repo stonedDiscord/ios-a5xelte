@@ -1,5 +1,28 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0260 screen evidence and 0261 wake ordering fix — 2026-12-02
+
+User transcribed: `DREAMLTE USB ATTACH: poll t=43416234303 event=00000000
+DSTS=00120000 DCTL=00000000 DCFG=00000000 UTMI=00000463 LINK=00000180`.
+This proves XNU polling continued while Run/Stop was clear and UTMI
+FORCESLEEP/FORCESUSPEND remained set. It explains why cable replug alone
+could not restart this controller. It does not identify the exact reset or
+restore command that failed. Full retained log is still inaccessible.
+
+0261 ends the500ms session-off interval by clearing UTMI bits1:0, waiting
+500us and verifying readback, then restoring session-valid BEFORE PHY/core
+reset. Removed0259's second sleep/suspend assertion during endpoint rearm.
+Thus ordinary later failure returns no longer leave those bits asserted.
+Invalid MMIO or a failed wake readback still aborts with a diagnostic; there
+is no claim to recover unresponsive hardware. No MUIC or clock writes added.
+
+New host model executes the actual retry with modeled MMIO and injected
+helper failures, asserting awake PHY at power/reset/endpoint commands and
+on ordinary failure exits. It is included in CI. All eight local USB/MUIC
+checks pass. Compiled-kernel and physical no-replug results remain pending.
+User asked to enter Download manually because the USB reboot endpoint is
+unreachable. Only BOOT is authorized for the corrected trial.
+
 ## 0260 physical replug did not recover USB — 2026-12-02
 
 User reports replugged, then that the phone still does not appear. Host
