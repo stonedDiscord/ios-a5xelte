@@ -28,12 +28,13 @@ a632e7197c946416ca437908cb63aded3caa9514eb95125d666a81d71d129ab0.
 The candidate `dreamlte-xnu-0263.img` preserves the stock S8 header, ramdisk
 and DTBH and fits the40MiB BOOT partition; size18466832, SHA256
 a1a9dd2e77d92e30d04c4d667d5f0e31e55fd09fb58e3479b91bda31ed0526f9.
-It is staged privately under `/tmp/dreamlte-0263-package/`; no partition has
-been written for0263. Host currently sees XNU1209:0001 with control transfers,
-and Heimdall does not see Download mode. The already authorized BOOT-only
-flash and untouched-cable trial are pending manual Download entry. Keep the
-no-replug result unresolved until an untouched-cable host observation
-confirms enumeration.
+Heimdall detected Download mode04e8:685d, read the PIT, uploaded only BOOT
+to100%, and rebooted. The untouched-cable observation started11:05:25 UTC
+and completed125seconds without XNU1209:0001 or Download04e8:685d; log:
+`research/dreamlte/0263/untouched-usb-poll.log`. Automatic enumeration still
+fails. Need the visible 0263 console line to determine route-write/readback
+status. Do not flash again before collecting that evidence. Protected
+partitions were not written.
 
 ## 0262 route-read BOOT trial — 2026-12-02
 

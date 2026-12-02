@@ -16,11 +16,12 @@ kernel SHA256a632e7197c946416ca437908cb63aded3caa9514eb95125d666a81d71d129ab0.
 The verified stock-header candidate is
 /tmp/dreamlte-0263-package/dreamlte-xnu-0263.img (18466832 bytes), SHA256
 a1a9dd2e77d92e30d04c4d667d5f0e31e55fd09fb58e3479b91bda31ed0526f9. Host
-currently sees XNU1209:0001; Heimdall detects no Download device. The image is
-not flashed. Next step: manually enter Download mode with the cable attached;
-the already authorized BOOT-only flash and untouched-cable trial can then
-proceed. Never touch protected partitions. See the top DREAMLTE_PROGRESS.md
-entry.
+started in Download mode; Heimdall read the PIT, uploaded only BOOT to100%,
+and rebooted. The125second untouched-cable poll in
+research/dreamlte/0263/untouched-usb-poll.log found neither XNU nor Download;
+automatic enumeration still fails. Get the visible DREAMLTE console line to
+confirm route write/readback before another BOOT trial. Protected partitions
+were not written. See the top DREAMLTE_PROGRESS.md entry.
 
 0262 exact CI46848168649 and artifact verification PASS13 sources,11 symbols,
 144 diagnostics. Stock-header image shim/out/dreamlte-xnu-0262.img
