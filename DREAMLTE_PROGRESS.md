@@ -34,6 +34,13 @@ ARM64 compile and incremental patch/source equality PASS. Commit41ac112
 pushed; exact CI46929154218 dispatched at41ac1127953fb9014bab69c183fb699614f934b3.
 Monitor same run; private prepare-ci0271.py verifies/packages mode5, never
 flashes automatically. No0271 BOOT write yet.
+Continuation: same0271 CI verified live. Minimal saved ADT has no disp0;
+prepared optional mkadt_dreamlte --display/add_display(root) for later iOS
+userspace trials. Matches built-in AppleCLCD via samsung,a5xelte-display,
+canvas1440x2960; board header selects S8 framebuffercc000000/stride5760.
+Default and current storage-probe trees unchanged. Saved product properties
+preserved; option combinations/duplicate refusal checked. Userspace scanout
+is unverified; no DECON/DSIM/GPU configuration added.
 
 ## 0269 link startup completes, TUR transport timeout; 0270 tag/MIB trial — 2026-12-02
 

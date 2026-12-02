@@ -66,3 +66,20 @@ complete feature/dependency map, host verification and optional boot modes.
 The profile now stages135 patches including S8 overlays0205-0214. This adds
 portable diagnostics and scoped compatibility; S8 storage/display/USB still
 require their own device bring-up. The original CI43434858911 succeeded.
+
+## Optional userspace display matching
+
+The minimal tree intentionally omits `disp0`. After storage/root bring-up,
+`tools/mkadt_dreamlte.py OUTPUT --ufs --display` can publish the built-in
+AppleCLCD service using its existing `samsung,a5xelte-display` match. It
+advertises native S8 canvas1440x2960. The compiled DREAMLTE board header
+selects framebuffer0xcc000000, stride5760; this node adds no DECON/DSIM or
+GPU register programming and does not prove userspace scanout.
+
+For packaging that preserves the hardware-tested saved0249 ADT and its
+Apple product properties, parse that tree and call
+`mkadt_dreamlte.add_display(root)` before serializing. It rejects an existing
+disp0. Keep display matching out of the current UFS probe so its result
+remains comparable. A later display trial must separately verify service
+matching, userspace surfaces and visible output. `a5fb_perf=0` disables the
+inherited framebuffer performance diagnostics for that trial.
