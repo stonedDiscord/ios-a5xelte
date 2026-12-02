@@ -18,6 +18,9 @@ on0265 probe with working USB, HCE enabled but TUR timed out. USERDATA image
 is fully deployed/verified; XNU disk reads/root mount remain unverified.
 Commit6e6871c pushed; superseded0266 CI46911377574 cancellation requested.
 Combined0267 exact CI46912242763 dispatched; poll same run, no duplicate.
+Continuation audit: live0265 USB controls PASS; actual-C UFS and USB reboot
+models PASS. CI46912242763 remains in the compile step. Storage reference
+updated with observed0265 timeout and source-backed donor/S8 distinctions.
 
 ## 0265 HCE enabled, SCSI timeout; 0266 descriptor correction — 2026-12-02
 

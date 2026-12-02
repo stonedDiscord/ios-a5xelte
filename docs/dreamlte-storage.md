@@ -73,6 +73,25 @@ using Samsung's HCE=1 sequence. It requires idle transfer/task lists and
 exact observed version/readiness first. After enable it rechecks PRDT
 geometry and device presence, issuing bounded DME_LINKSTARTUP only if
 initialization cleared presence and UIC is ready. No device reset, PHY,
-clock or protector programming is added. Runtime results remain pending.
-Routine SWEET USB diagnostic chatter is suppressed on the S8 from0265;
-explicit USB failures and DREAMLTE/UFS diagnostics remain enabled.
+clock or protector programming is added.
+
+0265 hardware trial enabled HCE successfully (`HCE=1`, `HCS=f`), but its
+first TEST UNIT READY timed out. No disk read or root mount was established;
+the permanent timeout lockout prevented descriptor reuse. USB control and
+console retrieval worked without replug. The next trial uses0266's corrected
+SCSI command type (`UTP_CMD_TYPE_SCSI=0` in UTRD bits31:28, from Samsung's
+ufshci.h/ufshcd.c) and expanded timeout register/descriptor diagnostics.
+Combined0267 CI46912242763 includes this fix and both logging changes; its
+hardware result is pending. Do not infer successful transport from the
+controller-enable result.
+
+Routine SWEET USB diagnostics are suppressed on the S8 from0265. Overlay0267
+also suppresses routine DREAMLTE USB, MUIC, CMU and prerequisite diagnostics;
+explicit USB failures and UFS diagnostics remain enabled.
+
+Samsung's transfer path confirms byte-based response/PRDT fields and the
+per-slot SCSI nexus bit. The S7 donor additionally needed START STOP UNIT
+(ACTIVE) on device W-LUN0xD0 after receiving NOT READY responses. That is
+historical donor evidence, not an observed S8 response or an implemented S8
+wake sequence. First establish a completed S8 command before attributing
+its failure to device power state.
