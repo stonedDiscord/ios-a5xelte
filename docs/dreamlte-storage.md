@@ -95,3 +95,13 @@ per-slot SCSI nexus bit. The S7 donor additionally needed START STOP UNIT
 historical donor evidence, not an observed S8 response or an implemented S8
 wake sequence. First establish a completed S8 command before attributing
 its failure to device power state.
+
+0267 hardware trial preserved working USB and suppressed routine DREAMLTE USB
+logging, but TUR still timed out with IS=4 (UIC_ERROR), OCS=f and no response
+UPIU. The descriptor correction alone did not fix transport. Overlay0268
+adds layer/clock/UniPro diagnostics and an explicit `dreamlteufs=3` bounded
+Hibern8 exit trial before any storage command. Samsung hw-rev4 reads command
+and power results directly from UniPro; require command and asynchronous
+completion plus direct CNF=0/IND=1. This is a hypothesis test, not evidence
+that the S8 link was in Hibern8. Failure aborts without resets or new DMA;
+media commands remain TUR/READ10 only. `dreamlteufs=2` keeps the baseline.

@@ -1,5 +1,5 @@
 {
-  "description": "DREAMLTE0267: suppress routine board USB/clock/MUIC/attachment diagnostics, retain errors and UFS bring-up.",
+  "description": "DREAMLTE0268: UIC layer/clock/UniPro diagnostics and opt-in bounded Hibern8 exit with S8 direct results.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
@@ -17,7 +17,7 @@
     "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
-    "bsd/dev/dreamlte_ufs.c": "70ca6587974cecbcc90aff308b1bbfec358c71b0eecd602520a5d1b4276e9dd1"
+    "bsd/dev/dreamlte_ufs.c": "9e97e859d0cf1f6725488d4c83375a7d0b44c1caeb66ada45eb128cd2bda2005"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -137,7 +137,12 @@
     "DREAMLTE UFS: link startup result=",
     "DREAMLTE UFS: post-enable PRDT mismatch",
     "DREAMLTE UFS: timeout HCE=",
-    "DREAMLTE UFS: timeout DW0="
+    "DREAMLTE UFS: timeout DW0=",
+    "DREAMLTE UFS: %s UIC PA=",
+    "DREAMLTE UFS: %s HOLD=",
+    "DREAMLTE UFS: %s UniPro FSM=",
+    "DREAMLTE UFS: Hibern8 exit preflight refused",
+    "DREAMLTE UFS: Hibern8 exit IS="
   ],
   "symbols": [
     "_dreamlte_log_cursor",

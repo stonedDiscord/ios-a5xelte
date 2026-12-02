@@ -2,6 +2,39 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0267 quiet USB verified; UFS link error; 0268 wake trial prepared — 2026-12-02
+
+Exact CI46912242763 SUCCESS at6e6871c9b11c4c071c67db6593ae550da280e11a.
+Artifact verifier PASS17 sources,13 symbols,118 diagnostics. Kernel SHA256
+878f42ab156fdb2b5023d427b0792eb1d82ecc85a069b7f7351f86c4bf8879b6.
+Probe18485264 bytes SHA256
+8906cb624c9a9c94294b5499dade4701720e3721cb39072fec263906c938f50c;
+stock metadata/ramdisk/DTBH, payload/loader, USB opt-in and40MiB fit PASS.
+XNU reboot endpoint entered Download; Heimdall uploaded BOOT only to100%
+and rebooted. USB returned without replug; live controls and retained-console
+retrieval PASS.413718-byte trace fs0264-build/0267-probe-console.log contains
+no SWEET USB or DREAMLTE USB/MUIC routine messages. UFS diagnostics remain.
+
+UFS still enables HCE1/HCSf, but TUR times out even with corrected SCSI type.
+Timeout IS=00000004 (UIC_ERROR), OCS=f, response UPIU/tag=0; no completed
+SCSI response or disk read. DBR0 was sampled after the timeout clear write,
+so it does not prove hardware completion. Phone currently runs0267 probe.
+Do not flash root variant until storage reads pass. USERDATA stays verified.
+
+Prepared0268 records UIC layer errors, vendor clock/hold/FSM state and
+UniPro direct results (skipping UniPro reads with APB clocks stopped).
+Samsung hw-rev4 has GET_GENERRCODE_DIRECT/GET_UPMCRS_DIRECT quirks: use
+UniPro LINKSTARTUP CNF7854 and Hibern8 EXIT CNF7874/IND7878, not ARG2/HCS.
+Explicit dreamlteufs=3 trial enables HCE then attempts one standard bounded
+DME_HIBER_EXIT before DMA, requiring idle host, ready UIC, running inherited
+clocks, both command and asynchronous power completion, CNF0/IND1 and no
+new UIC_ERROR. This tests a possible sleeping link; S8 Hibern8 is not proven.
+No reset, PHY/clock/protector writes or media-write opcodes added. Failure
+stops initialization without a doorbell. Mode2 keeps the previous behavior.
+Actual-C model covers stale flags, missing completions, bad direct results,
+clock/queue/refusal paths and retains descriptor/read-only/GPT checks.
+ARM64 object and plain overlay/source equality pass. Exact CI pending.
+
 ## Routine DREAMLTE USB diagnostics disabled for next build — 2026-12-02
 
 User additionally requested disabling DREAMLTE USB logging now that USB is

@@ -1,0 +1,177 @@
+diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
+--- a/bsd/dev/dreamlte_ufs.c
++++ b/bsd/dev/dreamlte_ufs.c
+@@ -64,6 +64,10 @@
+ #define REG_UTRLCLR     0x5c
+ #define REG_UTRLRSR     0x60
+ #define REG_VER         0x08
++#define VS_CLKSTOP      0x11b0
++#define VS_FORCE_HCS    0x11b4
++#define UNIP_EXIT_CNF   0x7874
++#define UNIP_EXIT_IND   0x7878
+ /* Exynos vendor HCI registers, 0x1100 above the standard block. */
+ #define VS_TXPRDT_ENTRY_SIZE    0x1100
+ #define VS_RXPRDT_ENTRY_SIZE    0x1104
+@@ -105,6 +109,7 @@
+ 
+ static struct {
+ 	vm_offset_t regs;
++	vm_offset_t unipro;
+ 	vm_offset_t dma;                        /* kernel VA of the DMA allocation */
+ 	uint64_t dma_pa;
+ 	uint8_t lun;
+@@ -118,6 +123,7 @@
+ 	int bmajor, cmajor;
+ 	dev_t bdev;
+ 	bool ready;
++	bool wake; /* dreamlteufs=3: one bounded Hibern8 exit before DMA. */
+ 	bool enable; /* dreamlteufs=2: bounded controller enable if firmware left HCE clear. */
+ 	bool failed; /* Never reuse DMA descriptors after a command timeout. */
+ } su;
+@@ -135,6 +141,74 @@
+ ufs_wr(uint32_t off, uint32_t v)
+ {
+ 	*(volatile uint32_t *)(su.regs + off) = v;
++}
++
++/* Error registers may clear on read: sample once at each boundary.
++ * Do not read the UniPro APB while its inherited clock-stop bits are set.
++ * Offsets and the hw-rev4 direct-result quirk are from Samsung's driver.
++ */
++static uint32_t
++ufs_unipro_rd(uint32_t off)
++{
++	return *(volatile uint32_t *)(su.unipro + off);
++}
++
++static void
++ufs_link_diag(const char *stage)
++{
++	printf("DREAMLTE UFS: %s UIC PA=%08x DL=%08x N=%08x T=%08x DME=%08x\n",
++	    stage, ufs_rd(0x38), ufs_rd(0x3c), ufs_rd(0x40), ufs_rd(0x44), ufs_rd(0x48));
++	uint32_t stop = ufs_rd(VS_CLKSTOP);
++	printf("DREAMLTE UFS: %s HOLD=%08x CLKSTOP=%08x FORCE=%08x FSM=%08x ACG=%08x\n",
++	    stage, ufs_rd(0x11ac), stop, ufs_rd(VS_FORCE_HCS),
++	    ufs_rd(0x11c0), ufs_rd(0x11fc));
++	if (su.unipro && !(stop & 3u)) {
++		printf("DREAMLTE UFS: %s UniPro FSM=%08x FLAGS=%08x LINK=%08x ERR=%08x EXIT=%08x/%08x\n",
++		    stage, ufs_unipro_rd(0x7d00), ufs_unipro_rd(0x7d14),
++		    ufs_unipro_rd(0x7d18), ufs_unipro_rd(0x7b20),
++		    ufs_unipro_rd(UNIP_EXIT_CNF), ufs_unipro_rd(UNIP_EXIT_IND));
++	} else {
++		printf("DREAMLTE UFS: %s UniPro diagnostic skipped: clock stopped\n", stage);
++	}
++}
++
++/* Standard DME_HIBER_EXIT, no device reset or media write. This is an
++ * explicit trial, not a claim that the inherited link is in Hibern8.
++ * Samsung hw-rev4 requires direct UniPro CNF/IND results, not ARG2/HCS.
++ * Both command completion and asynchronous power completion are required.
++ */
++static int
++ufs_wake_link(void)
++{
++	const uint32_t done = (1u << 10) | (1u << 5);
++	if (!su.unipro || ufs_rd(REG_VER) != 0x210 ||
++	    !(ufs_rd(REG_HCE) & 1) || (ufs_rd(REG_HCS) & 0xf) != 0xf ||
++	    ufs_rd(REG_UTRLDBR) || ufs_rd(REG_UTMRLDBR) ||
++	    (ufs_rd(VS_CLKSTOP) & 0x1fu)) {
++		printf("DREAMLTE UFS: Hibern8 exit preflight refused\n");
++		return ENXIO;
++	}
++	ufs_wr(REG_IE, 0);
++	ufs_wr(REG_IS, done | (1u << 2));
++	ufs_wr(REG_UICARG1, 0);
++	ufs_wr(REG_UICARG2, 0);
++	ufs_wr(REG_UICARG3, 0);
++	__builtin_arm_dsb(0xf);
++	ufs_wr(REG_UICCMD, 0x18);
++	unsigned polls;
++	for (polls = 0; polls < 100 && (ufs_rd(REG_IS) & done) != done; polls++) {
++		delay(1000);
++	}
++	uint32_t status = ufs_rd(REG_IS);
++	uint32_t cnf = ufs_unipro_rd(UNIP_EXIT_CNF);
++	uint32_t ind = ufs_unipro_rd(UNIP_EXIT_IND);
++	printf("DREAMLTE UFS: Hibern8 exit IS=%08x ARG2=%08x CNF=%08x IND=%08x polls=%u\n",
++	    status, ufs_rd(REG_UICARG2), cnf, ind, polls);
++	ufs_link_diag("after-exit");
++	ufs_wr(REG_IS, status & done);
++	if ((status & done) != done) return ETIMEDOUT;
++	if (cnf != 0 || ind != 1 || (status & (1u << 2))) return EIO;
++	return 0;
+ }
+ 
+ static void
+@@ -237,6 +311,7 @@
+ 		uint64_t now = mach_absolute_time();
+ 		if (now > deadline) {
+ 			su.failed = true;
++			ufs_link_diag("timeout");
+ 			ufs_wr(REG_UTRLCLR, 1u);   /* BROKEN_REQ_LIST_CLR */
+ 			printf("DREAMLTE UFS: command 0x%02x timed out\n", cdb[0]);
+ 			printf("DREAMLTE UFS: timeout HCE=%08x HCS=%08x IS=%08x DBR=%08x RSR=%08x\n",
+@@ -404,7 +479,7 @@
+ 	printf("DREAMLTE UFS: enabled HCE=%08x HCS=%08x after%u polls\n",
+ 	    ufs_rd(REG_HCE), hcs, retries);
+ 	if (!(hcs & HCS_DP)) {
+-		if (!(hcs & (1u << 3))) {
++		if (!(hcs & (1u << 3)) || !su.unipro || (ufs_rd(VS_CLKSTOP) & 3u)) {
+ 			return ENXIO;
+ 		}
+ 		ufs_wr(REG_IS, 1u << 10); /* clear stale UIC completion (W1C) */
+@@ -419,7 +494,7 @@
+ 			printf("DREAMLTE UFS: link startup timeout\n");
+ 			return ETIMEDOUT;
+ 		}
+-		uint32_t result = ufs_rd(REG_UICARG2) & 0xff;
++		uint32_t result = ufs_unipro_rd(0x7854); /* hw-rev4 LINKSTARTUP CNF */
+ 		ufs_wr(REG_IS, 1u << 10);
+ 		printf("DREAMLTE UFS: link startup result=%u HCS=%08x\n",
+ 		    result, ufs_rd(REG_HCS));
+@@ -444,6 +519,7 @@
+ 	    (ufs_rd(VS_RXPRDT_ENTRY_SIZE) & 0x1f) != 12) {
+ 		return ENXIO;
+ 	}
++	ufs_link_diag("inherited");
+ 	int enable_error = ufs_enable_host();
+ 	if (enable_error) {
+ 		return enable_error;
+@@ -470,6 +546,10 @@
+ 		printf("DREAMLTE UFS: DMA memory at 0x%llx but the host has no 64-bit addressing\n",
+ 		    (unsigned long long)su.dma_pa);
+ 		return ENXIO;
++	}
++	if (su.wake) {
++		int error = ufs_wake_link();
++		if (error) return error;
+ 	}
+ 	ufs_wr(REG_IE, 0);                      /* polled operation */
+ 	ufs_wr(REG_IS, ufs_rd(REG_IS));
+@@ -707,7 +787,8 @@
+ 	PE_parse_boot_argn("ufsroot", want, sizeof(want));
+ 	uint32_t enable = 0;
+ 	PE_parse_boot_argn("dreamlteufs", &enable, sizeof(enable));
+-	su.enable = (enable == 2);
++	su.enable = (enable == 2 || enable == 3);
++	su.wake = (enable == 3);
+ 	uint32_t rw = 0;
+ 	PE_parse_boot_argn("ufsrw", &rw, sizeof(rw));
+ 	uint32_t cache = 0, wait = 0;
+@@ -721,6 +802,7 @@
+ 		return ENXIO;
+ 	}
+ 	su.regs = ml_io_map(reg[0], MAX(reg[1], (uintptr_t)DREAMLTE_UFS_MAP));
++	su.unipro = ml_io_map(0x11110000, 0x8000);
+ 	/* Dedicated low DMA range outside XNU managed RAM and loader logs.
+ 	 * Live S8 DT: first DRAM bank80000000..bc800000, no reservation here.
+ 	 * Map uncached normal memory to support unaligned memcpy accesses.
+@@ -728,7 +810,7 @@
+ 	 */
+ 	su.dma_pa = 0x94000000ull;
+ 	su.dma = ml_io_map_wcomb(su.dma_pa, DMA_SIZE);
+-	if (!su.regs || !su.dma) {
++	if (!su.regs || !su.unipro || !su.dma) {
+ 		return ENOMEM;
+ 	}
+ 	bzero((void *)su.dma, DMA_SIZE);
