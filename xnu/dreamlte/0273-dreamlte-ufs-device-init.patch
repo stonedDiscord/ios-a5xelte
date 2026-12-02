@@ -1,0 +1,130 @@
+diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
+--- a/bsd/dev/dreamlte_ufs.c
++++ b/bsd/dev/dreamlte_ufs.c
+@@ -123,6 +123,7 @@
+ 	int bmajor, cmajor;
+ 	dev_t bdev;
+ 	bool ready;
++	bool devinit; /* mode7: NOP and exact fDeviceInit flag handshake. */
+ 	bool activate; /* mode6: UFS device W-LUN START STOP UNIT ACTIVE. */
+ 	bool connect; /* mode5: measured idle CPort connection trial. */
+ 	bool startup, link_started; /* mode4: request link startup even with stale DP. */
+@@ -367,6 +368,93 @@
+ 		return EIO;
+ 	}
+ 	return 0;
++}
++
++/* Samsung ufshcd_verify_dev_init/complete_dev_init: only NOP and
++ * READ_FLAG/SET_FLAG fDeviceInit (IDN1), no descriptor or media writes.
++ * Management UTRD type2, nexus clear, UPIU LUN0/tag0 regardless of SCSI LUN.
++ */
++static int
++ufs_dev_cmd(unsigned opcode, bool *flag)
++{
++	if (su.failed || !su.devinit || su.lun != 0) return EIO;
++	if (opcode != 0 && opcode != 5 && opcode != 6) return EROFS;
++	if (ufs_rd(REG_UTRLDBR) || ufs_rd(REG_UTMRLDBR)) return EBUSY;
++	struct utrd *t = (struct utrd *)(su.dma + DMA_UTRL);
++	struct ucd *u = (struct ucd *)(su.dma + DMA_UCD);
++	uint64_t pa = su.dma_pa + DMA_UCD;
++	bzero(t, sizeof(*t));
++	bzero(u, sizeof(*u));
++	t->dw0 = (2u << 28) | (1u << 24);
++	t->dw2 = 0xf;
++	t->ucdba = (uint32_t)pa;
++	t->ucdbau = (uint32_t)(pa >> 32);
++	t->resp = 512u << 16 | 512u;
++	if (opcode) {
++		u->cmd[0] = 0x16; /* QUERY_REQ */
++		u->cmd[5] = opcode == 5 ? 1 : 0x81; /* standard read/write */
++		u->cmd[12] = opcode;
++		u->cmd[13] = 1; /* fDeviceInit, index/selector/value/length zero */
++	}
++	dma_clean(DMA_UTRL, sizeof(*t));
++	dma_clean(DMA_UCD, sizeof(*u));
++	__builtin_arm_dsb(0xf);
++	ufs_wr(VS_UTRL_NEXUS_TYPE, ufs_rd(VS_UTRL_NEXUS_TYPE) & ~1u);
++	ufs_wr(REG_UTRLDBR, 1);
++	uint64_t deadline;
++	nanoseconds_to_absolutetime(CMD_TIMEOUT_NS, &deadline);
++	deadline += mach_absolute_time();
++	while (ufs_rd(REG_UTRLDBR) & 1u) {
++		if (mach_absolute_time() > deadline) {
++			su.failed = true;
++			ufs_link_diag("management timeout");
++			ufs_wr(REG_UTRLCLR, 1u);
++			printf("DREAMLTE UFS: management opcode %u timed out\n", opcode);
++			return ETIMEDOUT;
++		}
++		delay(1);
++	}
++	__builtin_arm_dsb(0xf);
++	ufs_wr(REG_IS, ufs_rd(REG_IS));
++	dma_sync(DMA_UTRL, sizeof(*t));
++	dma_sync(DMA_UCD, sizeof(*u));
++	if ((t->dw2 & 0xff) || u->resp[0] != (opcode ? 0x36 : 0x20) ||
++	    u->resp[3] || u->resp[6] || u->resp[10] || u->resp[11] ||
++	    (opcode && (u->resp[12] != opcode || u->resp[13] != 1 ||
++	    u->resp[14] || u->resp[15]))) {
++		printf("DREAMLTE UFS: management opcode %u failed OCS=%x UPIU=%02x tag=%02x result=%02x\n",
++		    opcode, t->dw2, u->resp[0], u->resp[3], u->resp[6]);
++		return EIO;
++	}
++	if (flag) *flag = (u->resp[23] & 1u) != 0;
++	return 0;
++}
++
++static int
++ufs_init_device(void)
++{
++	int error = ufs_dev_cmd(0, NULL);
++	printf("DREAMLTE UFS: device NOP %d\n", error);
++	if (error) return error;
++	error = ufs_dev_cmd(6, NULL);
++	printf("DREAMLTE UFS: fDeviceInit SET %d\n", error);
++	if (error) return error;
++	uint64_t deadline;
++	nanoseconds_to_absolutetime(1500ull * 1000000ull, &deadline);
++	deadline += mach_absolute_time();
++	for (unsigned i = 0; i < 1500; i++) {
++		bool flag = true;
++		error = ufs_dev_cmd(5, &flag);
++		if (error) return error;
++		if (!flag) {
++			printf("DREAMLTE UFS: fDeviceInit cleared after %u polls\n", i + 1);
++			return 0;
++		}
++		if (mach_absolute_time() >= deadline) break;
++		delay(1000);
++	}
++	printf("DREAMLTE UFS: fDeviceInit did not clear\n");
++	return EBUSY;
+ }
+ 
+ /* Samsung ufshcd_set_dev_pwr_mode sends START STOP UNIT ACTIVE to
+@@ -970,10 +1058,11 @@
+ 	PE_parse_boot_argn("ufsroot", want, sizeof(want));
+ 	uint32_t enable = 0;
+ 	PE_parse_boot_argn("dreamlteufs", &enable, sizeof(enable));
+-	su.enable = (enable >= 2 && enable <= 6);
++	su.enable = (enable >= 2 && enable <= 7);
++	su.devinit = (enable == 7);
+ 	su.activate = (enable == 6);
+-	su.connect = (enable == 5 || enable == 6);
+-	su.startup = (enable >= 4 && enable <= 6);
++	su.connect = (enable >= 5 && enable <= 7);
++	su.startup = (enable >= 4 && enable <= 7);
+ 	su.wake = (enable == 3);
+ 	uint32_t rw = 0;
+ 	PE_parse_boot_argn("ufsrw", &rw, sizeof(rw));
+@@ -1005,6 +1094,9 @@
+ 
+ 	lck_mtx_lock(&dreamlte_ufs_lock);
+ 	error = ufs_take_over_host();
++	if (!error && su.devinit) {
++		error = ufs_init_device();
++	}
+ 	if (!error && su.activate) {
+ 		error = ufs_activate_device();
+ 	}

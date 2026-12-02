@@ -1,5 +1,5 @@
 {
-  "description": "DREAMLTE0272: explicit mode6 UFS device W-LUN ACTIVE, exact no-data power command after connected-LU NOT READY04/02.",
+  "description": "DREAMLTE0273: mode7 bounded management NOP/fDeviceInit handshake before LU0 reads; no media writes.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
@@ -17,7 +17,7 @@
     "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
-    "bsd/dev/dreamlte_ufs.c": "5f517f146c218040e12c710ed9c963b288bfb21203df2f9b3c97da280b529d18"
+    "bsd/dev/dreamlte_ufs.c": "14c1bf3e4084caaca00c9d7c66d8cf4747790c68c3c5005175faa18ed1591c8d"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -150,7 +150,12 @@
     "DREAMLTE UFS: connection readback mismatch",
     "DREAMLTE UFS: local CPort connection verified",
     "DREAMLTE UFS: device W-LUN TUR",
-    "DREAMLTE UFS: device W-LUN ACTIVE"
+    "DREAMLTE UFS: device W-LUN ACTIVE",
+    "DREAMLTE UFS: device NOP %d",
+    "DREAMLTE UFS: fDeviceInit SET %d",
+    "DREAMLTE UFS: fDeviceInit cleared after %u polls",
+    "DREAMLTE UFS: fDeviceInit did not clear",
+    "DREAMLTE UFS: management opcode %u timed out"
   ],
   "symbols": [
     "_dreamlte_log_cursor",

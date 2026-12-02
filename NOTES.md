@@ -2,6 +2,23 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0273 device-management initialization prepared — 2026-12-02
+
+Samsung ufshcd_verify_dev_init/complete_dev_init sends NOP then SET_FLAG
+fDeviceInit and bounded READ_FLAG polling before SCSI. Existing driver
+skipped this handshake. Overlay0273 adds explicit dreamlteufs=7, retaining
+startup/local connection but replacing mode6 W-LUN ACTIVE with management
+initialization then existing LU0 TUR/GPT/HFS reads. Management UTRD type2,
+slot0 nexus clear, LUN0/tag0; only NOP and READ/SET_FLAG IDN1 are allowed.
+No descriptor/media writes. Responses validate OCS/type/tag/result and
+query echo; command timeout permanently locks out further DMA. Flag polling
+has a1.5s deadline and1500-iteration cap (an individual command can consume
+its bounded5s timeout). Modes2..6 unchanged; routine USB stays quiet.
+Actual-C model checks exact wire bytes/type/nexus, command order, response
+faults, busy/opt-in/opcode refusal, stuck flag, timeout lockout and return
+to SCSI nexus. Prior tests remain. ARM64 compile, incremental patch/source
+equality and profile staging PASS. No0273 hardware result or root mount yet.
+
 ## 0272 hardware result and USB logging confirmation — 2026-12-02
 
 Routine SWEET USB and DREAMLTE USB/MUIC/CMU/PREREQ logging remains disabled
