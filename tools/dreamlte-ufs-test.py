@@ -90,6 +90,7 @@ static void ufs_wr(uint32_t off,uint32_t value) {
     struct ucd *u=(void *)(memory+DMA_UCD);
     assert(t->ucdba==(uint32_t)(su.dma_pa+DMA_UCD) && !t->ucdbau);
     assert(t->resp==(512u<<16|512u));
+    assert((t->dw0>>28)==0); /* Samsung UTP_CMD_TYPE_SCSI. */
     assert(u->cmd[0]==1 && u->cmd[2]==0 && u->cmd[3]==su.tag);
     assert(u->cmd[16]==0x00 || u->cmd[16]==0x28);
     uint32_t len=(uint32_t)u->cmd[12]<<24 | (uint32_t)u->cmd[13]<<16 |

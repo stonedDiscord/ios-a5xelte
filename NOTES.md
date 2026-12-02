@@ -2,6 +2,34 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0265 HCE enabled, SCSI timeout; 0266 descriptor correction — 2026-12-02
+
+Exact CI46905083908 SUCCESS at37c013b2dc1650def5c5f33401961f4e9f1d5905.
+Artifact verifier PASS17 sources,13 symbols,156 diagnostics; kernel SHA256
+7ee7637fcd7cdace2ca2e0b4eb5c0246f6adfcdeb257e617ea2472afac69f518.
+0265 probe18485264 bytes SHA256
+88b434d2f16debbd499cb7bfd2a21aa5a95262ea0eeb215633f825545e4ae013;
+final package/USB opt-in/stock metadata/40MiB fit PASS. XNU reboot endpoint
+entered Download; Heimdall BOOT-only upload100% and reboot successful.
+USB returned without replug, controls PASS; retained420479-byte console at
+fs0264-build/0265-probe-console.log. No routine SWEET USB messages remain.
+
+UFS logs HCE0/HCSf, enables controller successfully toHCE1/HCSf after0 polls.
+First TEST UNIT READY times out; command lockout prevents another doorbell,
+probe returns errno5 and root waits. No successful disk/GPT read or mount.
+Read-only data policy intact. Phone remains on0265 probe with working USB.
+
+Pinned Samsung ufshci.h defines UTP_CMD_TYPE_SCSI=0 and native UFS=1;
+ufshcd_prepare_req_desc_hdr places this field at bits31:28. The inherited
+S7 donor source incorrectly used1 for the SCSI path. Prepared0266 sets0,
+adds explicit model assertion on the actual built descriptor, and retains
+the read-only commands, timeout lockout, UFS enable and quiet USB. Timeout
+also logs HCE/HCS/IS/doorbell/list state and descriptor/response fields.
+This is a source-backed bug fix, not yet proof of the hardware timeout cause.
+Local actual-C UFS model passes; ARM64 object compilation passes. Next exact
+CI and hardware read evidence are required before attempting the root image.
+
+
 ## 0264 UFS host evidence; 0265 enable and quieter USB prepared — 2026-12-02
 
 Exact corrected CI46899692563 SUCCESS atbdad894e02d81f4b9b6f176978566a82e4bad20a.
