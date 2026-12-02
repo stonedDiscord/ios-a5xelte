@@ -131,3 +131,10 @@ set, matching Samsung's post-enable startup sequencing. Direct CNF7854,
 command completion and device presence are required. No reset or media
 writes. Use this mode for the next probe; the root recipe above must use
 whichever mode actually establishes successful reads. No root trial yet.
+
+0269 hardware: explicit LINKSTARTUP completed after14 polls with direct
+CNF0/HCSf, but TUR still timed out. Timeout transport error80000000 and
+UniPro error90000, no response.0270 matches UPIU task tag to hardware slot0
+(Samsung queuecommand uses lrbp->task_tag=tag) and reads ten local transport/
+power attributes via bounded DME_GET before DMA. No DME_SET or peer queries;
+no root mount yet. Physical reads remain the gate for the root smoke trial.

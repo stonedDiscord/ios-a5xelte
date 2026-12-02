@@ -1,5 +1,33 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0269 link startup completes, TUR transport timeout; 0270 tag/MIB trial — 2026-12-02
+
+CI46922653563 SUCCESS atf4a14779c7bc1dbbae748c9c90494cea9898c2e4.
+Artifact PASS17 sources,13 symbols,124 diagnostics. Kernel SHA256
+1181d7fef4db327c724f9366e9fefdc1c5e79f84dbfe20224b3eca27bf42747e.
+Probe18485264B SHA256
+f4b10c528c1ce2e7d8d799e3c79db74730add67644b4116500a27a6222aff649;
+package/embedded mode4/USB opt-in/stock metadata PASS. BOOT-only Heimdall
+upload100%, reboot, no-replug USB controls/console PASS.414694-byte retained
+fs0264-build/0269-probe-console.log. Phone currently runs0269 probe.
+
+DME_LINKSTARTUP direct CNF0, HCSf, IS404 after14 polls. PHY-adapter error
+80000010 recurred; FSM1717. Subsequent TUR timed out, OCSf/no response,
+transport layer80000000 and UniPro error00090000. No successful SCSI read or
+root mount. Link-command completion does not establish transport operation.
+
+Samsung ufshcd_queuecommand sets lrbp->task_tag=tag (hardware slot). Our
+single slot0 path incorrectly incremented the tag. Prepared0270 fixes tag0;
+model explicitly asserts both command and expected-response tag0. Also adds
+10 bounded local DME_GET queries after startup: device ID/valid, CPort state,
+peer IDs, traffic class/flags, PA power mode and connected lane counts.
+No SET/peer query or configuration write. UIC timeout aborts before DMA;
+unsupported attributes are logged and remaining queries continue. Ordinary
+GET uses ARG2/ARG3 as Samsung does; direct CNF quirks apply to startup/H8.
+Models test stale completion, GET timeout/result errors and prior transport,
+read-only, startup and GPT constraints. ARM64 compile and patch/source
+identity PASS. Exact CI pending; no0270 flash yet. USERDATA unchanged.
+
 ## 0268 Hibern8 exit rejected; 0269 explicit link startup prepared — 2026-12-02
 
 Exact CI46918551654 SUCCESS at3f514bb7a3604fd70dc22f8c873cfb51cb363108.

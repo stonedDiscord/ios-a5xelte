@@ -1,5 +1,5 @@
 {
-  "description": "DREAMLTE0269: explicit mode4 DME_LINKSTARTUP with S8 direct result before DMA, after failed Hibern8 exit trial.",
+  "description": "DREAMLTE0270: match UPIU tag to slot0; read local transport MIB state after link startup.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
@@ -17,7 +17,7 @@
     "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
-    "bsd/dev/dreamlte_ufs.c": "37c41e2b98a0f3c437e371c4246b7fd00ea06c789fda67ea6a90087e053581c1"
+    "bsd/dev/dreamlte_ufs.c": "246fb3b7c2ce44f2162a2636cb42e1edd587935d0082900ec58fadf50ffba3f6"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -143,7 +143,8 @@
     "DREAMLTE UFS: %s UniPro FSM=",
     "DREAMLTE UFS: Hibern8 exit preflight refused",
     "DREAMLTE UFS: Hibern8 exit IS=",
-    "DREAMLTE UFS: link startup preflight refused"
+    "DREAMLTE UFS: link startup preflight refused",
+    "DREAMLTE UFS: DME GET %04x"
   ],
   "symbols": [
     "_dreamlte_log_cursor",
