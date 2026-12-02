@@ -2,12 +2,24 @@
 
 ## Active S8 handoff — 2026-11-19
 
-## Active USB cold-attach goal — 2026-11-30
+## Active USB cold-attach goal — 2026-12-02
 
-0258 still needed replug after DP holdoff and full rearm. Prepared0259 to use
-Samsung UTMI FORCESUSPEND/FORCESLEEP during the detached interval, clearing
-both before the final Run/Stop and pull-up. All six local USB models pass; CI
-and BOOT-only trial are pending.
+0259 is installed after a successful BOOT-only flash; exact CI46676628349
+passed (source ac3880fcff94d5806590ee0cd0470e143e99edd5). It still required a
+physical USB replug. Current host check PASS: XNU1209:0001, bus1/address44,
+USB control transfers working. Captured682557 bytes to ignored local
+`research/dreamlte/2026-12-02-0259-post-replug-console.log`.
+
+The retry completed PHY TEST power cycling, STARTCFG/resources and controller
+restart, then returned through U0/RX_DET/U3 without enumeration. Only the
+physical replug produced high-speed reset/connect and EP0 requests. Transient
+UTMI force-suspend bits have no diagnostic readback; do not equate successful
+register programming with a proven electrical disconnect. Goal remains
+unresolved. Next review complete Samsung disconnect/session handling and the
+retry's EP0/event-buffer/failure cleanup before another overlay. No further
+flash was made for this capture. Preserve all partitions other than authorized
+BOOT. See the top DREAMLTE_PROGRESS.md entry; older pending/unflashed statuses
+below are historical and superseded.
 
 0257 completed the PHY power cycle and full rearm but still needed replug.
 Found that retry `dreamlte_usb_vbus()` reasserted DP before endpoint setup;

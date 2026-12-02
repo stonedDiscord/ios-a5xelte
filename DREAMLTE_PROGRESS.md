@@ -1,10 +1,36 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0259 BOOT trial: replug still required — 2026-12-02
+
+0259 was flashed BOOT-only successfully following exact CI46676628349
+(source ac3880fcff94d5806590ee0cd0470e143e99edd5). No automatic USB
+enumeration was observed during the untouched-cable trial. After the user's
+physical replug, host control transfers PASS on XNU1209:0001, bus1/address44.
+Retained console saved to the ignored local file
+`research/dreamlte/2026-12-02-0259-post-replug-console.log` (682557 bytes).
+
+The retry logged PHY TEST `00000000->0000000c->00000000`, successful
+STARTCFG/resource assignment, and restart at DSTS=00020001 after0ms. It then
+reported link states0,5,3 (U0, RX_DET, U3), remaining at DSTS=008e0001 until
+the replug produced bus resets, high-speed connect (speed0) and EP0 requests.
+No endpoint-restore failure was logged. The trace does not include readbacks
+of the transient0259 UTMI bits1:0, so it proves completion of the retry path,
+not the physical signaling or the transient force-suspend state.
+
+Automatic USB recovery remains unresolved. The earlier entries describing
+0259 and0258 as unflashed are superseded by this evidence and the preceding
+trial handoff. Review the retry against Samsung's complete disconnect/session
+handling before another hardware change; VBUSVLDEXT bit9 readback alone does
+not establish an electrical disconnect. Also review retry EP0 configuration,
+event-buffer coherency/acknowledgement and failure cleanup. The phone remains
+on0259 with working post-replug USB. No additional flash was made during this
+capture; protected partitions remain intact.
+
 ## 0259 PHY force-suspend holdoff prepared — 2026-12-01
 
 The0258 console shows DP holdoff, PHY cycle and gadget rearm all complete, but
 the host still did not reset. Samsung's PHY CAL uses UTMI FORCESUSPEND and
-FORCESLEEP bits (1:0) for a true low-power disconnect. Overlay0259 asserts
+FORCESLEEP bits (1:0) for PHY low-power control; an electrical disconnect was not established. Overlay0259 asserts
 those bits with DP off, then clears them immediately before Run/Stop and DP on.
 All six local USB source models pass. CI and BOOT-only trial are pending.
 Corrected exact CI46676628349 passed. Artifact verification passes13 source files,11 linked symbols and137 diagnostics; kernel SHA256 is3caea3c3e81b88004bfba5b16f98f2a55e04c1adb8b7f1e5d114c048b6b312a1. Packaged shim/out/dreamlte-xnu-0259.img, SHA256e3facf43cf0f9fa0033c5152b89f14cf281d254d7f5d3c58e1de6473c5438062, size18466832. Candidate is unflashed.
