@@ -1,5 +1,25 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0273 recovery recheck and fsck prerequisites — 2026-12-02
+
+Phone did not enter Download mode. Rechecked controls and reboot capability:
+both failed immediately with USB I/O errors. One reversible host USB reset
+returned Entity not found; subsequent enumeration has neither XNU1209:0001
+nor Download04e8:685d. This did not recover USB; physical Download-mode
+restart remains necessary. Do not flash until the real Download device is
+present. Existing async user request remains pending; no new BOOT write.
+
+Read local deployed-image source catalog offline: /sbin/fsck(71008B,0555)
+and /sbin/mount(91952B,0555) are plain ARM64 subtype0 executable Mach-O2.
+/sbin/fsck_hfs and mount_hfs symlinks resolve to executable0755 plain ARM64
+subtype0 Mach-O2 targets in /System/Library/Filesystems/hfs.fs (290480B and
+72656B). Private root/fsck-prerequisites.json records exact metadata.
+This rules out absent helper files or broken helper symlinks in the source
+image; it does not identify the runtime stall or establish fsck completion.
+Prepared private flash-root-wait0273.py verifies the exact root-wait image
+SHA/package, requires04e8:685d, writes BOOT only and immediately follows
+console for300s. Not executed. USERDATA unchanged.
+
 ## 0273 iOSRoot mounted and launchd running; fsck/USB stall — 2026-12-02
 
 Gated read-only root-smoke package18485264B SHA256
