@@ -29,7 +29,10 @@ post-enable absent-DP path uses the same helper, mode4 never repeats it.
 Actual-C model covers HCE0/1, stale DP, missing completion/stale flag, direct
 error, absent device, stopped clock, busy queue/missing mapping and exactly
 one startup; prior read-only/timeout/GPT checks remain. ARM64 compile PASS,
-plain patch/source equality PASS. Exact CI pending; no0269 flash yet.
+plain patch/source equality PASS. Commitf4a1477 pushed; exact CI46922653563
+atf4a14779c7bc1dbbae748c9c90494cea9898c2e4 verified in progress.
+Monitor same run, no duplicate; private prepare-ci0269.py packages mode4
+only after SUCCESS and artifact verification. No0269 flash yet.
 
 ## 0267 quiet USB verified; UFS link error; 0268 wake trial prepared — 2026-12-02
 
