@@ -28,7 +28,10 @@ unsupported attributes are logged and remaining queries continue. Ordinary
 GET uses ARG2/ARG3 as Samsung does; direct CNF quirks apply to startup/H8.
 Models test stale completion, GET timeout/result errors and prior transport,
 read-only, startup and GPT constraints. ARM64 compile and patch/source
-identity PASS. Exact CI pending; no0270 flash yet. USERDATA unchanged.
+identity PASS. Commit3939124 pushed; exact CI46926370030 dispatched at
+3939124cacfe1b3f07238855894865ddbb3f4fd3. Monitor same run, no duplicate.
+Private prepare-ci0270.py will verify/package mode4; no auto-flash.
+No0270 flash yet. USERDATA unchanged.
 
 ## 0268 Hibern8 exit rejected; 0269 explicit link startup prepared — 2026-12-02
 
