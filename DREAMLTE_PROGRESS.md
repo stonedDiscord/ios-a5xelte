@@ -1,3 +1,14 @@
+## IPSW launchd inspection: backboardd job and binary are present — 2026-12-03
+
+Read-only APFS-FUSE inspection of the local iPhone X IPSW OS image confirms
+`/System/Library/xpc/launchd.plist` contains both
+`com.apple.backboardd` (RunAtLoad/KeepAlive, `/usr/libexec/backboardd`) and
+`com.apple.SpringBoard`; `/usr/libexec/backboardd` exists and is executable.
+The earlier omission hypothesis is ruled out. Runtime 0279 instead shows
+SpringBoard[27] SIGTRAP before any backboardd launch. The next repair must
+identify the SpringBoard trap prerequisite using the exact 20H392 root/cache.
+No phone or USERDATA writes occurred during this inspection.
+
 ## 0279 follow-up: SpringBoard SIGTRAP captured — 2026-12-03
 
 The source IPSW is present at `iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw`; its
