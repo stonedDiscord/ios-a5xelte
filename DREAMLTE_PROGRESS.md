@@ -1,5 +1,28 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0274 display service attached; userspace capture running — 2026-12-03
+
+Prior root-rw capture completed450592B and late snapshot was identical;
+USB controls remained PASS. Same verified0274 kernel reused. Private
+prepare-display0274.py adds disp0 via add_display(saved0274 ADT), preserves
+/product bytes and UFS node through serialization. Removes -s, adds
+ a5fb_perf=0 dreamlte_sample=1 dreamltecrash_log=1; other root/write/init args
+unchanged. BOOT metadata/ramdisk/DTBH/payload/USB/fit verification PASS.
+Display image18485264B SHA256
+70e1303e6319a5abcc40958b59b8e138ef6d93652bc6b8db677491766d09b83d.
+Software Download transition PASS; BOOT-only upload100%, reboot, USB without
+replug and control checks PASS. Phone now runs0274-display normal boot.
+
+Live private0274-display-follow-console.log confirms AppleCLCD1440x2960,
+stride5760 at0xcc000000, default surface1, presented1440x2960;30Hz timer,
+performance logs off. DREAMLTE SAMPLE start0. HFS mounted iOSRoot.
+Service matching is verified; visible scanout/frame swaps are not yet.
+Private heimdall-display0274.py/flash0274-display.log session84606 follows
+console600s, now live. Wait for boot completion, SpringBoard/backboardd,
+surface creation/swaps and process samples, then ask for actual screen
+observation. No new kernel compile needed for this device-tree trial.
+Goal remains active: full visible/sustained iOS operation not established.
+
 ## 0274 early iOS boot complete; SpringBoard executed — 2026-12-03
 
 Exact CI47055497154 SUCCESS at41d47925afe96a1537b05c9ff7a9f5ef0ce8ecaf.
