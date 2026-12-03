@@ -5,6 +5,10 @@ diff --git a/iokit/Kernel/arm/SweetFramebuffer.cpp b/iokit/Kernel/arm/SweetFrame
  	setProperty(kIOUserClientClassKey, "IOMobileFramebufferUserClient");
  	setProperty("external", false);
  	setProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);
+\t/* Publish the mode identity expected by IOMobileFramebuffer.framework. */
+\tsetProperty("DisplayWidth", fWidth, 32);
+\tsetProperty("DisplayHeight", fHeight, 32);
+\tsetProperty("DPTimingModeId", 1ULL, 32);
 +	/* IOMobileFramebuffer.framework identifies the main display as disp0.
 +	 * The ADT child is also named disp0; publish the same registry identity
 +	 * before clients enumerate the service. */
