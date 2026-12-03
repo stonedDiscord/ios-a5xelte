@@ -1,6 +1,6 @@
 --- a/iokit/Kernel/arm/SweetFramebuffer.cpp	2026-12-03 14:54:08.465310670 +0100
 +++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
-@@ -248,6 +248,8 @@
+@@ -248,6 +248,12 @@
  	setProperty(kIOUserClientClassKey, "IOMobileFramebufferUserClient");
  	setProperty("external", false);
  	setProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);
