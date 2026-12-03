@@ -39,7 +39,7 @@
  * "gl:"; with each draw what it is made of -- the texture, the first corners -- and after it a
  * pixel or two of the framebuffer; gltrace_lit=1: and how much of the framebuffer is not black);
  * gltrace_at=SECONDS does so for the first frame that long after the window server started,
- * gltrace_draws=N for the first frame after one of N draws, gltrace_function=N[,K] for the frame
+ * gltrace_draws=N for the first frame after one of N draws or more, gltrace_function=N[,K] for the frame
  * after the Kth draw CoreAnimation makes of its function N with no program, gltrace_frames=N for
  * N frames from any of them on; gltrace_place=X0,Y0,X1,Y1 writes down, of those frames, only the draws whose corners
  * reach into that rectangle, a line each (lines "gl-at:"; writing everything down is slow, and a
@@ -249,8 +249,14 @@ struct eagl {
 	id object;                      /* the EAGLContext */
 	struct hakios_gl *gl;
 	unsigned long api;
-	struct image images[256];
+	/*
+	 * (Galaxy S7 port, iOS 18) 256 were full three minutes into boot-18k25 ("more textures with IOSurfaces than there
+	 * is room for", 50 times): every texture after that was refused and its text drawn as a solid block. iOS 18 keeps
+	 * many more surfaces alive (widgets, glyph atlases). image_index finds a texture's image without a search.
+	 */
+	struct image images[4096];
 	unsigned image_count;
+	uint16_t image_index[65536];    /* texture name -> its image + 1 (0: none), for names under 65536 */
 	GLuint framebuffer;             /* the one bound */
 	GLuint colour;                  /* ... and the texture that is its colour attachment (0: none, or no texture) */
 	GLuint reader;                  /* a framebuffer of ours, to read a texture back */
@@ -550,6 +556,11 @@ summary(struct eagl *e)
 static struct image *
 image_of(struct eagl *e, GLuint texture)
 {
+	if (texture < 65536) {
+		unsigned at = e->image_index[texture];
+
+		return at != 0 && at <= e->image_count && e->images[at - 1].texture == texture ? &e->images[at - 1] : NULL;
+	}
 	for (unsigned i = 0; i < e->image_count; i++) {
 		if (e->images[i].texture == texture) {
 			return &e->images[i];
@@ -569,6 +580,9 @@ image_new(struct eagl *e, GLuint texture, IOSurfaceRef surface)
 			return NULL;
 		}
 		image = &e->images[e->image_count++];
+		if (texture < 65536) {
+			e->image_index[texture] = (uint16_t)e->image_count;
+		}
 	} else {
 		if (image->mirror != 0) {
 			glDeleteTextures(1, &image->mirror);
@@ -591,7 +605,14 @@ image_forget(struct eagl *e, GLuint texture)
 			glDeleteTextures(1, &image->mirror);
 		}
 		CFRelease(image->surface);
+		if (texture < 65536) {
+			e->image_index[texture] = 0;
+		}
 		*image = e->images[--e->image_count];
+		/* the last one moved into this slot: its index follows it */
+		if (image != &e->images[e->image_count] && image->texture < 65536) {
+			e->image_index[image->texture] = (uint16_t)(image - e->images + 1);
+		}
 	}
 }
 
@@ -1158,7 +1179,7 @@ frame_begin(struct eagl *e)
 	e->in_frame = true;
 	e->began = now_us();
 	eagl_tracing = e->frames + 1 >= trace_first && e->frames + 1 <= trace_last;
-	if ((trace_at != 0 && e->began >= trace_at) || (trace_draws != 0 && e->last_draws == trace_draws) || trace_function_met) {
+	if ((trace_at != 0 && e->began >= trace_at) || (trace_draws != 0 && e->last_draws >= trace_draws) || trace_function_met) {
 		trace_left = trace_frames;      /* (once) */
 		trace_at = 0;
 		trace_draws = 0;
@@ -1400,14 +1421,26 @@ drawing(struct eagl *e)
  * wrote): when its seed has moved, and once every 30 frames for those who draw without moving it (see
  * surface_changed()).
  */
+/*
+ * iOS 26 (boot 26k7f): applications draw into these surfaces with the seed left at 0, so "once every 30 frames" let the
+ * GPU read up to a second of old pixels: Settings' rows ghosted over each other while scrolling, with stripes. The caches
+ * are now cleaned the first time such a picture is drawn with in each frame; HERO_SHARED_CLEAN=N (gl.env) cleans
+ * once every N frames instead.
+ */
 static unsigned shared_cleans;
+static unsigned shared_clean_every;
 
 static void
 shared_picture_fresh(struct eagl *e, struct image *image)
 {
 	uint32_t seed = IOSurfaceGetSeed(image->surface);
 
-	if (seed == image->seed && e->frames - image->cleaned < 30) {
+	if (shared_clean_every == 0) {
+		const char *every = getenv("HERO_SHARED_CLEAN");
+		shared_clean_every = every != NULL && atoi(every) > 0 ? (unsigned)atoi(every) : 1;
+	}
+	/* `cleaned` is the frame number plus one: 0 is never */
+	if (seed == image->seed && image->cleaned != 0 && e->frames + 1 - image->cleaned < shared_clean_every) {
 		return;
 	}
 	hakios_gl_surface_written(e->gl, IOSurfaceGetID(image->surface));
@@ -1416,7 +1449,7 @@ shared_picture_fresh(struct eagl *e, struct image *image)
 		    "the GPU\n", image->texture, IOSurfaceGetID(image->surface), seed, image->seed);
 	}
 	image->seed = seed;
-	image->cleaned = e->frames;
+	image->cleaned = e->frames + 1;
 }
 
 /* ---- the entries written by hand ---------------------------------------------------------------- */
@@ -1940,12 +1973,28 @@ static const char table_fragment[] =
  *   digits pass through one that keeps nothing but red as alpha ("colorToAlphaMask") before they
  *   are that mask; drawn as they were, they stayed white.
  */
-#define FUNCTION_MATRIX_PREMULTIPLIED   20
-#define FUNCTION_DOWNSAMPLE_8           28
-#define FUNCTION_VARIABLE_DOWNSAMPLE    38
-#define FUNCTION_VARIABLE_BLUR          39
-#define FUNCTION_SHADOW_BLUR            40
-#define FUNCTION_VIBRANT_MATRIX         45
+/*
+ * (Galaxy S7 port) The numbers are iOS 16's; iOS 18 (22H352) put functions in between (by the table of their names in
+ * QuartzCore, 0x1e7311c60: c4p 22, ds8 29, vrd 39, vrb 40, sb3 42, vcm 48), and ca_hooks.c switches these to them when it
+ * finds that QuartzCore (hakios_gl_ios18_functions()).
+ */
+static unsigned hakios_functions[6] = { 20, 28, 38, 39, 40, 45 };
+#define FUNCTION_MATRIX_PREMULTIPLIED   hakios_functions[0]
+#define FUNCTION_DOWNSAMPLE_8           hakios_functions[1]
+#define FUNCTION_VARIABLE_DOWNSAMPLE    hakios_functions[2]
+#define FUNCTION_VARIABLE_BLUR          hakios_functions[3]
+#define FUNCTION_SHADOW_BLUR            hakios_functions[4]
+#define FUNCTION_VIBRANT_MATRIX         hakios_functions[5]
+
+void hakios_gl_ios18_functions(void);
+
+void
+hakios_gl_ios18_functions(void)
+{
+	static const unsigned ios18[6] = { 22, 29, 39, 40, 42, 48 };
+
+	memcpy(hakios_functions, ios18, sizeof(hakios_functions));
+}
 
 static const char vibrant_fragment[] =
     "#version 300 es\n"
@@ -2077,8 +2126,105 @@ number_text(const float *values, size_t from, size_t count)
 }
 
 static void *ca_context;                /* CoreAnimation's GLContext */
+
+/* (Galaxy S7 port, iOS 18) ca_server_hook.c hands the context over as soon as it makes it: iOS 18's renderer does not call
+ * function_uniform() for every function the way 16's did, and without the context no draw says which function it is. */
+void hakios_gl_set_ca_context(void *context);
+
+void
+hakios_gl_set_ca_context(void *context)
+{
+	ca_context = context;
+}
 static GLfloat function_values[90][20];
 static uint8_t function_given[90];
+
+/*
+ * (Galaxy S7 port, iOS 26: 23G90) There is no function_uniform() any more for ca_hooks.c to watch: the renderer keeps a
+ * draw's state at context+0x10 (its function's number at +0x10, as before) and the function's numbers in objects listed
+ * from +0x28, each with its vec4 count at +0x28 and the numbers at +0x30 -- what its program binding hands glUniform4fv
+ * (QuartzCore 0x18415ec28). The first of them is read here when a draw is about to be made with no program, so the
+ * functions eagl.c draws itself (vcm: the keyboard's letters, Spotlight's icons) have their numbers again.
+ * ca_server_hook26.c turns it on (hakios_gl_ios26_functions()).
+ */
+static int ios26_numbers;
+
+static bool
+plausible(const void *p, uintptr_t align)
+{
+	uintptr_t v = (uintptr_t)p;
+	return v >= 0x100000000ULL && v < 0x1000000000ULL && (v & (align - 1)) == 0;
+}
+
+static void
+ios26_function_values(unsigned function)
+{
+	static uint8_t said[90];
+	const char *state, *param;
+	const float *values;
+	uint32_t count;
+
+	static uint8_t looked[90];
+
+	if (!ios26_numbers || ca_context == NULL || function >= 90) {
+		return;
+	}
+	state = *(const char *const *)((const char *)ca_context + 0x10);
+	/* boot 26k7h: nothing was ever read; what the state holds, the first three times for each function */
+	if (looked[function] < 3 && plausible(state, 8)) {
+		char line[600];
+		int used = snprintf(line, sizeof(line), "hakios-gl: iOS 26: function %u, state %p:", function, (const void *)state);
+		for (unsigned w = 0; w < 16 && used < (int)sizeof(line) - 24; w++) {
+			used += snprintf(line + used, sizeof(line) - (size_t)used, " %llx",
+			    (unsigned long long)*(const uint64_t *)(state + 8 * w));
+		}
+		say("%s\n", line);
+		for (unsigned i = 0; i < 4; i++) {
+			const char *p = *(const char *const *)(state + 0x28 + 8 * i);
+			if (!plausible(p, 8)) {
+				say("hakios-gl:   entry %u: %p\n", i, (const void *)p);
+				continue;
+			}
+			const float *v = *(const float *const *)(p + 0x30);
+			say("hakios-gl:   entry %u: %p: +0x24 %u, +0x28 %u, +0x30 %p%s", i, (const void *)p, *(const uint32_t *)(p + 0x24),
+			    *(const uint32_t *)(p + 0x28), (const void *)v, plausible(v, 4) ? ":" : "\n");
+			if (plausible(v, 4)) {
+				say(" %.3g %.3g %.3g %.3g %.3g %.3g %.3g %.3g\n", (double)v[0], (double)v[1], (double)v[2], (double)v[3],
+				    (double)v[4], (double)v[5], (double)v[6], (double)v[7]);
+			}
+		}
+		looked[function]++;
+	}
+	if (!plausible(state, 8) || !plausible(param = *(const char *const *)(state + 0x28), 8)) {
+		return;
+	}
+	count = *(const uint32_t *)(param + 0x28);
+	values = *(const float *const *)(param + 0x30);
+	if (count == 0 || count > 5 || !plausible(values, 4)) {
+		return;
+	}
+	memcpy(function_values[function], values, 4 * count * sizeof(float));
+	function_given[function] = (uint8_t)(4 * count);
+	if (said[function]++ < 2) {
+		say("hakios-gl: iOS 26: function %u's numbers from its state: %u vec4, %.3g %.3g %.3g %.3g ...\n", function,
+		    count, (double)values[0], (double)values[1], (double)values[2], (double)values[3]);
+	}
+}
+
+/* iOS 26 (23G90) by its table of names (QuartzCore 0x1e61f9890, from "clr" = 0): c4p 22, ds8 29, vrd 39, vrb 41, sb3 45,
+ * vcm 52 -- vrc came in at 40 and others after it */
+void hakios_gl_ios26_functions(void);
+
+void
+hakios_gl_ios26_functions(void)
+{
+	static const unsigned ios26[6] = { 22, 29, 39, 41, 45, 52 };
+
+	memcpy(hakios_functions, ios26, sizeof(hakios_functions));
+	ios26_numbers = 1;
+	say("hakios-gl: iOS 26: CoreAnimation's function numbers (vcm 52, sb3 45, vrb 41) and their numbers from each draw's "
+	    "state\n");
+}
 
 /* From inject.c, at every GLContext::function_uniform(): the numbers a function is given, which no shader of CoreAnimation's takes. */
 void
@@ -2498,10 +2644,10 @@ static uint64_t census_told;
 static const char *
 census_name(unsigned function)
 {
-	static const char names[] = HAKIOS_CA_FUNCTIONS;
+	static const char names[] = HAKIOS_CA_FUNCTIONS, names18[] = HAKIOS_CA_FUNCTIONS_18;
 	static char name[4];
 
-	memcpy(name, function < 90 ? names + 4 * function : "?  ", 3);
+	memcpy(name, function < 90 ? (FUNCTION_VIBRANT_MATRIX == 48 ? names18 : names) + 4 * function : "?  ", 3);
 	return name;
 }
 
@@ -2980,6 +3126,10 @@ group_draw_begin(struct eagl *e, GLint enabled[4])
 	static uint8_t said[90];
 	unsigned function = ca_context != NULL ? *(*(uint8_t **)((char *)ca_context + 0x10) + 0x10) : 90;
 	struct group_texture *into = group_of(e, e->colour), *from = NULL;
+
+	if (e->program == 0) {
+		ios26_function_values(function);
+	}
 	const GLfloat *colours = NULL;
 	GLfloat matrix[16], texmat[4] = { 1, 1, 0, 0 };
 	bool cover;
@@ -3106,6 +3256,9 @@ plain_draw_begin(struct eagl *e, GLint enabled[4])
 	GLint rows = 0;
 	GLuint program;
 
+	if (e->program == 0) {
+		ios26_function_values(function);
+	}
 	if (e->program == 0) {
 		e->line.vrd += function == FUNCTION_VARIABLE_DOWNSAMPLE;
 		e->line.vrb += function == FUNCTION_VARIABLE_BLUR;
@@ -4058,10 +4211,29 @@ my_glShaderSource(void *context, GLuint shader, GLsizei count, const GLchar *con
 	}
 	parts[0] = head;
 	parts[3] = text;
+	/*
+	 * iOS 26 (boots 26k7d/26k7f): some of QuartzCore's fragment shaders end in "gl_FragData[0] = s0;" with neither s0 nor
+	 * the sampler it comes from declared ("`s0' undeclared"); the program did not link and its draws were lost. As its
+	 * other single-texture shaders do, s0 is texture0 at texcoord0_0.
+	 */
+	char fixed_start[512] = "";
+	if (fragment && strstr(text, "= s0;") != NULL && strstr(text, "vec4 s0") == NULL && strstr(text, "texcoord0_0") != NULL &&
+	    strstr(text, "texture0") == NULL) {
+		static unsigned told_s0;
+		fetch = strstr(text, "gl_LastFragData") != NULL;
+		snprintf(fixed_start, sizeof(fixed_start), "uniform lowp sampler2D texture0;\n"
+		    "#define s0 texture(texture0, texcoord0_0)\n%s", fetch ? fragment_fetch : fragment_plain);
+		if (told_s0++ < 3) {
+			say("hakios-gl: shader %u uses s0 undeclared: given texture0 at texcoord0_0\n", shader);
+		}
+	}
 	if (fragment) {
 		fetch = strstr(text, "gl_LastFragData") != NULL;
 		parts[2] = fetch ? fragment_fetch : fragment_plain;
 		parts[4] = fetch ? fragment_fetch_end : fragment_plain_end;
+		if (strncmp(fixed_start, "uniform lowp sampler2D texture0;", 32) == 0) {
+			parts[2] = fixed_start;
+		}
 	}
 	free((void *)e->sources[shader % 256]);
 	e->sources[shader % 256] = text;
