@@ -2,6 +2,31 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0274 build complete; repeated UI crashes isolated — 2026-12-03
+
+Rechecked exact CI47055497154: completed/success at
+41d47925afe96a1537b05c9ff7a9f5ef0ce8ecaf. No0275 build started.
+0274 passed both root mount phases and logged Early boot complete; root
+read/write works. Visible/sustained UI is still unverified.
+
+Later private0274-display-extended-console.log supersedes the earlier
+no-crash observation: backboardd repeatedly throws NSInvalidArgumentException
+because NSURL initFileURLWithPath receives nil (latest observed pid287).
+Matching-cache analysis resolves the caller to BaseBoard's
+BSSystemContainerForCurrentProcessPathProvider libraryPath/cachesPath;
+BSSystemSharedResourcesDirectoryForCurrentProcess reaches
+container_system_path_for_identifier and yields no usable path.
+SpringBoard repeatedly traps in FBSDisplayMonitor initialization; matching
+cache disassembly shows the assertion "failed to find the main CADisplay".
+The relationship between the two failures remains a hypothesis.
+
+Next investigate the system-container path failure and containermanager
+errors. Sandbox syscall381 operations0xf/0x10 return ENOPOLICY in this boot;
+their causal role and required output protocol are not yet established.
+Do not blindly return success or bypass the display assertion. No kernel,
+filesystem or phone write made during this status check. Preserve the
+current boot and capture; no repair for these crashes has been built yet.
+
 ## 0274 extended samples prove UI-daemon progress — 2026-12-03
 
 Fresh exact-kernel/cache symbolication of active extended capture:
