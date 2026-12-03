@@ -1,12 +1,11 @@
-diff --git a/iokit/Kernel/arm/SweetFramebuffer.cpp b/iokit/Kernel/arm/SweetFramebuffer.cpp
 --- a/iokit/Kernel/arm/SweetFramebuffer.cpp
 +++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
-@@
- 	setProperty(kIOUserClientClassKey, "IOMobileFramebufferUserClient");
- 	setProperty("external", false);
- 	setProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);
-+	/* IOMobileFramebuffer.framework identifies the main display as disp0.
-+	 * The ADT child is also named disp0; publish the same registry identity
-+	 * before clients enumerate the service. */
+@@ -586,6 +586,8 @@
+ 		OSSafeReleaseNULL(linear);
+ 		OSSafeReleaseNULL(align);
+ 	}
++	/* Match the ADT child and IOMobileFramebuffer main-display identity. */
 +	setName("disp0");
+ 	/* Note FE (0419): no "backlight-control" here any more. On the display itself it sent CoreBrightness down the
+ 	 * OLED path and backboardd stalled (boot 14). The backlight is a child service now (AppleARMBacklight, below). */
  	registerService();
