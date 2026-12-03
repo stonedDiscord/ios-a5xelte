@@ -2,6 +2,19 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0275 exact CI running — 2026-12-03
+
+Committed repair/test/manifest as e70c24b6fdec6580a22b9977ae9c978bf25be8cc,
+pushed build/dreamlte-bringup. Exact CI47067114171 now in_progress, Build
+step active, job144116865437. No replacement build dispatched.
+Private prepare-ci0275.py (exec session75608, PID35513 confirmed live)
+polls only that commit/run, downloads/verifies exact artifacts and packages
+0275-display with dreamlte_containers=1 using unchanged0274 display ADT and
+loader. Writes prepared-boot.json only after verification; performs no flash.
+Log research/dreamlte/fs0264-build/prepare-ci0275.log. Revalidate this handle
+and exact run next; then verify BOOT and perform authorized BOOT-only trial.
+0274 remains running on phone. Do not equate prepared repair/CI with UI success.
+
 ## 0275 container skeleton repair prepared — 2026-12-03
 
 Previous status turn recorded new crash evidence (progress). Current USB
