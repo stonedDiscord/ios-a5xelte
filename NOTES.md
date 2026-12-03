@@ -2,6 +2,23 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0276 exact build running; 0275 early boot complete — 2026-12-03
+
+Committed corrected gate/test/manifest fdba2fded07cc3c1f8dad7891960d1fc77a28312,
+pushed build/dreamlte-bringup. CI47070283846 confirmed in_progress/Build.
+Private prepare-ci0276.py/session76096/PID36863 confirmed live, polls only
+this run+commit then downloads/verifies/packages0276-display. Log
+fs0264-build/prepare-ci0276.log; guarded heimdall-display0276.py is prepared
+but not run. No replacement for this CI. Artifact preparation makes no
+phone writes; verify receipt before authorized BOOT-only test.
+
+Current0275 console now logs Early boot complete at~221s and exec SpringBoard.
+Its pre-launchd repair was skipped on read-only mount; this does not test
+whether the skeleton resolves backboardd. Session77443 still following600s.
+Next0276 trial must observe initial HFS root RW opt-in plus all directory
+checks/creates, then sustained backboardd/CADisplay/frames and actual screen.
+Goal remains active; visible/sustained iOS UI still unverified.
+
 ## 0275 built/flashed; early repair correctly refused read-only mount — 2026-12-03
 
 Exact CI47067114171 SUCCESS at e70c24b6fdec6580a22b9977ae9c978bf25be8cc.
