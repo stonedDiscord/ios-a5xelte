@@ -2,6 +2,25 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0274 full capture complete; 0275 verified wait — 2026-12-03
+
+Previous turn was a verified wait on exact CI47067114171 and preparation
+PID35513. Rechecked both live this turn: CI Build still in_progress at
+same e70c24b, preparation elapsed06:29. No replacement run or phone write.
+Guarded private heimdall-display0275.py prepared and Python syntax checked;
+it requires the exact verified receipt/hash before BOOT-only upload.
+
+0274 extended1200s follower completed normally1181195B; PID34292 is now
+absent as expected. Output0274-display-extended.log confirms completion.
+Repeated backboardd nil NSURL path exceptions persist through capture end;
+no observed framebuffer swap establishes GUI. USB controls PASS ataddress37.
+Read-only Mach-O signature inspection of source-image backboardd confirms
+XML entitlement com.apple.security.system-container=true. This proves the
+source blob contains the entitlement, not that runtime entitlement IPC works.
+containermanagerd has its container-manager/proxy/repair entitlements too.
+Private0275-container-entitlements.jsonl retains extracted evidence.
+Continue exact CI/preparation handle, then0275 hardware trial. Goal active.
+
 ## 0275 exact CI running — 2026-12-03
 
 Committed repair/test/manifest as e70c24b6fdec6580a22b9977ae9c978bf25be8cc,
