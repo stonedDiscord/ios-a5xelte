@@ -1,11 +1,11 @@
 --- a/iokit/Kernel/arm/SweetFramebuffer.cpp
 +++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
-@@ -586,6 +586,8 @@
- 		OSSafeReleaseNULL(linear);
- 		OSSafeReleaseNULL(align);
+@@ -588,6 +588,8 @@
  	}
-+	/* Match the ADT child and IOMobileFramebuffer main-display identity (DREAMLTE). */
-+	setName("disp0");
  	/* Note FE (0419): no "backlight-control" here any more. On the display itself it sent CoreBrightness down the
  	 * OLED path and backboardd stalled (boot 14). The backlight is a child service now (AppleARMBacklight, below). */
++	/* Match the ADT child and IOMobileFramebuffer main-display identity (DREAMLTE). */
++	setName("disp0");
  	registerService();
+ 	notefe_backlight_publish(this);
+ 	IOLog("SWEET FB: AppleCLCD %ux%u stride %u at 0x%llx, default surface %u, presented as %ux%u\n",
