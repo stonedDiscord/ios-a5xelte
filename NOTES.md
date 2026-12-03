@@ -2,6 +2,27 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0277 exact CI running; working0275 fallback restored — 2026-12-03
+
+Committed remount-based repair as1d93eef47e88f3cea05b09aadd688225f7c64012,
+pushed build/dreamlte-bringup. Exact CI47074578667 confirmed Build/in_progress.
+Private prepare-ci0277.py/session70603/PID38569 live; log
+fs0264-build/prepare-ci0277.log. Polls only this run/commit and verifies
+artifacts/BOOT before prepared-boot.json. Guarded heimdall-display0277.py
+prepared, not run. Preserve this CI; do not restart due to observation expiry.
+
+0276 diagnostic follower PID38278 interrupted after preserving partial log
+because mount retries could not reach launchd. Reverified existing0275 BOOT
+against saved receipt/hash, then authorized BOOT-only fallback upload100%.
+USB returned without replug, controls PASS; HFS mounted iOSRoot and exec
+launchd logged. Phone now runs0275, not0276. Private
+flash0276-fallback0275.log/session41506 follows600s via console PID38651 to
+0276-fallback0275-console.log. Initial seed still skipped as expected;
+0277 will seed only after the normal checked writable remount.
+No userdata redeployment/dirty-flag bypass/Android restoration occurred.
+Next exact0277 verification and hardware test; check all skeleton entries,
+backboardd survival, CADisplay and real frames/screen. GUI still unverified.
+
 ## 0276 trial exposes dirty-volume restriction; 0277 defers repair — 2026-12-03
 
 CI47070283846 SUCCESS atfdba2fded07cc3c1f8dad7891960d1fc77a28312.
