@@ -4,6 +4,10 @@
  	setProperty(kIOUserClientClassKey, "IOMobileFramebufferUserClient");
  	setProperty("external", false);
  	setProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);
++	/* FrontBoard expects the integrated-panel geometry from the framebuffer. */
++	setProperty("DisplayIntegrated", kOSBooleanTrue);
++	setProperty("SurfaceWidth", (unsigned long long)(68 << 16), 32);
++	setProperty("SurfaceHeight", (unsigned long long)(121 << 16), 32);
 +	/* Match the ADT child and IOMobileFramebuffer main-display identity (DREAMLTE). */
 +	setName("disp0");
  	registerService();
