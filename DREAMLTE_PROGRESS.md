@@ -1,5 +1,37 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0276 trial exposes dirty-volume restriction; 0277 defers repair — 2026-12-03
+
+CI47070283846 SUCCESS atfdba2fded07cc3c1f8dad7891960d1fc77a28312.
+Artifact PASS18 sources/13 symbols/142 diagnostics; kernel SHA256
+51e0f2a84839ec1816f8ebb078fa5b2ea72b5cfd25965c367ad52c35eb3deadc.
+BOOT18485264B SHA256
+8afc14af2d54b990d2e2a20f0ed48067a5ff01eed4365e2678de97e72fbac5d3.
+Verified BOOT-only flash100%, USB/control PASS without replug. Private
+flash0276-display.log/session10846 and0276-display-follow-console.log.
+Measured initial HFS RW opt-in takes effect, then HFS refuses:
+"hfs_mounthfsplus: cannot mount dirty non-journaled volumes" (EINVAL22,
+outer rootmount errno19). Phone retries mount; no launchd or seed writes.
+Do not bypass the dirty-volume check or clear the flag offline.
+
+Prepared0277 removes failed0276 early-RW overlay from active profile and
+moves unchanged0275 directory repair from bsd_init into __mac_mount after
+mount_common returns success, root vnode, MNT_UPDATE and writable flags.
+Mount locks/VMOUNT cleanup already completed there. Helper retains opt-in,
+ufsroot0/HFS/ufsrw checks and idempotent missing-directory creation.
+This preserves initial read-only boot/fsck and runs after normal RW update.
+ARM64 objects for bsd_init/vfs_syscalls compile PASS;0275 helper tests PASS;
+actual remount hook384 cases PASS, including failed mounts, other/null
+vnodes and flags; zero-fuzz apply/compiled-source/manifest equality PASS.
+Manifest now18 sources/14 symbols; new exported seed links the hook.
+Removed obsolete early-rootrw test with rejected overlay; git history keeps it.
+
+0275 extended600s capture completed789451B; repeated backboardd nil NSURL
+path and SpringBoard FBSDisplayMonitor assertion reproduced. Exact slide
+0x12e5c000; private0275-display-springboard-crash-symbols.jsonl.
+Plan return to verified0275 while0277 builds; no Android restoration,
+USERDATA redeployment, or other partition writes. Goal remains active.
+
 ## 0276 exact build running; 0275 early boot complete — 2026-12-03
 
 Committed corrected gate/test/manifest fdba2fded07cc3c1f8dad7891960d1fc77a28312,

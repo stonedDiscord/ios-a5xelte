@@ -1,0 +1,57 @@
+diff --git a/bsd/kern/bsd_init.c b/bsd/kern/bsd_init.c
+--- a/bsd/kern/bsd_init.c
++++ b/bsd/kern/bsd_init.c
+@@ -479,7 +479,8 @@
+  */
+ #if defined(DREAMLTE)
+ /* The restored IPSW contains the system volume, not the data-volume
+- * container skeleton. Opt-in lab provisioning, before userspace starts.
++ * container skeleton. Opt-in lab provisioning after userspace checks and
++ * successfully remounts root read-write.
+  * Existing directories and their metadata are never changed. Every parent
+  * is checked in order so no symlink or other mount can redirect creation.
+  */
+@@ -520,7 +521,8 @@
+     return error;
+ }
+ 
+-static void
++void dreamlte_container_seed(void);
++void
+ dreamlte_container_seed(void)
+ {
+     uint32_t seed = 0, rw = 0;
+@@ -1138,10 +1140,6 @@
+ #endif /* CONFIG_IMAGEBOOT */
+ #endif /* CONFIG_BASESYSTEMROOT */
+ 
+-#if defined(DREAMLTE)
+-	dreamlte_container_seed();
+-#endif
+-
+ 	/* Initialize signal state for process 0. */
+ 	bsd_init_kprintf("calling siginit\n");
+ 	siginit(kernproc);
+diff --git a/bsd/vfs/vfs_syscalls.c b/bsd/vfs/vfs_syscalls.c
+--- a/bsd/vfs/vfs_syscalls.c
++++ b/bsd/vfs/vfs_syscalls.c
+@@ -967,6 +967,19 @@
+ 
+ 	error = mount_common(fstypename, pvp, vp, &nd.ni_cnd, uap->data, flags, 0,
+ 	    labelstr, ctx);
++
++#if defined(DREAMLTE)
++    /* After mount_common has released mount locks/VMOUNT state, seed only
++     * a successful writable root update. Initial root stays read-only so
++     * userspace fsck can process a dirty non-journaled HFS volume first.
++     * The seed helper rechecks explicit opt-in, device and filesystem.
++     */
++    if (!error && vp == rootvnode && (flags & MNT_UPDATE) &&
++        !(vp->v_mount->mnt_flag & MNT_RDONLY)) {
++        extern void dreamlte_container_seed(void);
++        dreamlte_container_seed();
++    }
++#endif
+ 
+ out:
+ 

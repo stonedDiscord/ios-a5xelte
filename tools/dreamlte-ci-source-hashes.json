@@ -1,11 +1,11 @@
 {
-  "description": "DREAMLTE0276: require all three lab opts and exact HFS root for pre-launchd container provisioning; USERDATA write gates retained.",
+  "description": "DREAMLTE0277: seed missing containers after successful writable root remount; preserve initial read-only/fsck path.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
     "pexpert/arm/pe_serial.c": "42854c94830be5c3512508ecf8e3c5a2e65ff815e0576fd142957b06b425da0f",
     "bsd/dev/sweet_usb.c": "612d1d534178367f80b9b900f8cdeca634621a4ee200f5df03a74a390e863e60",
-    "bsd/kern/bsd_init.c": "0fee156b16a577aadf13b6ff4922ee725e3a546440bea120d0a55e648705692b",
+    "bsd/kern/bsd_init.c": "a5e62009942c91c0fff43c1a045cf1ec740b03bde47b5320af410f52351b259f",
     "pexpert/pexpert/arm64/A5XELTE.h": "a30be1df0ef4b417c621a8b03a8c789e35da7ad8eda52723b79b48c888ec0ae4",
     "osfmk/arm64/start.s": "69246efc9e3a208c0434a3ad37639780087158ac2fcc314e1816b9503e26340d",
     "pexpert/arm/pe_init.c": "55d5b55ebc537818d7192f5b6fc0f9fe3db5556fa212e4ba45a0115bd9ffb997",
@@ -18,7 +18,7 @@
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
     "bsd/dev/dreamlte_ufs.c": "ba600652653f4b0a183bea69d514394582488dab669526d82ed9063f4820c838",
-    "bsd/vfs/vfs_subr.c": "8ad227954d29d3148c6acba03b6f133d9a5afd98e0b5d57d17a5b497116d4ed2"
+    "bsd/vfs/vfs_syscalls.c": "3683a2a31ea101f051e6946aa3432dc01a2e9aff1413521e0ab89ecfc0404b04"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -161,8 +161,7 @@
     "DREAMLTE UFS: refusing writable root: device/volume not verified",
     "DREAMLTE containers: refused unexpected or read-only root",
     "DREAMLTE containers: skeleton ready (existing contents preserved)",
-    "DREAMLTE containers: stopped at %s",
-    "DREAMLTE containers: initial HFS root read-write opted in"
+    "DREAMLTE containers: stopped at %s"
   ],
   "symbols": [
     "_dreamlte_log_cursor",
@@ -177,6 +176,7 @@
     "_dreamlte_pmap_array_mapping",
     "_dreamlte_pmap_array_enter_count",
     "_dreamlte_ufs_probe",
-    "_dreamlte_ufs_rootdev"
+    "_dreamlte_ufs_rootdev",
+    "_dreamlte_container_seed"
   ]
 }
