@@ -1,5 +1,31 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0274 extended samples prove UI-daemon progress — 2026-12-03
+
+Fresh exact-kernel/cache symbolication of active extended capture:
+- SpringBoard first user stack is libobjc load_categories_nolock/load_images
+  called by dyld ObjC initialization; kernel stack shared_region_pager_data_request
+  /vm_fault_page/lck_rw_sleep. Second sample moved to UIKitCore
+  __GLOBAL__sub_I__UIUpdateSequence.mm in dyld initializers, vm_fault wait.
+- backboardd moved from one thread waiting on UFS mutex to two threads;
+  main stack now libobjc realizeClassWithoutSwift, AttentionAwareness factory,
+  CFPlugIn/IOHIDSessionCreate, BKHIDSystem init. Kernel vm_fault wait;
+  second thread workq_unpark_continue. Thus no established fixed deadlock.
+- CPU times increased between samples; daemon syscall/exec logs continue.
+  Cache resolver checked matching symbols UUID and captured slide0xc11c000.
+Private0274-display-{springboard-symbols,second-symbols}.jsonl and
+0274-display-kernel-waits.txt retain results. Nearest symbols are diagnostic
+approximations, not proof of exact containing functions for every frame.
+
+Extended capture grew from455195 to>556KB. A mediaserverd SIGSEGV was logged
+(reason namespace2/code0xb); no SpringBoard/backboardd crash or framebuffer
+swap observed yet. USB controls still PASS ataddress37. Host follow process
+34292 verified live;1200s capture continues. No boot/kernel/storage changes
+made during this observation. GUI/sustained UI operation still unverified;
+user screen question remains pending. More paging resources is only a
+hypothesis: live DT upper bank is2GiB, but current loader deliberately caps
+managed window at512MiB; do not silently enlarge ADT beyond loader bounds.
+
 ## 0274 display normal boot completed; GUI still unverified — 2026-12-03
 
 600s follow finished normally455195B; USB controls PASS at address37 after
