@@ -2,6 +2,38 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0274 early iOS boot complete; SpringBoard executed — 2026-12-03
+
+Exact CI47055497154 SUCCESS at41d47925afe96a1537b05c9ff7a9f5ef0ce8ecaf.
+Artifact PASS17 sources,13 symbols,138 diagnostics. Kernel SHA256
+16b08464782cf9f6443086b3874dcac60fe76877c3f2749ac665ac729086d67c.
+Read-only probe18485264B SHA256
+1531ac5243fdfb3689244ad8edbd5895abf8382d92c105fea534bb7abbf009d4.
+BOOT-only upload100%, USB without replug, controls/416918B console PASS;
+NOP/fDeviceInit/GPT exact USERDATA bounds/HFSX/probe done0 all PASS.
+
+Gated writable-root package18485264B SHA256
+3e1480286a26773577c6e81c5e09a19a2cfa1d0caa8380ec93608c5ea4dbf797.
+Exact artifact and BOOT checks PASS. BOOT-only upload100%, USB without replug,
+controls PASS. Root uses mode7, ufswait=1 ufsrw=1 rootrw=1 and iOS ignition/
+cache/watchdog args; retains -s -v. Driver verified HFSX and enabled guarded
+USERDATA FUA writes/flush. iOSRoot mounted read-write. Both mount phases
+passed; seputil/keybag/usermanagerd and remaining boot tasks ran. All user
+corecrypto FIPS tests passed. launchd_cache_loader sent unsecure cache;
+at uptime~221s launchd logged `Early boot complete. Continuing system boot.`
+Then kernel logged exec SpringBoard. This is the first S8 early-system-boot
+milestone, beyond the prior mount[3] EROFS panic. Existing USERDATA is now a
+live writable iOS filesystem; its original deployment SHA no longer denotes
+current contents. No repartitioning/other partition writes were requested.
+
+Private fs0264-build/0274-root-rw-follow-console.log is actively capturing
+via session99610/heimdall-root0274.py (300s follow, started after USB return).
+Phone currently runs0274 writable root. USB controls still pass after both
+mount phases. No visible iOS UI or sustained SpringBoard operation proven;
+current ADT omits disp0. Next inspect final capture/runtime and prepare
+optional add_display tree for a BOOT-only display-service trial. Preserve
+live filesystem and partition backups. Do not call full goal achieved yet.
+
 ## Exact mount panic supplied and symbolized — 2026-12-03
 
 User supplied exact screen text:

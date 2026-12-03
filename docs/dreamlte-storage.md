@@ -185,3 +185,10 @@ transport boundaries, and exact no-data SYNCHRONIZE CACHE10. Default remains
 read-only. Proposed runtime arguments add `rootrw=1 ufsrw=1 ufswait=1`;
 verify the0274 read-only probe before packaging the root-rw trial. This
 change is not hardware-verified yet.
+
+0274 hardware verification passed: default read-only probe still reads GPT
+and HFSX. Writable root trial enabled guarded USERDATA writes and passed both
+mount phases. launchd completed all early boot tasks, loaded its cache and
+logged Early boot complete, then executed SpringBoard. USERDATA is now live
+and mutable; original deployment SHA is historical. Visible display and
+sustained userspace operation remain unverified; current ADT has no disp0.
