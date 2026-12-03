@@ -4561,3 +4561,15 @@ surface creation, SwapEnd, display power, or frame-swap evidence. AppleCLCD
 registers at 1440x2960, so the remaining blocker is before framebuffer client
 setup/service discovery. No visible UI is claimed. Preserve the verified 0275
 fallback and do not alter USERDATA or other partitions.
+
+## 0278 BOOT trial: loader reaches XNU jump, no post-jump USB yet — 2026-12-03
+
+CI47096570387 completed successfully for commit980e2ab. Kernel artifact
+SHA256 8d3566d41119cdfc52311e68eaf3d57b53b410323c10421b4f3113632aaaf682;
+packaged BOOT image SHA256 7828ec58cec9d66cb3605a22e0956d6688c13c5f2d688c672fea5390e038f110.
+BOOT verifier passed. Authorized BOOT-only upload reached 100% and rebooted.
+User visually confirmed the S8 logo with top-left `DREAMLTE XNU loader entry
+bootargs ... jump to XNU`, proving the loader accepted the image and transferred
+control to XNU. The test gadget did not enumerate during the subsequent poll,
+so post-jump XNU progress and SpringBoard remain unverified. No USERDATA or
+protected partition was written.

@@ -2,6 +2,11 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0278 BOOT trial: loader reaches XNU jump — 2026-12-03
+
+CI47096570387 succeeded for commit980e2ab; kernel sha256 8d3566d4... and BOOT sha256 7828ec58... passed packaging/BOOT verification. BOOT-only upload completed. User saw the Samsung S8 logo and top-left DREAMLTE XNU loader entry/bootargs/jump-to-XNU text, proving loader-to-XNU transfer. No post-jump XNU USB gadget appeared during the wait, so kernel/UI progress is unverified. No USERDATA or protected partition writes.
+
+
 ## 0278 display identity overlay prepared — 2026-12-03
 
 Added committed overlay ed5342f (0278-dreamlte-display-service-identity.patch) to publish the AppleCLCD service as registry name `disp0` before `registerService()`. This matches the ADT display child and the hakios/IOMobileFramebuffer discovery identity. Host profile staging and patch SHA equality pass; loader build and USB control checks pass. XNU CI and BOOT-only hardware validation remain pending. No USERDATA or protected partition writes were made.
