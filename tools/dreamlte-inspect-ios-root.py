@@ -104,7 +104,12 @@ def inspect(root):
             data = plistlib.load(stream)
         if not isinstance(data, dict) or not isinstance(data.get('LaunchDaemons'), dict) or not data['LaunchDaemons']:
             raise ValueError('missing launch daemon job dictionary')
-        return {'jobs': len(data['LaunchDaemons'])}
+        labels = {job.get('Label') for job in data['LaunchDaemons'].values() if isinstance(job, dict)}
+        required = {'com.apple.backboardd', 'com.apple.SpringBoard'}
+        missing = sorted(required - labels)
+        if missing:
+            raise ValueError('missing required UI launch jobs: ' + ', '.join(missing))
+        return {'jobs': len(data['LaunchDaemons']), 'required_ui_jobs': sorted(required)}
     check('/System/Library/xpc/launchd.plist', jobs)
     def cache(path):
         with path.open('rb') as stream:
