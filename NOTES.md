@@ -1,3 +1,13 @@
+## 0278 overlay corrected; CI retry pending — 2026-12-03
+
+Commit eb9f04b1e19f081eea56a401b1099c13f57d0145 fixes 0278 against the
+actual failed-run buildtree: AppleCLCD `registerService()` at line 251, with
+`setName("disp0")` immediately before it. Patch dry-run against archived
+47118433494 source passes. CI47120779066 (BOARD_PROFILE=dreamlte) failed
+before overlay application because pinned donor fetch `0020-stage-bearssl.sh`
+returned HTTP 502; no kernel artifact and no flash. Workflow retry must set
+`cancel-in-progress: false`; keep phone on verified 0277 until the exact
+DREAMLTE artifact contains `setName("disp0")` and passes BOOT verification.
 # iOS 16 on sweet (Redmi Note 10 Pro, SM7150) - working notes
 
 ## Active S8 handoff — 2026-11-19

@@ -1,3 +1,14 @@
+## 0278 corrected overlay CI retry — 2026-12-03
+
+Commit eb9f04b1e19f081eea56a401b1099c13f57d0145 corrected overlay 0278
+against the source recovered from failed CI buildtree 47118433494. The actual
+AppleCLCD registration is at SweetFramebuffer.cpp line 251 in that tree;
+`setName("disp0")` now precedes that service registration. Exact buildtree
+patch dry-run passes. CI 47120779066 used BOARD_PROFILE=dreamlte but failed
+before overlay staging/application: fetching the pinned donor dependency hit
+HTTP 502 at patch 0020-stage-bearssl.sh. No kernel was produced and nothing
+was flashed. Retry will preserve active runs; phone remains on verified 0277.
+
 ## 0278 display identity overlay prepared — 2026-12-03
 
 Added committed overlay ed5342f (0278-dreamlte-display-service-identity.patch) to publish the AppleCLCD service as registry name `disp0` before `registerService()`. This matches the ADT display child and the hakios/IOMobileFramebuffer discovery identity. Host profile staging and patch SHA equality pass; loader build and USB control checks pass. XNU CI and BOOT-only hardware validation remain pending. No USERDATA or protected partition writes were made.
