@@ -4573,3 +4573,13 @@ bootargs ... jump to XNU`, proving the loader accepted the image and transferred
 control to XNU. The test gadget did not enumerate during the subsequent poll,
 so post-jump XNU progress and SpringBoard remain unverified. No USERDATA or
 protected partition was written.
+
+## 0277 rollback A/B: early console and USB restored — 2026-12-03
+
+After the user entered download mode, verified 0277 BOOT-only image was
+restored successfully. The user confirmed the early framebuffer console and
+XNU USB returned; control transfers pass at USB address49. Capture shows
+AppleCLCD registration, keybagd and usermanagerd, with no early panic. This
+proves the 0278 image regressed before the early console milestone, while
+0277 remains a working early-boot baseline. No USERDATA or protected partition
+writes occurred.

@@ -2,6 +2,11 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0277 rollback A/B confirmed — 2026-12-03
+
+Verified 0277 BOOT-only restore after user-entered download mode. Early framebuffer console and XNU USB returned (control transfers PASS at address49); capture reaches AppleCLCD, keybagd and usermanagerd without early panic. 0278 therefore regresses before the early console milestone. Retain 0277 as baseline; remove only the added mode metadata in the next overlay while preserving disp0 identity.
+
+
 ## 0278 BOOT trial: loader reaches XNU jump — 2026-12-03
 
 CI47096570387 succeeded for commit980e2ab; kernel sha256 8d3566d4... and BOOT sha256 7828ec58... passed packaging/BOOT verification. BOOT-only upload completed. User saw the Samsung S8 logo and top-left DREAMLTE XNU loader entry/bootargs/jump-to-XNU text, proving loader-to-XNU transfer. No post-jump XNU USB gadget appeared during the wait, so kernel/UI progress is unverified. No USERDATA or protected partition writes.
