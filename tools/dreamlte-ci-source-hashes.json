@@ -1,5 +1,5 @@
 {
-  "description": "DREAMLTE0275: opt-in missing system-container skeleton before launchd; USERDATA-only writes retained.",
+  "description": "DREAMLTE0276: require all three lab opts and exact HFS root for pre-launchd container provisioning; USERDATA write gates retained.",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
@@ -17,7 +17,8 @@
     "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
-    "bsd/dev/dreamlte_ufs.c": "ba600652653f4b0a183bea69d514394582488dab669526d82ed9063f4820c838"
+    "bsd/dev/dreamlte_ufs.c": "ba600652653f4b0a183bea69d514394582488dab669526d82ed9063f4820c838",
+    "bsd/vfs/vfs_subr.c": "8ad227954d29d3148c6acba03b6f133d9a5afd98e0b5d57d17a5b497116d4ed2"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -160,7 +161,8 @@
     "DREAMLTE UFS: refusing writable root: device/volume not verified",
     "DREAMLTE containers: refused unexpected or read-only root",
     "DREAMLTE containers: skeleton ready (existing contents preserved)",
-    "DREAMLTE containers: stopped at %s"
+    "DREAMLTE containers: stopped at %s",
+    "DREAMLTE containers: initial HFS root read-write opted in"
   ],
   "symbols": [
     "_dreamlte_log_cursor",

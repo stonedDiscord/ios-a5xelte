@@ -1,5 +1,38 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0275 built/flashed; early repair correctly refused read-only mount — 2026-12-03
+
+Exact CI47067114171 SUCCESS at e70c24b6fdec6580a22b9977ae9c978bf25be8cc.
+Artifacts PASS17 actual sources/13 linked symbols/141 diagnostics; kernel
+SHA25645f1cf851a08371e23dd82a13e0c289559a7a08a35ac20e1e4fc69227794882c.
+BOOT18485264B SHA256
+36c371267a22f2fb7b1b449c7ebc90dedde3e1f1090f16f323f1fe22ae512be0.
+BOOT verifier PASS; authorized BOOT-only upload100%, reboot and USB without
+replug/control transfers PASS ataddress39. Current phone runs0275-display;
+private flash0275-display.log/session77443 follows600s to
+0275-display-follow-console.log (429922B latest, boot through usermanagerd).
+No container repair writes: "refused unexpected or read-only root" logged.
+No GUI claim. Preserve this capture until complete or next verified trial.
+
+Source explains refusal: initial vfs_mountroot clears MNT_RDONLY for
+rootrw=1 only under ARM64_BOARD_CONFIG_SWEET; S8 uses A5XELTE config.
+0274 reached writable root later through userspace mount phases. Thus the
+pre-launchd0275 hook ran too early for the existing rootrw handling.
+
+Prepared0276 separately enables initial writable HFS only with all exact
+opts rootrw=1, ufsrw=1, dreamlte_containers=1 plus rootdevice=ufsroot0 and
+HFS candidate. Existing driver verifies exact USERDATA geometry/signature
+and guards each write. Default and other boards unchanged. No fake Sandbox
+RPC outputs, no container path bypass, no root redeployment. ARM64 object
+compile PASS; actual new gate harness864 cases PASS;0275 helper tests PASS;
+zero-fuzz patch apply/compiled-source/manifest equality PASS (now18 sources).
+Next build0276, verify artifacts and BOOT, then same scoped hardware trial.
+
+Offline source-image UI prerequisite inventory also finds no migration,
+SpringBoard or purplebuddy prefs and retains CommCenter launchd jobs.
+Private0275-offline-ui-prerequisites.json. Potential later blockers only;
+do not apply wholesale donor tuning before observing the current repair.
+
 ## 0274 full capture complete; 0275 verified wait — 2026-12-03
 
 Previous turn was a verified wait on exact CI47067114171 and preparation

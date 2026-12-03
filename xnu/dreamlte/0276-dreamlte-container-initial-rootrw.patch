@@ -1,0 +1,30 @@
+diff --git a/bsd/vfs/vfs_subr.c b/bsd/vfs/vfs_subr.c
+--- a/bsd/vfs/vfs_subr.c
++++ b/bsd/vfs/vfs_subr.c
+@@ -1270,6 +1270,26 @@
+ 		}
+ #endif
+ 
++#if defined(DREAMLTE)
++        /* Provision the missing data-volume skeleton before launchd only
++         * when all explicit lab write/repair opts select the S8 HFS root.
++         * The UFS driver independently rejects unverified/non-USERDATA writes.
++         */
++        {
++            extern char rootdevice[];
++            uint32_t rw = 0, ufsrw = 0, containers = 0;
++            if (PE_parse_boot_argn("rootrw", &rw, sizeof(rw)) && rw == 1 &&
++                PE_parse_boot_argn("ufsrw", &ufsrw, sizeof(ufsrw)) && ufsrw == 1 &&
++                PE_parse_boot_argn("dreamlte_containers", &containers,
++                    sizeof(containers)) && containers == 1 &&
++                !strcmp(rootdevice, "ufsroot0") &&
++                !strcmp(vfsp->vfc_name, "hfs")) {
++                mp->mnt_flag &= ~MNT_RDONLY;
++                printf("DREAMLTE containers: initial HFS root read-write opted in\n");
++            }
++        }
++#endif
++
+ 		if (vfsp->vfc_mountroot) {
+ 			error = (*vfsp->vfc_mountroot)(mp, rootvp, ctx);
+ 		} else {
