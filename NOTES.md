@@ -2,6 +2,34 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0273 mount failure captured; 0274 guarded writes prepared — 2026-12-03
+
+User confirmed screen panic mount[3] exited and physically rebooted into
+Download04e8:685d. Verified root-wait0273 package; BOOT-only upload100%, USB
+without replug; continuous private0273-root-wait-follow-console.log retained
+424330B before three USB timeouts. fsck ran and reported skipping OS
+container; mount-phase-1 executed mount then mount_hfs. Exact final output:
+GetMasterBlock: Error16 opening /dev/ufsroot0; mount_hfs error on mount();
+mount_hfs: Read-only file system; mount: / failed with1.
+Thus the concrete next blocker is the intentionally read-only block device,
+not an established scheduler stall. Initial root mount and launchd still
+pass; no full early-boot/GUI success. Phone on root-wait0273, USB unresponsive.
+User's recovery resolved prior blocked condition; new runtime evidence obtained.
+
+0274 preserves mode7 initialization and default read-only. Explicit ufsrw=1
+requires mode7, exact USERDATA LUN0/bounds and HFSX header before enabling
+writes. WRITE10 requires exact length/direction/reserved fields, FUA bit8,
+ready/writable state and exact measured partition range, rechecked inside
+transport as well as write helper. Writes outside USERDATA rejected; no
+GPT/BOOT/other partition path. Exact no-data SYNCHRONIZE CACHE10 allowed
+only in verified writable state. Partial4K writes use existing read/merge.
+Timeout permanently disables further DMA. Actual-C model covers1..256-block
+writes, last valid block, under/overflow/empty/oversize ranges, wrong LUN,
+read-only/not-ready/wrong geometry, malformed CDB and timeout lockout.
+ARM64 compile PASS. This prepares writable runtime needed by mount; no0274
+hardware trial, no new USERDATA writes. Keep rootrw=1/ufsrw=1 opt-in for the
+later runtime trial; read probe must still use default read-only first.
+
 ## Awaiting physical S8 recovery — 2026-12-02
 
 Third consecutive goal turn with the same hardware-access blocker: fresh

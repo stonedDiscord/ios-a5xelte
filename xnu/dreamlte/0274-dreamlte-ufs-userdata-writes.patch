@@ -1,0 +1,112 @@
+diff --git a/bsd/dev/dreamlte_ufs.c b/bsd/dev/dreamlte_ufs.c
+--- a/bsd/dev/dreamlte_ufs.c
++++ b/bsd/dev/dreamlte_ufs.c
+@@ -13,7 +13,7 @@
+  *
+  * Boot-arg ufsprobe=1 only reads: it prints host registers and the GPT of
+  * LUN 0. rd=ufsroot0 exposes the GPT partition ufsroot= (default
+- * "USERDATA") as ufsroot0; media writes are disabled regardless of ufsrw.
++ * "USERDATA") as ufsroot0; ufsrw=1 enables guarded USERDATA writes after HFSX verification.
+  */
+ #include <pexpert/arm64/board_config.h>
+ #if defined(DREAMLTE)
+@@ -229,6 +229,19 @@
+ 	__builtin_arm_dsb(0xf);
+ }
+ 
++/* Recheck measured USERDATA bounds at the command boundary, including
++ * callers that bypass the block strategy. No write can address GPT/BOOT.
++ */
++static bool
++ufs_write_range(uint64_t lba, uint32_t count)
++{
++	return su.writable && su.ready && !su.failed && su.lun == 0 &&
++	    su.first_block == 1318784ull && su.nblocks == 14296064ull &&
++	    count && count <= BOUNCE_SIZE / UFS_BLOCK &&
++	    lba >= su.first_block && lba - su.first_block < su.nblocks &&
++	    count <= su.nblocks - (lba - su.first_block);
++}
++
+ /*
+  * One SCSI command in slot 0, data (if any) to/from the bounce buffer
+  * (to the device when write is set). Returns 0 or an errno.
+@@ -246,8 +259,19 @@
+ 	static const uint8_t active[6] = {0x1b,0,0,0,0x10,0};
+ 	bool active_cmd = su.activate && su.lun == 0xd0 && !write && len == 0 &&
+ 	    cdb_len == sizeof(active) && memcmp(cdb, active, sizeof(active)) == 0;
+-	if (write || cdb_len == 0 || cdb_len > 16 || len > BOUNCE_SIZE ||
+-	    (cdb[0] != 0x00 && cdb[0] != 0x28 && !active_cmd)) {
++	bool media_write = false;
++	if (cdb_len == 10 && cdb[0] == 0x2a && cdb[1] == 8 &&
++	    !cdb[6] && !cdb[9] && write) {
++		uint64_t lba = (uint32_t)cdb[2] << 24 | (uint32_t)cdb[3] << 16 |
++		    (uint32_t)cdb[4] << 8 | cdb[5];
++		uint32_t count = (uint32_t)cdb[7] << 8 | cdb[8];
++		media_write = ufs_write_range(lba, count) && len == count * UFS_BLOCK;
++	}
++	static const uint8_t sync[10] = {0x35};
++	bool sync_cmd = !write && !len && cdb_len == sizeof(sync) &&
++	    memcmp(cdb, sync, sizeof(sync)) == 0 && ufs_write_range(su.first_block, 1);
++	if ((write && !media_write) || cdb_len == 0 || cdb_len > 16 || len > BOUNCE_SIZE ||
++	    (cdb[0] != 0x00 && cdb[0] != 0x28 && !active_cmd && !media_write && !sync_cmd)) {
+ 		return EROFS;
+ 	}
+ 	bzero(utrd, sizeof(*utrd));
+@@ -502,17 +526,25 @@
+ 	return ufs_scsi(cdb, sizeof(cdb), count * UFS_BLOCK, false);
+ }
+ 
+-/* No media writes are implemented in the first S8 storage trial. */
+-static int
+-ufs_write_blocks(__unused uint64_t lba, __unused uint32_t count)
+-{
+-	return EROFS;
++/* Only opt-in, measured USERDATA writes; FUA requests stable completion. */
++static int
++ufs_write_blocks(uint64_t lba, uint32_t count)
++{
++	if (!ufs_write_range(lba, count)) return EROFS;
++	uint8_t cdb[10] = {
++		0x2a, 8,
++		(uint8_t)(lba >> 24), (uint8_t)(lba >> 16), (uint8_t)(lba >> 8), (uint8_t)lba,
++		0, (uint8_t)(count >> 8), (uint8_t)count, 0
++	};
++	return ufs_scsi(cdb, sizeof(cdb), count * UFS_BLOCK, true);
+ }
+ 
+ static int
+ ufs_sync_cache(void)
+ {
+-	return 0;
++	/* Cache flush has no data payload and does not change partition layout. */
++	static const uint8_t cdb[10] = {0x35};
++	return ufs_scsi(cdb, sizeof(cdb), 0, false);
+ }
+ 
+ static int
+@@ -1125,9 +1157,23 @@
+ 	su.bdev = makedev(su.bmajor, 0);
+ 	devfs_make_node(su.bdev, DEVFS_BLOCK, UID_ROOT, GID_OPERATOR, 0640, "ufsroot0");
+ 	devfs_make_node(makedev(su.cmajor, 0), DEVFS_CHAR, UID_ROOT, GID_OPERATOR, 0640, "rufsroot0");
+-	/* This initial S8 implementation never enables media writes. */
++	/* Require an exact opt-in and deployed HFSX header before publishing RW. */
+ 	su.writable = false;
+-	(void)rw; /* ufsrw cannot enable media writes on DREAMLTE. */
++	if (rw == 1) {
++		lck_mtx_lock(&dreamlte_ufs_lock);
++		error = ufs_read_blocks(su.first_block, 1);
++		const uint8_t *b = (const uint8_t *)(su.dma + DMA_BOUNCE);
++		bool hfsx = !error && b[1024] == 0x48 && b[1025] == 0x58 &&
++		    b[1026] == 0 && b[1027] == 5;
++		lck_mtx_unlock(&dreamlte_ufs_lock);
++		if (!hfsx || su.first_block != 1318784ull || su.nblocks != 14296064ull ||
++		    su.lun != 0 || !su.devinit) {
++			printf("DREAMLTE UFS: refusing writable root: device/volume not verified\n");
++			return error ? error : ENXIO;
++		}
++		su.writable = true;
++		printf("DREAMLTE UFS: USERDATA writes enabled, FUA and cache flush\n");
++	}
+ 	su.ready = true;
+ 	printf("DREAMLTE UFS: \"%s\" on LUN %u: first block 0x%llx, %llu MiB, %s, DMA at 0x%llx\n",
+ 	    want, su.lun, su.first_block, su.nblocks * UFS_BLOCK >> 20,
