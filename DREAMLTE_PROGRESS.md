@@ -4540,3 +4540,20 @@ compile results, hardware observations and restore results below.
 
 
 0255 replug evidence: XNU returned as1209:0001 and USB control transfers passed. Console `research/dreamlte/2026-12-01-0255-post-replug-console.log` shows the RX_DETECT overlay still ended at `DSTS=00020001`; host enumeration required physical replug.
+
+## 0277 capture: container repair succeeds, display client still undiscovered — 2026-12-03
+
+Exact 0277 CI run 47074578667 completed successfully for commit
+1d93eef47e88f3cea05b09aadd688225f7c64012. Prepared BOOT image
+sha256 67dc86efac734d3c0487df551c9eeb523a48051eb1e6af1ca5aaf201c2f50aa0
+was uploaded BOOT-only and USB control transfers remained available without
+replug. The capture created all seven missing container skeleton directories,
+reached Early boot complete, and launched SpringBoard and backboardd.
+
+The 0277 capture extends past both launches without the earlier backboardd
+nil-container-path exception or SpringBoard FBSDisplayMonitor assertion.
+However it contains no IOMobileFramebuffer selector calls, IOSurface display
+surface creation, SwapEnd, display power, or frame-swap evidence. AppleCLCD
+registers at 1440x2960, so the remaining blocker is before framebuffer client
+setup/service discovery. No visible UI is claimed. Preserve the verified 0275
+fallback and do not alter USERDATA or other partitions.

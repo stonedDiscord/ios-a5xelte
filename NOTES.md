@@ -2,6 +2,21 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0277 capture complete: daemons survive, framebuffer client undiscovered — 2026-12-03
+
+Exact CI47074578667 for commit1d93eef47e88f3cea05b09aadd688225f7c64012
+completed successfully; prepared image sha256
+67dc86efac734d3c0487df551c9eeb523a48051eb1e6af1ca5aaf201c2f50aa0 was
+flashed BOOT-only. 0277 created the seven container skeleton directories,
+reached Early boot complete, and launched SpringBoard/backboardd. The extended
+capture shows neither the previous container/display-monitor crashes nor any
+IOMobileFramebuffer selector, IOSurface display surface, SwapEnd, power, or
+frame-swap event. AppleCLCD registration is present. Remaining work is to
+repair display-service discovery/property setup before attempting physical
+backlight changes. GUI remains unverified; preserve 0275 fallback and all
+partition safeguards.
+
+
 ## 0277 exact CI running; working0275 fallback restored — 2026-12-03
 
 Committed remount-based repair as1d93eef47e88f3cea05b09aadd688225f7c64012,
