@@ -2,6 +2,11 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0278 display identity overlay prepared — 2026-12-03
+
+Added committed overlay ed5342f (0278-dreamlte-display-service-identity.patch) to publish the AppleCLCD service as registry name `disp0` before `registerService()`. This matches the ADT display child and the hakios/IOMobileFramebuffer discovery identity. Host profile staging and patch SHA equality pass; loader build and USB control checks pass. XNU CI and BOOT-only hardware validation remain pending. No USERDATA or protected partition writes were made.
+
+
 ## 0277 capture complete: daemons survive, framebuffer client undiscovered — 2026-12-03
 
 Exact CI47074578667 for commit1d93eef47e88f3cea05b09aadd688225f7c64012

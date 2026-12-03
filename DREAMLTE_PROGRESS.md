@@ -1,3 +1,7 @@
+## 0278 display identity overlay prepared — 2026-12-03
+
+Added committed overlay ed5342f (0278-dreamlte-display-service-identity.patch) to publish the AppleCLCD service as registry name `disp0` before `registerService()`. This matches the ADT display child and the hakios/IOMobileFramebuffer discovery identity. Host profile staging and patch SHA equality pass; loader build and USB control checks pass. XNU CI and BOOT-only hardware validation remain pending. No USERDATA or protected partition writes were made.
+
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
 ## 0277 exact CI running; working0275 fallback restored — 2026-12-03
