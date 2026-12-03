@@ -1,3 +1,13 @@
+## 0279 flashed: SpringBoard starts; display client absent — 2026-12-03
+
+CI47122830811 / commit0ff3c92 produced the verified DREAMLTE kernel. The
+compiled overlay publishes AppleCLCD as `disp0`; BOOT verifier passed and
+BOOT-only Heimdall upload completed. XNU USB/control transfers returned at
+address51. Capture reaches root mount, container skeleton, launchd, keybagd,
+usermanagerd and `exec SpringBoard` with no panic. It still has no
+backboardd, IOMobileFramebuffer, IOSurface, CADisplay, SwapEnd or frame-swap
+lines. Keep this image installed while investigating post-SpringBoard display
+client discovery. USERDATA and protected partitions remain untouched.
 ## 0278 overlay corrected; CI retry pending — 2026-12-03
 
 Commit eb9f04b1e19f081eea56a401b1099c13f57d0145 fixes 0278 against the

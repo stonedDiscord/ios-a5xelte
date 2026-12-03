@@ -1,3 +1,20 @@
+## 0279 BOOT trial: SpringBoard launches, display client still absent — 2026-12-03
+
+CI47122830811 succeeded for commit0ff3c92. DREAMLTE profile and exact kernel
+SHA256 b8ecf394e2f1ac867b535f6099ed1ca505f778e38efd320d620bc54478542cc3
+matched SHA256SUMS. The compiled SweetFramebuffer source contains
+`setName("disp0")` immediately before `registerService()`; packaged BOOT
+sha256 is 9da83918bf7e927501a2f4e7f1e72250fdf3aae2eb66ca820d66ec00590ff50e
+and dreamlte-verify-boot.py passed. Authorized BOOT-only flash completed and
+XNU USB returned at address51; control transfers PASS.
+
+Runtime capture shows AppleCLCD 1440x2960, HFS root mount, container skeleton
+repair, launchd, keybagd, usermanagerd and SpringBoard[27]. No panic occurred,
+but no backboardd exec, IOMobileFramebuffer selector, IOSurface display
+surface, CADisplay, SwapEnd or frame-swap event appears. The remaining
+blocker is after SpringBoard launch and before the display client becomes
+active. No USERDATA or protected partition writes were made.
+
 ## 0278 corrected overlay CI retry — 2026-12-03
 
 Commit eb9f04b1e19f081eea56a401b1099c13f57d0145 corrected overlay 0278
