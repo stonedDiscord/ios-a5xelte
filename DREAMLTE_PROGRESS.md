@@ -1,3 +1,14 @@
+## 0279 follow-up: SpringBoard SIGTRAP captured — 2026-12-03
+
+The source IPSW is present at `iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw`; its
+BuildManifest identifies OS image `087-86698-044.dmg` for iPhone10,3. A fresh
+read-only console snapshot after 0279 shows SpringBoard[27] eventually
+crashes with SIGTRAP (signal 5, code 0x600000001), after repeated Sandbox and
+missing preference lookups. mediaserverd also remains active with expected
+missing hardware preference errors. This replaces the earlier conclusion that
+SpringBoard merely remained alive without backboardd: SpringBoard now exits,
+which explains the absent display client. No phone or USERDATA write occurred.
+
 ## 0279 BOOT trial: SpringBoard launches, display client still absent — 2026-12-03
 
 CI47122830811 succeeded for commit0ff3c92. DREAMLTE profile and exact kernel
