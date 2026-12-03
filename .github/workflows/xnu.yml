@@ -42,7 +42,7 @@ env:
   KERNEL_CONFIG: ${{ inputs.kernel_config || 'DEVELOPMENT' }}
   ARCH_CONFIG: ARM64
   MACHINE_CONFIG: ${{ inputs.machine_config || 'HEROLTE' }}
-  BOARD_PROFILE: ${{ inputs.board_profile || 'herolte' }}
+  BOARD_PROFILE: ${{ inputs.board_profile || (github.ref_name == 'dreamlte-bringup' && 'dreamlte' || 'herolte') }}
 
 jobs:
   build:
