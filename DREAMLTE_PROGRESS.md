@@ -1,5 +1,28 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## 0274 display normal boot completed; GUI still unverified — 2026-12-03
+
+600s follow finished normally455195B; USB controls PASS at address37 after
+capture. Live phone remains0274-display. Normal boot again logged Early
+boot complete at~221s; exec SpringBoard[27], later exec backboardd[57] and
+many system daemons. AppleCLCD attached1440x2960/stride5760/PA0xcc000000.
+No framebuffer swap or backboard display-on line in this capture; no
+screen observation from user yet (async question pending). No panic line
+or logged selected daemon crash. Do not equate exec/attachment with GUI.
+
+Sampler begin0/1 observed. First backboardd sample has one thread waiting;
+kernel backtrace symbolized against exact0274 kernel:
+machine_switch_context -> thread_invoke -> thread_block_reason ->
+lck_mtx_lock_contended -> dreamlte_ufs_strategy -> spec_strategy ->
+buf_strategy -> VNOP_STRATEGY -> cluster_io -> cluster_pagein_ext.
+This shows contention for the single UFS bounce-buffer mutex during paging,
+not proof of deadlock. Other daemon exec/syscall logs continued afterward.
+No storage timeout/error after initial expected unit attention was observed.
+Private0274-display-extended-console.log now follows another1200s via
+host process tools/dreamlte-usb-console.py; log0274-display-extended.log.
+Revalidate that actual process/session before treating it as live. Next
+compare growth/samples and actual screen observation; preserve running boot.
+
 ## 0274 display service attached; userspace capture running — 2026-12-03
 
 Prior root-rw capture completed450592B and late snapshot was identical;
