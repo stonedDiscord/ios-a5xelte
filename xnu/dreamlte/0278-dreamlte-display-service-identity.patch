@@ -4,7 +4,7 @@
  		OSSafeReleaseNULL(linear);
  		OSSafeReleaseNULL(align);
  	}
-+	/* Match the ADT child and IOMobileFramebuffer main-display identity. */
++	/* Match the ADT child and IOMobileFramebuffer main-display identity (DREAMLTE). */
 +	setName("disp0");
  	/* Note FE (0419): no "backlight-control" here any more. On the display itself it sent CoreBrightness down the
  	 * OLED path and backboardd stalled (boot 14). The backlight is a child service now (AppleARMBacklight, below). */
