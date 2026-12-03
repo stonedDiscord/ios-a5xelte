@@ -28,6 +28,14 @@ ARM64 compile PASS. This prepares writable runtime needed by mount; no0274
 hardware trial, no new USERDATA writes. Keep rootrw=1/ufsrw=1 opt-in for the
 later runtime trial; read probe must still use default read-only first.
 
+Build41d47925afe96a1537b05c9ff7a9f5ef0ce8ecaf pushed; exact
+CI47055497154 is live. Private prepare-ci0274.py pins run/SHA, packages
+read-only mode7 probe after success and artifact verification, never flashes.
+prepare-root0274.py gates on0274 GPT/HFSX/default-read-only probe success,
+then packages explicit ufsrw=1 rootrw=1 ufswait=1 root-rw boot. No writable
+runtime trial yet. Requested Download-mode restart again because0273 retry
+USB/software reboot timed out. Phone not yet recovered in host evidence.
+
 ## Awaiting physical S8 recovery — 2026-12-02
 
 Third consecutive goal turn with the same hardware-access blocker: fresh

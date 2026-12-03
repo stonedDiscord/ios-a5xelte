@@ -175,3 +175,13 @@ early-boot completion or GUI is established. Prepared same-kernel retry adds
 `tools/dreamlte-usb-console.py PRIVATE_LOG --follow-seconds 300` to preserve
 last received bytes if USB fails again. This is still read-only; usable
 writable runtime and display remain subsequent milestones.
+
+0273 continuous retry captured the concrete mount blocker: fsck completed
+its skip path, then mount-phase-1 ran mount_hfs, which failed with
+Read-only file system and mount / failed with1. User saw mount[3] exited.
+0274 adds guarded opt-in `ufsrw=1` after mode7/HFSX/USERDATA verification,
+WRITE10 FUA limited to exact measured USERDATA bounds at both helper and
+transport boundaries, and exact no-data SYNCHRONIZE CACHE10. Default remains
+read-only. Proposed runtime arguments add `rootrw=1 ufsrw=1 ufswait=1`;
+verify the0274 read-only probe before packaging the root-rw trial. This
+change is not hardware-verified yet.
