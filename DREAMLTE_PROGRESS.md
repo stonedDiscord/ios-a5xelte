@@ -1,5 +1,22 @@
 # DREAMLTE / Galaxy S8 SM-G950F — active handoff
 
+## Exact mount panic supplied and symbolized — 2026-12-03
+
+User supplied exact screen text:
+`panic(cpu 0 caller 0xfffffff007ae52b0): mount[3] exited -- no exit reason available -- (signal 3, exit status 1)`.
+llvm-addr2line against exact0273 kernel resolves caller to
+proc_prepareexit.cold.2 (no line information). Source kern_exit.c critical
+exit path formats this message; signal.h defines3=SIGQUIT. Therefore this
+is a critical mount-process exit panic, not proof of a kernel page fault or
+UFS transport exception. The exit-status field is printed alongside signal
+bits; do not treat it alone as a normal-exit diagnosis or infer signal sender.
+Independent captured retry console proves mount_hfs EROFS and mount / failed1
+before capture stopped. Writable USERDATA support remains the evidence-based
+next trial; no change to that plan from this supplied panic.
+Exact CI47055497154 at41d47925afe96a1537b05c9ff7a9f5ef0ce8ecaf remains live
+in Build. Fresh USB enumeration has neither XNU nor Download device; physical
+Download-mode recovery request remains pending. No new device writes.
+
 ## 0273 mount failure captured; 0274 guarded writes prepared — 2026-12-03
 
 User confirmed screen panic mount[3] exited and physically rebooted into
