@@ -1,0 +1,106 @@
+diff --git a/bsd/kern/bsd_init.c b/bsd/kern/bsd_init.c
+--- a/bsd/kern/bsd_init.c
++++ b/bsd/kern/bsd_init.c
+@@ -94,6 +94,9 @@
+ #include <sys/systm.h>
+ #include <sys/mman.h>
+ #include <sys/kasl.h>
++#if defined(DREAMLTE)
++#include <sys/namei.h>
++#endif
+ 
+ #include <security/audit/audit.h>
+ 
+@@ -474,6 +477,81 @@
+  * of the tro_ucred field so that the uthread structure can be
+  * used like any other.
+  */
++#if defined(DREAMLTE)
++/* The restored IPSW contains the system volume, not the data-volume
++ * container skeleton. Opt-in lab provisioning, before userspace starts.
++ * Existing directories and their metadata are never changed. Every parent
++ * is checked in order so no symlink or other mount can redirect creation.
++ */
++static int
++dreamlte_container_directory(const char *path, bool create, mount_t mp,
++    vfs_context_t ctx)
++{
++    struct nameidata nd;
++    NDINIT(&nd, CREATE, OP_MKDIR, LOCKPARENT | NOFOLLOW, UIO_SYSSPACE,
++        CAST_USER_ADDR_T(path), ctx);
++    int error = namei(&nd);
++    if (error) return error;
++    vnode_t dvp = nd.ni_dvp, vp = nd.ni_vp;
++    bool created = false;
++    if (dvp == NULLVP || vnode_mount(dvp) != mp) {
++        error = EXDEV;
++    } else if (vp != NULLVP) {
++        if (vnode_mount(vp) != mp) error = EXDEV;
++        else if (vnode_vtype(vp) != VDIR) error = ENOTDIR;
++    } else if (!create) {
++        error = ENOENT;
++    } else {
++        struct vnode_attr va;
++        VATTR_INIT(&va);
++        VATTR_SET(&va, va_type, VDIR);
++        VATTR_SET(&va, va_mode, 0755);
++        VATTR_SET(&va, va_uid, 0);
++        VATTR_SET(&va, va_gid, 0);
++        error = vn_authorize_mkdir(dvp, &nd.ni_cnd, &va, ctx, NULL);
++        if (!error) error = vn_mkdir(dvp, &vp, &nd, &va, ctx);
++        created = !error;
++    }
++    nameidone(&nd);
++    if (vp != NULLVP) vnode_put(vp);
++    if (dvp != NULLVP) vnode_put(dvp);
++    printf("DREAMLTE containers: %s %s error %d\n", path,
++        created ? "created" : "checked", error);
++    return error;
++}
++
++static void
++dreamlte_container_seed(void)
++{
++    uint32_t seed = 0, rw = 0;
++    if (!PE_parse_boot_argn("dreamlte_containers", &seed, sizeof(seed)) ||
++        seed != 1) return;
++    mount_t mp = vnode_mount(rootvnode);
++    /* Underlying UFS writes independently enforce the exact measured
++     * USERDATA LUN/geometry and verified HFSX signature on every command. */
++    if (strcmp(rootdevice, "ufsroot0") || mp == NULL ||
++        (mp->mnt_flag & MNT_RDONLY) || strcmp(mp->mnt_vtable->vfc_name, "hfs") ||
++        !PE_parse_boot_argn("ufsrw", &rw, sizeof(rw)) || rw != 1) {
++        printf("DREAMLTE containers: refused unexpected or read-only root\n");
++        return;
++    }
++    static const char *const paths[] = {
++        "/private", "/private/var", "/private/var/containers",
++        "/private/var/containers/Bundle", "/private/var/containers/Data",
++        "/private/var/containers/Data/System", "/private/var/containers/Shared",
++        "/private/var/containers/Shared/SystemGroup", "/private/var/containers/Temp"
++    };
++    for (unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]); i++) {
++        if (dreamlte_container_directory(paths[i], i >= 2, mp,
++            vfs_context_kernel())) {
++            printf("DREAMLTE containers: stopped at %s\n", paths[i]);
++            return;
++        }
++    }
++    printf("DREAMLTE containers: skeleton ready (existing contents preserved)\n");
++}
++#endif
++
+ void
+ bsd_init(void)
+ {
+@@ -1060,6 +1138,10 @@
+ #endif /* CONFIG_IMAGEBOOT */
+ #endif /* CONFIG_BASESYSTEMROOT */
+ 
++#if defined(DREAMLTE)
++	dreamlte_container_seed();
++#endif
++
+ 	/* Initialize signal state for process 0. */
+ 	bsd_init_kprintf("calling siginit\n");
+ 	siginit(kernproc);

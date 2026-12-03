@@ -2,6 +2,38 @@
 
 ## Active S8 handoff — 2026-11-19
 
+## 0275 container skeleton repair prepared — 2026-12-03
+
+Previous status turn recorded new crash evidence (progress). Current USB
+control transfers PASS at address37; existing console follower PID34292
+was confirmed live at10:12 elapsed. No reboot or phone write this turn.
+Read-only catalog inspection of the deployed source image confirms all
+/private/var/containers paths absent. Live0274 logs likewise show ENOENT
+for Data/System and Shared/SystemGroup even after daemon setup attempts.
+Donor scripts independently provision this skeleton, but no donor tuning
+was applied wholesale.
+
+Decoded libsandbox user-state RPCs: op0xf is
+sandbox_user_state_item_buffer_send (buffer+length inputs); op0x10 is
+sb_inspect_subsystem (buffer/capacity plus output-size pointer). They are
+not mkdir calls; their role in this crash remains unproven. Preserve their
+unsupported behavior instead of inventing output or returning fake success.
+Private inspect-container0274.py/disassembly retain matching-cache evidence.
+
+Prepared0275 opt-in dreamlte_containers=1 kernel VFS provisioning before
+launchd: checks /private and /private/var then creates only seven missing
+container skeleton directories (root:wheel0755). Existing contents/metadata
+preserved; stop on failure, non-directory/symlink or foreign mount. Requires
+writable HFS root named ufsroot0 and ufsrw=1; existing exact-geometry UFS
+write gates remain. Default does nothing. No root image redeployment.
+
+Actual helper host harness PASS for provisioning, preservation, type/mount
+refusals, lookup/authorization/create failures, vnode cleanup, stop-on-error
+and boot gates. Local ARM64 syntax/object compile PASS with gnu11; object
+references real namei/vn_authorize_mkdir/vn_mkdir. Plain patch apply with
+zero fuzz equals compiled source and updated manifest. Build/runtime still
+pending; no claim this repairs backboardd or provides visible UI yet.
+
 ## 0274 build complete; repeated UI crashes isolated — 2026-12-03
 
 Rechecked exact CI47055497154: completed/success at
