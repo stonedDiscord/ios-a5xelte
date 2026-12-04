@@ -1,3 +1,16 @@
+## 0281 BOOT flash complete; USB and initial root mount returned — 2026-12-04
+
+Reverified prepared0281 image hash987a186e1632f8858a9234872764ab80517b3bfb6ed49841ba8f45658ccea08e
+with dreamlte-verify-boot.py PASS. USB download request acknowledged,
+Samsung04e8:685d ataddress54 confirmed; BOOT-only Heimdall upload100% and
+reboot successful. XNU1209:0001 returned address55. Started1200s capture
+research/dreamlte/ci47288944011/0281-console.log, exec session18137.
+Initial HFS mount succeeds and launchd bootstrap begins; this does not prove
+fsck completion or repaired integrity. Next inspect remount/fsck, any HFS
+warnings and IOK path/matching/open lines before interpreting CADisplay.
+No USERDATA redeployment, protected partition write, dirty-flag bypass or
+new CI run.0281 now installed. Keep live follower running to completion.
+
 ## 0281 CI success; verified diagnostic BOOT packaged — 2026-12-04
 
 CI47288944011 completed SUCCESS for10c33f581139f580ea7dd18cdd0870d2ee35a307.
