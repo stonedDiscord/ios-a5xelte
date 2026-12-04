@@ -1,3 +1,18 @@
+## CADisplay list comes from render-server RPC — 2026-12-04
+
+Exact20H392 +[CADisplay displays] calls initializer0x188312f20, which invokes
+population0x1882acb80. Population gets CARenderServerGetServerPort(NULL)
+0x18830e524 then sends Mach RPC0x188353080, receives serialized data and
+decodes display dictionaries into client CADisplay objects. Thus lack of
+SpringBoard IOMobileFramebuffer matching logs is not itself evidence that
+the kernel registry matching failed: this client path uses render server.
+Backboardd container-path crash before window-server creation is a plausible
+upstream explanation for empty list, not yet a proven causal relationship.
+Private exact disassembly saved cadisplay-initialize-disassembly.txt,
+cadisplay-populate-disassembly.txt, cadisplay-render-server-rpc.txt.
+Controller88813 still waits for capture29616; no duplicate trial or build.
+Next poll queued controller, then use0283 rejected-file evidence.
+
 ## 0283 BOOT trial queued after existing capture — 2026-12-04
 
 Session88813 is a live sequential controller waiting for exact capture
