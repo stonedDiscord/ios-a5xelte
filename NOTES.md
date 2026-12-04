@@ -1,3 +1,19 @@
+## 0283 compile gates passed; artifact packaging active — 2026-12-04
+
+CI47296695260 advanced past Build and DREAMLTE profile verification to
+Package build tree for local compiles at latest authoritative poll. Full
+workflow success still pending. Early named kernel download found no artifact
+yet; no duplicate download remains running. Poll exact run then download
+artifacts after upload. No other CI run started/cancelled.
+0282 linked iftovt_tab at0xfffffff007b59940 equals expected16-entry vnode
+type mapping, ruling out a static linked table mismatch, not runtime memory
+changes. IOK trace markers/names/bootarg confirmed present in linked kernel.
+New read-only extended capture session29616 runs900 seconds, private
+ci47293346030/0282-extended.log. Previous600s capture finished normally before
+starting this; do not interrupt active capture merely to flash new build.
+Phone remains0282; latest snapshot488950 bytes, no framebuffer user-client
+evidence yet. Await0283 metadata diagnostic for exact failing file.
+
 ## 0282 capture completed; original vnode sanity audit clean — 2026-12-04
 
 Session89909 completed normally:472488 bytes captured in600 seconds, private
