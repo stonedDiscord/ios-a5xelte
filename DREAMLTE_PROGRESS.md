@@ -1,3 +1,17 @@
+## Receive capture helper drafted privately — 2026-12-04
+
+Private ci47310710513/receive-error-capture-draft.c contains an unintegrated,
+uncompiled receive observer draft. It walks bounded Mach64 descriptors,
+samples inline and OOL memory separately (2048 bytes each), matches literal
+ReplyErrorExtended and emits hex with a16-report atomic budget. It does not
+alter receive buffers or results. NOT ready for CI or flashing: needs boot
+argument/process/64-bit gates, pointer-overflow checks on the message base,
+vector-stack adjustment at caller, recursion review and local compilation.
+Coverage limited to first2048 bytes per segment; absence would be inconclusive.
+Next finish these guards, turn draft into0286 overlay, then compile and test
+before deciding on a single build. Phone remains0285; no new CI, flash,
+reboot or device write. Runtime container error and GUI remain unverified.
+
 ## Host Mach64 descriptor splitter implemented — 2026-12-04
 
 Added split_mach64 to tools/dreamlte-xpc-error.py using current XNU
