@@ -1,3 +1,18 @@
+## Dictionary serializer length convention verified — 2026-12-04
+
+Exact-cache serializer1d1bf25dc emits tag0xf000, reserves a32-bit length,
+writes a separate32-bit entry count, then serializes entries. It backfills
+length as end minus reserved-word position minus4 (1d1bf2670..268c).
+Thus the declared length excludes the tag and length word and includes
+the entry count and encoded entries. Private disassembly saved under
+ci47310710513/xpc-dictionary-serializer.txt. This closes the previously
+unknown dictionary length convention; Mach framing and descriptor-backed
+payload observation remain unimplemented. Next implement a bounded host
+parser for this verified subset with truncated/malformed fixtures, then
+connect bounded receive capture once transport layout is verified.
+No device changes, new build or flash;0285 remains installed. Runtime
+container rejection and visible SpringBoard remain unverified.
+
 ## Dictionary framing helper resolved — 2026-12-04
 
 Exact-cache dictionary method1d1bf272c forwards to1d1be652c, which consumes
