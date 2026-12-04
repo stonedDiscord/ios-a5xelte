@@ -1,3 +1,17 @@
+## 0286 BOOT flash succeeded; USB return not observed — 2026-12-04
+
+USB reboot capability query passed. Download-mode request session32050
+completed exit0 and verified04e8:685d on the same physical port. Heimdall
+session92246 flashed only BOOT with verified0286 image, reached100%, exited0
+and requested reboot. No USERDATA or protected partition write performed.
+Subsequent host enumeration checks did not show the XNU gadget or download
+mode, so no0286 console capture has started. This does not identify a panic
+or establish the boot stage. User has been asked for currently visible
+screen text; reply pending. Do not claim0285 remains installed: BOOT now
+contains0286. Next recheck enumeration and capture if available; otherwise
+use screen evidence to choose recovery/diagnosis, without speculative flash.
+Visible SpringBoard remains unverified. No new build or cancellation.
+
 ## 0286 packaged and verified; BOOT trial pending — 2026-12-04
 
 CI47320879475 completed SUCCESS at1b8c2e38d896e214870a61ff7d6492ab468664c1.
