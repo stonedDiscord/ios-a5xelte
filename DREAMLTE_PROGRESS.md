@@ -1,3 +1,18 @@
+## 0287 CI terminal: host harness failure corrected — 2026-12-04
+
+Run47331596463 completed FAILURE. Kernel Build passed; portable verification
+failed because dreamlte-ufs-test.py extracted the new ufs_scsi wrapper but
+omitted ufs_scsi_impl, observer state and caller-identity stubs. Corrected
+harness to include actual wrapper plus implementation and extracted state;
+current_thread/proc_selfpid are modeled. Existing transport/DMA/PRDT, guarded
+writes/flush, fault/timeout lockout, device-init and GPT cases now pass locally.
+Kernel/buildtree artifacts exist on this failed run; do not treat it as green
+or flash without reviewing full logs and rerunning required host checks on
+artifact sources. No replacement build dispatched, no cancellation/device write.
+Next download this exact run's artifacts, verify contents and host harness;
+choose whether a replacement CI is needed after assessing remaining gates.
+Visible SpringBoard remains unverified; phone still0286 Sandbox-check.
+
 ## 0287 ARM64 object checks passed; same CI still building — 2026-12-04
 
 Both changed units compile to ARM64 objects under private

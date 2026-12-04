@@ -192,6 +192,15 @@ program += '\nstatic uint32_t\n' + function('ufs_unipro_rd')
 program += '\nstatic void\n' + function('ufs_link_diag')
 program += '\nstatic int\n' + function('ufs_wake_link')
 program += '\nstatic bool\n' + function('ufs_write_range')
+# Include the actual diagnostic wrapper and transport together. The wrapper's
+# caller identity is modeled; all transport guards and DMA behavior remain real.
+if re.search(r'\bufs_scsi_impl\(', source):
+    observer = re.search(r'static struct \{[^}]*\} ufs_observe;', source)
+    assert observer, 'missing UFS diagnostic state'
+    program += '\n' + observer.group(0) + '\n'
+    program += 'static void *current_thread(void) { return (void *)(uintptr_t)1; }\n'
+    program += 'static unsigned proc_selfpid(void) { return 7; }\n'
+    program += '\nstatic int\n' + function('ufs_scsi_impl')
 program += '\nstatic int\n' + function('ufs_scsi')
 program += '\nstatic int\n' + function('ufs_dev_cmd')
 program += '\nstatic int\n' + function('ufs_init_device')
