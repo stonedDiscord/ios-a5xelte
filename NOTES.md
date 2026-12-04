@@ -1,3 +1,18 @@
+## Original data/resource fork audit clean; capture preserved — 2026-12-04
+
+Read-only audit of both data and resource forks across184093 original saved
+image file records found no logical size exceeding allocated blocks or
+missing resident blocks when final resident extent is empty. Private
+ci47293346030/original-fork-sanity-audit.json. This narrows original-image
+input defects only; does not validate current device or runtime structures.
+Reference hakios MiniIOMobileFramebuffer also publishes disp0 and registers
+IOMobileFramebuffer; no evidence supports copying its different-version ABI
+over current driver. S8 IOCoreSurfaceRoot registration is present in0282
+console, but userspace surface operation remains unproven.
+Extended capture29616 re-polled live.0283 verified candidate remains ready
+for BOOT-only trial once capture completes normally. No rebuild, phone
+write or repair this turn. Preserve USERDATA and original logs.
+
 ## 0282 backboardd container-path exception reproduced — 2026-12-04
 
 Extended capture29616 remains live; PID101013 elapsed4m28 at latest check
