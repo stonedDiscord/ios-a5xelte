@@ -1,3 +1,19 @@
+## Container connection service names and launch modes resolved — 2026-12-04
+
+Exact-cache1c4c2e044 uses xpc_connection_create_mach_service1d1bed7d0,
+then xpc_retain1d1be1c70, set_context1d1bee4c4 and resume1d1bedd30.
+Selects com.apple.containermanagerd.system only for mode1 with enabled
+containermanagerd/user_system_split; otherwise com.apple.containermanagerd.
+NULL creation returns internal status0x13; wrapper allocation failure returns
+0x49. These are static internal statuses, not observed POSIX errno values.
+Original launch plists publish both services, with system daemon conditional
+on the same feature flag. Main plist switches normal/global versus agent/proxy
+modes using that flag.0286 log confirms main daemon65 starts; does not prove
+system-service registration or feature-flag state. Private disassembly saved
+ci47320879475/container-connection-acquisition.txt. Next trace query outcome
+before extended-error extraction; do not assume absent key means success.
+No capture, CI build, flash, reboot or filesystem change. GUI unverified.
+
 ## Container helper confirms errors outside extended-reply coverage — 2026-12-04
 
 Read exact-cache container-request-reply disassembly after0286 completed.
