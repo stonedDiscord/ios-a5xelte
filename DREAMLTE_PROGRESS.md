@@ -1,3 +1,25 @@
+## XPC wire-reader constraints and Mach receive lifetime checked — 2026-12-04
+
+Private exact-cache disassembly now includes xpc-sync-reply.txt,
+xpc-serialized-traversal.txt, xpc-dictionary-traversal.txt and
+xpc-wire-reader-helpers.txt under ci47310710513. Serialized traversal tests
+root tags0xe000/0xf000;0xf000 enters dictionary traversal. Dictionary reader
+reads a32-bit count and bounded key strings. Key helper1d1be29d4 advances
+by (bounded_strlen+4)&~3; raw-data helper1d1be2660 rounds sizes to4 bytes
+and rejects reads larger than remaining buffer. Header helper1d1be2604
+consumes8 bytes, compares format magic via a table and requires version5.
+Do not yet claim a complete wire decoder: primitive type sizes, container
+length boundaries, message framing and out-of-line payload location remain
+to verify against exact code/fixtures before any live reply interpretation.
+XNU mach_msg_receive_results_kevent copies message to userspace via
+ipc_kmsg_put_to_user, which frees kmsg. Any diagnostic after that call must
+use saved user address/size, never the freed kmsg. Vector receive and OOL
+payloads need explicit handling. No observation patch implemented yet.
+Next finish framing/type verification and implement bounded reply capture
+for backboardd/container errors, preserving Mach return values and buffers.
+Phone remains0285; no follower, new build, flash, reboot or partition write.
+Visible SpringBoard remains unverified. AGENTS.md changes excluded.
+
 ## Container synchronous XPC and extended-error schema verified — 2026-12-04
 
 Resolved request import1daca1520 encoded pointer201d1bee000 to exact cache
