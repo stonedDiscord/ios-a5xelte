@@ -1,3 +1,13 @@
+## 0288 SpringBoard process launched; display pending — 2026-12-04
+
+Live capture18874 reached exec SpringBoard[27] after successful corecrypto
+FIPS tests, keybag load, usermanager early setup and featureflags startup.
+At449051 bytes no tccd named operations, backboardd, framebuffer swaps or
+panic(cpu were recorded. UFS sample seq2088 completed2087 shows SpringBoard
+64KiB read in flight at sample time; this single sample does not prove a stall.
+Capture remains active; continue existing session18874 without reboot or
+replacement capture. Visible SpringBoard and0288 tccd workaround unverified.
+
 ## 0288 runtime reached mount setup and seputil — 2026-12-04
 
 Existing capture18874 remains live. Root mounted as HFS iOSRoot; launchd
