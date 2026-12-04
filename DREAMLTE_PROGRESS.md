@@ -1,3 +1,21 @@
+## 0287 tccd abort reason recovered — 2026-12-04
+
+Completed capture lines7771-7794 retain two explicit crash records:
+tccd38 and104 SIGABRT6, reason namespace25 code0,
+com.apple.tccd: profile not found. Later102 repeated corpse-limit crash
+messages are not the only evidence; use these initial reason records.
+Both abort stacks normalize to executable offsets0x12dd0 and0x13348.
+Read-only original tccd disassembly at0x100012dbc sets namespace25,
+code0 and calls an abort stub at0x100012dcc. This matches the abort path,
+but the originating profile lookup/installation call is not yet resolved.
+Current DREAMLTE sweet_amfi.c handler returns ENOTSUP for every Sandbox
+operation except decoded scalar check2. This is a plausible compatibility
+gap, not proof which operation caused tccd's profile error. Do not claim
+missing on-disk files or blindly accept all operations. Next resolve tccd
+startup imports/calls and exact libsandbox ABI before selecting a change.
+Phone remains0287 with last reported loading bar; GUI completion unverified.
+No device writes, new capture, build or reboot.
+
 ## 0287 capture completed normally — 2026-12-04
 
 Capture81342 terminated naturally exit0 after1200s; do not resume/restart it.
