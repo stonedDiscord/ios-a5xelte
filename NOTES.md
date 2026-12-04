@@ -1,3 +1,18 @@
+## 0283 artifacts and BOOT image verified, not flashed — 2026-12-04
+
+Download62609 completed normally. Tightened dreamlte-verify-ci.py PASS:
+20 exact source hashes including both HFS files,14 linked symbols,143
+linked diagnostics, all overlay/profile hashes and kernel checksum. Kernel
+SHA256529b2a5a020bf0f13e50f56e5f160565d5180d44f6dd02833f6e36679c01c58d.
+Packaged0283 with0282 bootargs, same tested loader and0274 ADT. Independent
+BOOT verifier PASS. Image shim/out/dreamlte-xnu-0283-display.img SHA256
+ab7a45dfe99efc13581f31f53e7a7d83b4ff52753b6da146cf2f0a48ddc15065.
+Prepared only: phone still0282, extended capture29616 active900s. Finish
+that existing capture normally before authorized BOOT-only0283 trial.
+No active download remains. Next reboot download, flash only verified BOOT,
+wait for USB and capture first HFS bad vnode report around boot215s.
+No USERDATA changes or integrity bypass authorized by this preparation.
+
 ## 0283 CI successful; 0282 display assertion reproduced — 2026-12-04
 
 CI47296695260 completed/success for3650171855b161fde20d8fcbc6760457dafd07c8.
