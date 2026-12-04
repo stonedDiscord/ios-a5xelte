@@ -1,3 +1,17 @@
+## 0283 CI successful; 0282 display assertion reproduced — 2026-12-04
+
+CI47296695260 completed/success for3650171855b161fde20d8fcbc6760457dafd07c8.
+Artifact download session62609 is live into research/dreamlte/ci47296695260;
+poll same handle, do not duplicate. Validate tightened manifest and linked
+metadata string before packaging0283 with tested loader/0274 ADT/0282 args.
+0282 extended capture session29616 remains live900s. It now contains actual
+SpringBoard crashes: pc0x1afa2cca8 minus reported slide0x140c4000 gives
+0x19b968ca8, same exact FBSDisplayMonitor assertion site as0281 (empty main
+CADisplay). Backboardd reaches AppleKeyStore and HID notifications; no
+framebuffer discovery success established. Earlier absence of crashes in
+600s capture was timing, not resolution. Preserve full extended capture.
+No phone/root writes this turn; no build cancellation or replacement.
+
 ## 0283 compile gates passed; artifact packaging active — 2026-12-04
 
 CI47296695260 advanced past Build and DREAMLTE profile verification to
