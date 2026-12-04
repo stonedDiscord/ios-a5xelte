@@ -1,3 +1,20 @@
+## 0280 extended: container-path crash persists; HFS flags inconsistency — 2026-12-04
+
+Live extended capture now shows backboardd57 SIGABRT/NSInvalidArgumentException:
+NSURL initFileURLWithPath nil string. Exact slide0x426c000 subtraction maps
+0x192018ee4/0x192018f20 to BaseBoard libraryPath+0x2c/cachesPath+0x10 of
+BSSystemContainerForCurrentProcessPathProvider. Container skeleton success
+did not establish valid container-manager returned paths. Repeated
+hfs_mark_inconsistent Runtime corruption detected messages accompany daemon
+crash loops; source maps this text to HFS_INCONSISTENCY_DETECTED, but caller
+and underlying cause remain unknown. No offline repair, dirty-flag bypass,
+USERDATA redeployment or additional flash performed. Treat filesystem integrity
+as unresolved before next boot trial. Preserve log0280-display-extended.log.
+CI47288944011 exact10c33f581139f580ea7dd18cdd0870d2ee35a307 remains Build
+in_progress. Existing600s follower96267/session94382 still running at check.
+Next inspect completed log, investigate HFS inconsistency callers/container
+path failure and verify0281 artifact when available. GUI remains unverified.
+
 ## 0281 discovery trace prepared — 2026-12-04
 
 Exact0280 IOUserClient.cpp retains donor IOKit tracing behind SWEET-only
