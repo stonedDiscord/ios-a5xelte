@@ -1,3 +1,12 @@
+## 0287 CI queued — 2026-12-04
+
+Pushed dcf480014f5f577a9e428ac0a46dbff5d6225ed0; single push-triggered
+xnu run47331596463 verified queued on stonedDiscord/ios-a5xelte.
+No duplicate dispatch or cancellation. Next follow this exact run, inspect
+compiled0287 source/kernel before packaging. Phone remains0286 Sandbox-check;
+its capture28100 completed normally and must not be resumed/restarted.
+No device writes. Visible SpringBoard remains unverified.
+
 ## 0287 storage progress diagnostic validated locally — 2026-12-04
 
 Sandbox trial capture28100 finished naturally exit0 after1200s,467466 bytes,
