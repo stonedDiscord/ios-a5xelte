@@ -1,0 +1,28 @@
+--- a/bsd/sweet_hfs/core/hfs_vfsops.c
++++ b/bsd/sweet_hfs/core/hfs_vfsops.c
+@@ -90,6 +90,9 @@
+ 
+ /* for parsing boot-args */
+ #include <pexpert/pexpert.h>
++#if defined(__arm64__)
++#include <pexpert/arm64/board_config.h>
++#endif
+ 
+ 
+ #include <kern/locks.h>
+@@ -4436,6 +4439,15 @@
+ void hfs_mark_inconsistent(struct hfsmount *hfsmp,
+ 								  hfs_inconsistency_reason_t reason)
+ {
++#if defined(DREAMLTE)
++	/* Diagnose the existing integrity failure; never alter its handling. */
++	static unsigned dreamlte_hfs_reports;
++	if (dreamlte_hfs_reports < 16) {
++		dreamlte_hfs_reports++;
++		printf("DREAMLTE HFS inconsistent reason %u caller %p\n",
++		    (unsigned)reason, __builtin_return_address(0));
++	}
++#endif
+ 	hfs_lock_mount (hfsmp);
+ 	if ((hfsmp->vcbAtrb & kHFSVolumeInconsistentMask) == 0) {
+ 		hfsmp->vcbAtrb |= kHFSVolumeInconsistentMask;

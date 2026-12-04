@@ -1,3 +1,14 @@
+## HFS caller diagnostic prepared locally — 2026-12-04
+
+Prepared0282 overlay against exact0281 hfs_vfsops.c: first16 existing
+hfs_mark_inconsistent calls print reason and return address under DREAMLTE.
+Includes ARM64 board header explicitly so board guard is available in HFS
+KPI build. No flag clearing, error suppression or repair changes. Initial
+exact-source application PASS; ARM64 compile still required before CI.
+Not pushed/built/flashed. Current0281 capture18137/PID97606 still active
+at17:05, backboardd nil-path crash repeats with no framebuffer enumeration.
+Next validate diagnostic compile and completed capture before next build.
+
 ## 0281 trace: backboardd crashes before framebuffer enumeration — 2026-12-04
 
 At live follower elapsed15:33, IOK records successful AppleKeyStore path/open,
