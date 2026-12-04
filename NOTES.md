@@ -1,3 +1,13 @@
+## 0282 local diagnostic checks pass; full CI compile next — 2026-12-04
+
+Rechecked complete0282 patch git apply --check against exact0281 HFS source:
+PASS. ARM64 Darwin freestanding/mgeneral-regs-only caller-address diagnostic
+fragment compiled with Wall/Wextra/Werror: PASS. This is not a full HFS object
+compile; board-header/KPI integration remains a CI gate.0281 follower97606
+still live at18:38; do not terminate it. No new flash or root modification.
+Push0282 for full DREAMLTE CI; next verify exact build and diagnostic string
+before hardware trial. Preserve all current traces and filesystem safeguards.
+
 ## HFS caller diagnostic prepared locally — 2026-12-04
 
 Prepared0282 overlay against exact0281 hfs_vfsops.c: first16 existing
