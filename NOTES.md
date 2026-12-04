@@ -1,3 +1,16 @@
+## Backboardd entitlement blob length mismatch identified — 2026-12-04
+
+Read-only signature parsing of mounted20H392 IPSW backboardd and original
+saved HFSX /usr/libexec/backboardd both finds XML blob length0x1e33 and
+com.apple.security.system-container=true. Runtime0281 csops for backboardd
+instead returns length0x1317. Exact0281 SweetEntitlements.cpp copy_xml uses
+memcpy of saved original XML, no dictionary reserialization. Therefore
+source blob content must not be assumed identical to runtime blob from
+length/header evidence alone. Cause remains unproven (runtime backing file,
+blob selection/loading or parsing path); obtain current-device bytes/blob
+before claiming version mismatch or missing entitlement. No file modified.
+CI47293346030 remains active at latest check; preserve it.
+
 ## Runtime backboardd XML entitlement blob delivery observed — 2026-12-04
 
 0281 log shows backboardd57 csops syscall170 operation0x10: first408-byte
