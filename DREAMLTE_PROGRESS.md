@@ -1,3 +1,17 @@
+## Mach vector receive address adjustment verified — 2026-12-04
+
+Inspected current ipc_kmsg_put_vector_to_user and common receive completion.
+The saved ith_msg_addr is the actual message buffer for ordinary vectors,
+but linear-vector receives with MACH64_RCV_STACK relocate the message to
+base + max_msg_size - copied_message_size - copied_aux_size. Copied message
+size includes trailer; linear aux follows that message/trailer. A receive
+observer must account for this relocation or explicitly skip that mode;
+reading unadjusted base could silently capture unrelated bytes. Scalar and
+vector functions free kmsg before common completion returns. Next implement
+bounded user-buffer observation with explicit mode coverage and OOL handling;
+never dereference kmsg after put_to_user. No kernel overlay implemented yet.
+No device changes, new CI or flash;0285 remains installed, GUI unverified.
+
 ## Strict host XPC subset decoder implemented — 2026-12-04
 
 Added tools/dreamlte-xpc-error.py for serialized payloads beginning at the
