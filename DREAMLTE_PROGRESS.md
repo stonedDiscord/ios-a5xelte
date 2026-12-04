@@ -1,3 +1,16 @@
+## 0284 startup sample locates HFS synchronization wait — 2026-12-04
+
+Capture28611/PID113676 confirmed live at7m28 and451713 bytes; USB reboot
+status read succeeds, console advances. No reboot or duplicate capture.
+Exact0284 SpringBoard sample slide36cd8000 is inside libxpc bundle service
+discovery during libSystem initialization. Kernel stack includes
+hfs_vnop_lookup+0x254 -> hfs_systemfile_unlock+0x160 ->
+hfs_btsync+0x44 -> msleep+0x7c. This is a sampled HFS synchronization wait,
+not evidence by itself of deadlock, corruption cause, or display failure.
+backboardd sample is still dyld loading. No catalog-invalid report yet.
+Need later samples/continued progress before changing synchronization.
+Existing600s capture preserved; next poll28611 and inspect late/new records.
+
 ## 0284 early boot complete; existing malformed files reproduced — 2026-12-04
 
 Live capture28611/PID113676 reached4m38,445931 bytes. launchd reports Early
