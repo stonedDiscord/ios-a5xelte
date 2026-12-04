@@ -1,3 +1,15 @@
+## 0286 CI queued after local validation — 2026-12-04
+
+Pushed1b8c2e38d896e214870a61ff7d6492ab468664c1 to dreamlte-bringup.
+Single push-triggered xnu run47320879475 is queued on stonedDiscord/ios-a5xelte.
+Prior runs were completed; no cancellation or duplicate dispatch. Eleven
+host parser/framing fixtures pass. Overlay reverse/apply roundtrip reproduces
+patched mach_msg.c SHA25687cb534e39cef8aec608274cea9fe24eda8de7a3541027b1316b3246ae21b62f.
+Local ARM64 syntax already passed. Next poll this exact CI; inspect full
+compile/link artifacts and overlay source before packaging. Observer requires
+dreamltexpc=1 in future BOOT args. No new flash or device write; phone remains
+0285. Runtime container error and visible SpringBoard remain unverified.
+
 ## 0286 full Mach receive source syntax compile passed — 2026-12-04
 
 Local ARM64 syntax compilation of patched osfmk/ipc/mach_msg.c passed with
