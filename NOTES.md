@@ -1,3 +1,15 @@
+## 0281 first live IOK trace and recurring SpringBoard trap — 2026-12-04
+
+At follower elapsed13:16 (PID97606/session18137 still live), actual trace
+appears: IOK backboardd path IODeviceTree:/arm-io/pearl-sep -> none.
+This confirms runtime filter/logging works; missing pearl-sep is observed,
+not established as display root cause. SpringBoard27/94 SIGTRAP repeats:
+PC0x1d4f2cca8 minus slide0x395c4000 =0x19b968ca8, same previously decoded
+"failed to find the main CADisplay" assertion. No display service matching,
+framebuffer open or swap evidence yet. Continue existing1200s capture to
+terminal, then inspect all IOK operations and late backboardd exception.
+No new build, reboot, filesystem repair or host device writes.
+
 ## 0281 backboardd exec; trace code verified in binary — 2026-12-04
 
 Live1200s follower PID97606/session18137 rechecked at elapsed10:21.
