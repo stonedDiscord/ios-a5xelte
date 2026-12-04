@@ -1,3 +1,14 @@
+## 0281 discovery trace prepared — 2026-12-04
+
+Exact0280 IOUserClient.cpp retains donor IOKit tracing behind SWEET-only
+preprocessor guards, so S8 has no path/matching/open trace. Added0281 overlay
+to include DREAMLTE in all seven existing diagnostic guards, preserving the
+400-line budget and backboardd/SpringBoard default filter. No IPC/matching
+return behavior changed. Exact compiled source git apply check/application
+PASS; seven guard-only replacements verified. Next CI compile, exact artifact
+verification and BOOT-only trial to identify failing CADisplay discovery.
+0280 remains installed; extended capture session94382 continues.
+
 ## 0280 SIGTRAP resolved: main CADisplay list is empty — 2026-12-04
 
 Extended capture0280-display-extended.log now records repeated SpringBoard
