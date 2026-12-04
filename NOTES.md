@@ -1,3 +1,18 @@
+## 0287 BOOT flashed; Apple logo reported on prior0286 — 2026-12-04
+
+User reported an Apple logo while0286 Sandbox-check was installed. This is
+physical display evidence, not proof of SpringBoard initialization. Download
+reboot request had already been acknowledged before report arrived;21637
+exited0 with same-port04e8:685d verification. No late0286 console captured.
+Packaged0286/0287 loader bytes compare identical (raw loader differs by normal
+packer header fields). Candidate checksum reverified. Heimdall28549 uploaded
+only BOOT to100%, exited0 and rebooted. Installed0287 image SHA256
+00d94d8e6b7dc304d519c724f73c2f7b51e02743827aed47371128292ac2b443.
+No USERDATA or protected partition write. Next check USB return and start one
+bounded0287 console capture, inspect UFS SAMPLE progress and display outcome.
+CI source/harness failure remains documented; local content/harness/LSE checks
+passed. No new build or cancellation. Visible SpringBoard still unverified.
+
 ## 0287 BOOT packaged and verified — 2026-12-04
 
 Completed local skipped CI LSE scan: zero code hits. Packaged0287 kernel
