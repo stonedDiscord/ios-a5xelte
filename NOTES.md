@@ -1,3 +1,20 @@
+## Container reply-error boundary located — 2026-12-04
+
+Exact-cache query execution1c4c42c18 calls request/reply helper1c4c3cb60
+at1c4c43030. Helper calls synchronous request import1c4c53d5c at1c4c3cc84,
+classifies XPC reply/error types, and separately extracts `ReplyErrorExtended`
+(string at1c4c55a14) at1c4c3cdd8..cdef0 via error-object parser1c4c3062c.
+Transport failures and service reply errors follow different branches;
+runtime values remain unknown. Private disassembly saved under
+research/dreamlte/ci47310710513/container-{query-execute,request-reply,sync-request-helper}.txt.
+Next resolve import pointer1daca1520 and error-object parser layout, then
+choose bounded observation of reply/error preserving results. Do not infer
+service rejection, missing entitlement, or transport failure from this
+static control flow alone. General os_log traversal reached libdispatch
+runtime implementation selectors and did not establish the transport.
+Phone remains0285; capture18720 completed, no new CI/build/flash or repair.
+Visible SpringBoard remains unverified. AGENTS.md changes excluded.
+
 ## Container query logging coverage checked — 2026-12-04
 
 Exact iOS16 cache disassembly saved privately in
