@@ -1,0 +1,34 @@
+--- a/bsd/sweet_hfs/core/hfs_catalog.c
++++ b/bsd/sweet_hfs/core/hfs_catalog.c
+@@ -37,6 +37,9 @@
+ #include <libkern/libkern.h>
+ 
+ #include <sys/utfconv.h>
++#if defined(__arm64__)
++#include <pexpert/arm64/board_config.h>
++#endif
+ 
+ #include "hfs.h"
+ #include "hfs_catalog.h"
+@@ -1580,6 +1583,21 @@
+ cat_update(struct hfsmount *hfsmp, struct cat_desc *descp, struct cat_attr *attrp,
+ 	const struct cat_fork *dataforkp, const struct cat_fork *rsrcforkp)
+ {
++#if defined(DREAMLTE)
++	static unsigned dreamlte_catalog_reports;
++	const struct cat_fork *forks[2] = { dataforkp, rsrcforkp };
++	for (unsigned i = 0; i < 2 && dreamlte_catalog_reports < 24; i++) {
++		const struct cat_fork *f = forks[i];
++		if (f && f->cf_size > 0 &&
++		    howmany((uint64_t)f->cf_size, hfsmp->blockSize) > f->cf_blocks) {
++			dreamlte_catalog_reports++;
++			printf("DREAMLTE HFS catalog invalid cnid=%u fork=%u size=%llu blocks=%u virtual=%u caller=%p\n",
++			    (unsigned)attrp->ca_fileid, i, (unsigned long long)f->cf_size,
++			    (unsigned)f->cf_blocks, (unsigned)f->cf_vblocks,
++			    __builtin_return_address(0));
++		}
++	}
++#endif
+ 	return cat_update_internal(hfsmp, false, descp, attrp, dataforkp, rsrcforkp);
+ }
+ 

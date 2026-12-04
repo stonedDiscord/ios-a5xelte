@@ -1,3 +1,7 @@
+## 0284 catalog-boundary diagnostic locally validated — 2026-12-04
+
+Original catalog scan confirms rejected CNIDs321320/321322 are absent; parent307174 is db and307221 is com.apple.xpc.launchd. These are runtime-created records, not imported files at those CNIDs. Prepared0284 bounded24 reports in cat_update when nonempty fork size exceeds allocated blocks, logging CNID/fork/size/blocks/virtual blocks/caller before unchanged update. Exact modified catalog source local ARM64 compile passes. Overlay generated against archived0283 source. Not built in CI or flashed yet; no new run started. Current controller88813/0283 capture remains live; preserve it. Next assess capture and catalog-boundary diagnostic before repairing files; no integrity bypass or USERDATA redeployment.
+
 ## 0283 identifies nonempty zero-block runtime files — 2026-12-04
 
 XNU USB returned address61; controller88813 now follows0283-console.log
