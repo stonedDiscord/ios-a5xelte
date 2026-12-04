@@ -1,3 +1,17 @@
+## Sandbox trial: repeated storage-lock wait localized — 2026-12-04
+
+Capture28100/child122464 revalidated live at17m59 of1200s; preserve it.
+Three sampler passes show identical backboardd57 and SpringBoard27 stacks
+and CPU times. Exact0286 kernel symbols resolve backboardd kernel frames
+through lck_mtx_lock_contended to dreamlte_ufs_strategy+0xd0, then
+spec_strategy/buf_strategy/VNOP_STRATEGY. Source acquires dreamlte_ufs_lock
+before synchronous bounce-buffer I/O. SCSI polling may sleep while retaining
+this mutex; command deadline exists. This localizes a storage-lock wait,
+but does not identify its owner or prove deadlock. Next inspect lock-owner
+progress and timer wakeups before changing I/O semantics. No nil-path crash,
+XPC reply sample or SwapEnd in latest retained tail; GUI remains unverified.
+No build, cancellation, reboot, flash or filesystem repair in this milestone.
+
 ## Sandbox trial USB returned; policy checks verified — 2026-12-04
 
 USB1209:0001 returned at address69. Single1200s capture session28100,
