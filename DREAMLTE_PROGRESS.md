@@ -1,3 +1,17 @@
+## PRNG warning path narrowed read-only — 2026-12-04
+
+Exact source IPSW prng_seedctl strings identify /var/db/prng.seed. Catalog
+lookup in original saved HFSX image finds neither /var/db/prng.seed nor
+/private/var/db/prng.seed; /private/var exists (directory040755). Original
+/private/var/containers/Data/System is absent as expected before boot repair.
+This suggests inspecting runtime-created records/metadata, but does not prove
+the current phone's seed path or HFS failing caller. No phone/raw-image write.
+Generic HFS warning lacks call-site data; several branches have accompanying
+specific messages absent from capture, so do not infer a bad volume header
+or B-tree node from this warning alone. CI47288944011 rechecked in_progress
+for exact10c33f581139f580ea7dd18cdd0870d2ee35a307. Next exact0281 artifact
+verification and runtime call-site/container failure investigation.
+
 ## Read-only catalog audit; HFS warnings precede UI crash loops — 2026-12-04
 
 First0280 HFS inconsistency messages occur during prng_seedctl boot task,
