@@ -1,3 +1,15 @@
+## 0288 runtime reached mount setup and seputil — 2026-12-04
+
+Existing capture18874 remains live. Root mounted as HFS iOSRoot; launchd
+completed ignition, ran fsck/mount/mount_hfs and advanced to seputil.
+HFS orphan cleanup logged cat_delete thread-record1432913 failure and
+inconsistent reason2 caller0xfffffff00774d3cc, then removed3 orphaned files
+and1 directory and continued boot. This is actual filesystem evidence;
+not evidence that filesystem repair is required for the display blocker.
+No speculative repair/redeployment performed. At426004 captured bytes no
+panic(cpu, tccd named operation or SpringBoard/backboardd launch was present.
+Continue existing1200-second capture18874; do not restart/reboot for silence.
+
 ## 0288 installed; USB returned and bounded capture active — 2026-12-04
 
 USB download reboot acknowledged and same-port04e8:685d verified (address72).
