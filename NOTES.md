@@ -7,7 +7,9 @@ pre-render-server path. Subsequent backboardd launch repeats the exception.
 No DREAMLTE XPC reply sample in checked log. This is diagnostic coverage
 failure/inconclusive observation, not evidence that the container query
 succeeded. Common successful Mach receive and continuation reach the patched
-completion; process-name API returns p_name, not a different executable path.
+completion. Source check: proc_name_address returns p_comm; the separate
+proc_longname_address returns p_name. Both target names fit p_comm, so this
+does not by itself explain the missing sample.
 Still need examine actual transport/error and sample gates before a new build.
 Latest containermanager paths include Backup/SystemContainers and mobilegestalt
 system-group cache; missing paths alone do not identify the query error.
