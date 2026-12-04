@@ -1,3 +1,15 @@
+## 0285 CI launched on build fork — 2026-12-04
+
+Pushed aaf3d99d6def6427d26c164c9618d91a2c675f54 once to
+stonedDiscord/ios-a5xelte dreamlte-bringup. Push-triggered xnu run47310710513
+was verified in_progress at that exact commit. No competing run or cancel.
+Use explicit -R stonedDiscord/ios-a5xelte: gh default resolves to donor
+wardevsa/ios-a5xelte and its empty run list was misleading.
+Next poll47310710513, download only after success, then verify exact0285
+compiled sources/profile/kernel and preserve0284 loader/ADT/bootargs in
+BOOT packaging. Phone remains0284; initial and extended captures completed.
+No new flash or USERDATA host write. User AGENTS.md changes excluded.
+
 ## 0285 container failed-send diagnostic activated locally — 2026-12-04
 
 Moved prepared0285 overlay from pending into active DREAMLTE profile.
