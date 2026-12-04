@@ -1,3 +1,15 @@
+## 0280 ten-minute capture complete: backboardd launches — 2026-12-04
+
+Existing600s follower/session67949 completed normally,480291 bytes saved in
+research/dreamlte/ci47140347525/0280-console.log. Late capture now includes
+exec backboardd after SpringBoard, with no CRASH lines. This improves the
+observed milestone over0279, but does not yet prove display discovery or UI.
+No IOMFB swaps/frame events observed. Sampler prints begin0/1 without task
+snapshots; it does not establish a userspace stack. Started a separate600s
+capture0280-display-extended.log to observe backboardd/display behavior.
+No kernel rebuild or phone write during this observation. Next inspect live
+extended follower, symbolize any crash and require actual frame/screen evidence.
+
 ## 0280 reaches SpringBoard; extended capture pending — 2026-12-04
 
 Live0280 capture confirms AppleCLCD1440x2960, HFS root mount, successful
