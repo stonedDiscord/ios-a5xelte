@@ -1,3 +1,16 @@
+## 0286 backboardd startup observed; capture remains live — 2026-12-04
+
+Revalidated session40901 and child120889 live at12m05 elapsed of the
+existing1200-second capture. Retained log is520694 bytes at this check.
+backboardd57 and containermanager65 have started; backboardd first sample
+has one thread, pc/lr1b70ffd08. Latest output includes notifyd91 startup.
+No ReplyErrorExtended sample, initFileURL exception, panic(cpu or SwapEnd
+in retained bytes yet. This does not establish a successful container query
+or display initialization; observer coverage is bounded and boot ongoing.
+Preserve the same capture until normal completion. Next inspect new bytes
+and decode any XPC reply before selecting a fix. No build, cancellation,
+reboot, flash or filesystem repair. Visible SpringBoard remains unverified.
+
 ## 0286 USB returned; live console capture active — 2026-12-04
 
 USB1209:0001 returned at host address67 after0286 BOOT flash; earlier absence
