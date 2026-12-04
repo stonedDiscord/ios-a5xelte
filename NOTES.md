@@ -1,3 +1,19 @@
+## Container synchronous XPC and extended-error schema verified — 2026-12-04
+
+Resolved request import1daca1520 encoded pointer201d1bee000 to exact cache
+symbol1d1bee000 _xpc_connection_send_message_with_reply_sync. Query helper
+therefore receives an XPC reply rather than a sendto datagram. Parser
+1c4c3062c expects ReplyErrorExtended dictionary fields ErrorType, ErrorCategory,
+ErrorPath, ErrorPOSIXErrno (strings1c4c541b4/1be/1cc/1d6). Parser passes
+category/type/path/POSIX errno to constructor1c4c30c24; runtime values unknown.
+Private parser disassembly saved ci47310710513/container-extended-error-parser.txt.
+Next develop bounded observation of synchronous XPC reply/error fields or
+its serialized Mach reply, retaining original return values. Need verify XPC
+wire layout and observation boundary before implementation; do not treat
+this static schema as evidence of any particular runtime rejection.
+0285 remains installed; capture18720 completed normally. No new build,
+flash, reboot, capture or host partition writes. GUI remains unverified.
+
 ## Container reply-error boundary located — 2026-12-04
 
 Exact-cache query execution1c4c42c18 calls request/reply helper1c4c3cb60
