@@ -1,3 +1,15 @@
+## 0288 tccd named-profile operations verified at runtime — 2026-12-04
+
+Original live capture18874 records tccd38 named op22 and op1 both accepted
+without policy (explicit lab mode). This verifies exact-cache ABI handling
+was exercised; it does not prove policy enforcement or sustained service
+survival. Only one tccd exec and no tccd crash recorded at581535 bytes.
+Backboardd57 opened AppleCLCD successfully and probes absent IOAcceleratorES
+and Legacy services. No framebuffer swaps yet at that observation.
+UFS second sample completed7238 versus2087 initially: storage progressed.
+Continue original1200-second capture18874/PID128448 to natural completion;
+no reboot, new capture or build. Visible SpringBoard remains unverified.
+
 ## 0288 first GUI sample decoded; original capture still active — 2026-12-04
 
 First sample eventually completed: backboardd57 has1 thread, SpringBoard27
