@@ -1,3 +1,18 @@
+## Read-only catalog audit; HFS warnings precede UI crash loops — 2026-12-04
+
+First0280 HFS inconsistency messages occur during prng_seedctl boot task,
+with seed load/store EINVAL, before early boot complete. This contradicts
+an assumption they arise only after daemon crash loops. Exact HFS caller
+still unproven. Read-only scan of saved32GiB source HFSX catalog examined
+184093 file records: no zero CNID, unsupported file type, logical fork size
+exceeding allocated blocks, or short resident extents with unused last slot.
+Private report ci47140347525/offline-catalog-audit.json. This limited audit
+covers the original local image, not current phone state or full B-tree/
+extent/attribute consistency; it does not establish filesystem health.
+No source image/phone writes. CI47288944011 remains active at latest poll.
+Next obtain runtime HFS call-site evidence and container-manager failure
+outputs; preserve pending0281 diagnostic build.
+
 ## 0280 extended capture terminal; 0281 verified CI wait — 2026-12-04
 
 Session94382 completed normally after600s,811878 bytes retained at private
