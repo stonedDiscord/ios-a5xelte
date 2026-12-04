@@ -1,3 +1,14 @@
+## 0283 BOOT trial queued after existing capture — 2026-12-04
+
+Session88813 is a live sequential controller waiting for exact capture
+PID101013 (0282-extended.log) to exit normally. It sends no signal. After
+exit it rechecks fixed0283 image SHA256 and BOOT verifier, requests download
+mode, flashes BOOT only, waits up to120s for XNU USB and captures0283 for600s
+to ci47296695260/0283-console.log. Do not duplicate flash/reboot/capture while
+controller is live. Poll session88813 and capture29616. Wait bounded1000s;
+identity change or missing USB stops sequence instead of retry flashing.
+Phone is still0282 at queue creation. No new CI run or USERDATA deployment.
+
 ## Original data/resource fork audit clean; capture preserved — 2026-12-04
 
 Read-only audit of both data and resource forks across184093 original saved
