@@ -1,3 +1,21 @@
+## 0284 build watch and 0283 extended capture live — 2026-12-04
+
+Authoritative CI47301728729 remains Build/in_progress. Existing-run watcher
+session78006 only observes that run; no replacement build or cancellation.
+Capture41128/PID103470 confirmed live at4m11 with965116 bytes; preserve its
+600s completion before any reboot. The0283 backboardd crash is reproduced
+with slide0x4eac0000, same NSURL nil-path exception. Kernel registrations do
+not establish a usable display. Exact container request helper0x1c4c4b6ac
+uses container query class12, get_single_result, then sandbox extension
+activation for a new object. Actual query error is still needed; this
+static call sequence alone does not identify the fault.
+Pending0285 syscall diagnostic additionally passed clean git apply check
+and exact reverse/apply byte roundtrip against working0284 syscall source;
+local ARM64 compile passed previously. It stays outside profile glob and
+has not been built or flashed. No USERDATA changes. Next poll capture41128
+and watcher78006; download/verify0284 only after successful CI, and do not
+interrupt capture for the BOOT trial.
+
 ## 0283 container crash reproduced; pending failed-send diagnostic — 2026-12-04
 
 Extended read-only capture is active: session41128, PID103470,
