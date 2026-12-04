@@ -1,3 +1,19 @@
+## Container helper confirms errors outside extended-reply coverage — 2026-12-04
+
+Read exact-cache container-request-reply disassembly after0286 completed.
+Helper1c4c3cb60 can return without synchronous send: connection acquisition
+result at1c4c3cc74 branches directly to1c4c3cf50 when NULL. Other entry modes
+construct errors locally at1c4c3cf58/1c4c3cfa4. After a send, XPC object-type
+and transport-error branches1c4c3cc8c..1c4c3cd70 bypass ReplyErrorExtended;
+only the normal branch with an error out pointer extracts that key at
+1c4c3cdd8..1c4c3cde8. Final1c4c3d000..d02c synthesizes an error when status
+is not1 and no extended object exists. These are static alternatives, not
+observed runtime outcomes.0286 literal-key matching cannot distinguish them.
+Next resolve connection-acquisition/error status boundary or add bounded
+coverage accounting before another trial; widening string search alone
+would still miss locally synthesized/transport failures. No new build,
+capture, reboot, flash or repair. Phone remains0286; GUI unverified.
+
 ## 0286 capture completed; nil-path crash persists — 2026-12-04
 
 Existing session40901 completed normally exit0 after1200s, retaining
