@@ -1,3 +1,18 @@
+## 0280 verified BOOT trial; runtime capture active — 2026-12-04
+
+CI47140347525 completed successfully for 2d98836217bf61b0fa180c3f33e66fd4a4ee5ff1.
+Downloaded kernel/buildtree; DREAMLTE profile, overlay SHA and compiled
+SweetFramebuffer disp0/DisplayIntegrated/SurfaceWidth/SurfaceHeight checks pass.
+Kernel SHA256 3f0a91d44fef9fa81f7625e8db116b1743521e114262629cde8bb01966c4fb73.
+0280 BOOT SHA256 06f01bfc5c899b198ef59edbd101c4c5f2b0fa0b1978917d81fa0b9f07827f2b;
+stock metadata/payload/USB verifier PASS. Same tested0274 ADT, loader and0279
+bootargs retained. Authorized BOOT-only Heimdall upload100% and reboot completed.
+XNU USB returned after delayed enumeration at address53; console readable.
+Private capture research/dreamlte/ci47140347525/0280-console.log follows600s,
+exec session67949. SpringBoard/display success still unverified. Next inspect
+capture for root mount, SpringBoard trap, backboardd and frame events. No
+USERDATA/protected partition writes, CI cancellation or replacement run.
+
 ## 0279 flashed: SpringBoard starts; display client absent — 2026-12-03
 
 CI47122830811 / commit0ff3c92 produced the verified DREAMLTE kernel. The
