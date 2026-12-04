@@ -1,3 +1,16 @@
+## Dictionary framing helper resolved — 2026-12-04
+
+Exact-cache dictionary method1d1bf272c forwards to1d1be652c, which consumes
+one32-bit word through the bounded raw reader. Dictionary traversal then
+consumes a separate32-bit entry count. The first word is not the count;
+its precise length convention still needs serializer comparison. Traversal
+1d1be9150 confirms nested dictionaries recurse through1d1be8c68 and maintains
+a separate nesting-depth counter through1d1be2a6c/1d1be2a8c. Do not confuse
+that counter with a byte offset. Private disassembly saved under
+ci47310710513/xpc-container-length-reader.txt. Next compare serializer to
+establish length convention, then verify Mach framing/OOL before capture.
+No device changes, CI or flash;0285 remains installed and GUI unverified.
+
 ## Exact-cache string and data readers verified — 2026-12-04
 
 Continued read-only analysis of the installed iOS16 cache. String reader
