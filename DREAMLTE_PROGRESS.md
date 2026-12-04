@@ -1,3 +1,23 @@
+## 0283 extended capture finished normally — 2026-12-04
+
+Session41128 completed exit0 after600s with1201316 bytes saved in private
+ci47296695260/0283-extended-console.log. PID103470 absent, no active console
+follower. Phone remains0283 USB1209:0001 address61. No capture cancelled.
+Full retained capture has75 occurrences of nil string parameter (includes
+repeated annotations, not75 distinct crashes), AppleCLCD registration once,
+no captured framebuffer/surface client open lines and no panic(cpu line.
+Three distinct rejected runtime records remain prng.seed32/0,
+launchd_cache_loader.log375/0 and diskcacherepository.plist168/0 size/blocks.
+No visible GUI proof, no causal connection between HFS and display proved.
+CI47301728729 still Build/in_progress. Exact-run artifact controller84708
+and packaging-only controller11822 both re-polled live; observer78006 also
+belongs to same run. Do not duplicate. Capture completion now removes the
+capture dependency for an authorized BOOT-only0284 trial, but artifacts must
+first pass source/hash/profile and BOOT package verification. No new CI run,
+phone write, integrity bypass, USERDATA reset or repair this milestone.
+Next poll84708/11822 and use their exact verified output; current goal is
+still unachieved because SpringBoard display has not been established.
+
 ## 0284 pinned packaging controller queued — 2026-12-04
 
 Packaging-only controller11822 waits for controller84708's successful
