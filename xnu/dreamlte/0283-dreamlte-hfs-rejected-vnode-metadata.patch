@@ -1,0 +1,36 @@
+--- a/bsd/sweet_hfs/core/hfs_cnode.c
++++ b/bsd/sweet_hfs/core/hfs_cnode.c
+@@ -40,6 +40,9 @@
+ #include <sys/namei.h>
+ 
+ #include <kern/locks.h>
++#if defined(__arm64__)
++#include <pexpert/arm64/board_config.h>
++#endif
+ 
+ #include <miscfs/specfs/specdev.h>
+ #include <miscfs/fifofs/fifo.h>
+@@ -942,6 +945,23 @@
+ 			(attrp->ca_blocks < forkp->cf_blocks ||
+ 			 howmany((uint64_t)forkp->cf_size, hfsmp->blockSize) > forkp->cf_blocks ||
+ 			 (vtype == VLNK && (uint64_t)forkp->cf_size > MAXPATHLEN)))) {
++#if defined(DREAMLTE)
++		/* Identify rejected metadata without accepting or changing it. */
++		static unsigned dreamlte_bad_vnode_reports;
++		if (dreamlte_bad_vnode_reports < 16) {
++			dreamlte_bad_vnode_reports++;
++			int namelen = descp->cd_nameptr && descp->cd_namelen > 0 ?
++			    MIN(descp->cd_namelen, 96) : 0;
++			printf("DREAMLTE HFS bad vnode cnid=%u parent=%u name=%.*s mode=%o type=%u blocks=%u fork=%u size=%llu blocksize=%u flags=%x\n",
++			    (unsigned)attrp->ca_fileid, (unsigned)descp->cd_parentcnid,
++			    namelen, namelen ? (const char *)descp->cd_nameptr : "",
++			    (unsigned)attrp->ca_mode, (unsigned)vtype,
++			    (unsigned)attrp->ca_blocks,
++			    forkp ? (unsigned)forkp->cf_blocks : 0,
++			    forkp ? (unsigned long long)forkp->cf_size : 0ULL,
++			    (unsigned)hfsmp->blockSize, (unsigned)flags);
++		}
++#endif
+ 		/* Mark the FS as corrupt and bail out */
+ 		hfs_mark_inconsistent(hfsmp, HFS_INCONSISTENCY_DETECTED);
+ 		retval = EINVAL;

@@ -1,3 +1,17 @@
+## 0283 rejected-vnode metadata diagnostic validated — 2026-12-04
+
+Prepared0283 bounded first16 reports at exact failing hfs_getnewvnode sanity
+check: file CNID/parent/name, mode/type, total blocks, fork blocks/size,
+allocation block size and flags. Preserves original inconsistency mark and
+EINVAL rejection. Full patched hfs_cnode.c local ARM64 syntax compile passed
+against exact0282 CI tree/log using /usr/bin/clang and corrected CI_DXB path
+/Users/runner/work/ios-a5xelte/ios-a5xelte/dxb. git apply --check passed.
+The saved0274 ADT used by0282 contains /arm-io/disp0 with device_type
+ display-subsystem and1440x2960 canvas; source presence does not establish
+userspace IODeviceTree iteration succeeds. Existing0282 capture session89909
+remains live; preserve it until normal completion. Next CI build0283, then
+verify exact source and diagnostic before a later BOOT-only trial.
+
 ## 0282 runtime caller resolves to vnode metadata sanity check — 2026-12-04
 
 XNU USB returned without cable replug at address57. Read-only console follower
