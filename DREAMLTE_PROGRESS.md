@@ -1,3 +1,16 @@
+## 0288 ARM64 object and patch checks passed — 2026-12-04
+
+Exact-source reverse/apply roundtrip with fuzz0 passed. Actual ARM64 object
+compilation sweet_amfi.c passed; private object in0288-local-objs. Initial
+object attempt failed only because output directory was absent; created it
+and reran successfully. Updated artifact manifest sweet_amfi source hash and
+explicit named-op lab diagnostic marker for0288. Profile generator includes
+all DREAMLTE overlays automatically, including0288. Host helper tests and
+syntax compilation previously passed. Full CI/link and runtime remain pending;
+no CI dispatch, new capture, reboot or flash yet. Next inspect current Actions
+state before pushing a single0288 build. Preserve running0287/loading bar;
+visible SpringBoard remains unverified.
+
 ## 0288 named-profile host checks passed — 2026-12-04
 
 Verified original tccd profile string at unslid0x100057849 is com.apple.tccd.
