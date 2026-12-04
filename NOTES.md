@@ -1,3 +1,19 @@
+## 0286 nil-container-path crash reproduced without reply sample — 2026-12-04
+
+Existing capture40901/child120889 revalidated live at16m29 elapsed.
+0286 backboardd57 now raises NSURL initFileURLWithPath nil-string exception;
+throw stack includes1a0898ee4/1a0898f20 and100fa1858, matching the prior
+pre-render-server path. Subsequent backboardd launch repeats the exception.
+No DREAMLTE XPC reply sample in checked log. This is diagnostic coverage
+failure/inconclusive observation, not evidence that the container query
+succeeded. Common successful Mach receive and continuation reach the patched
+completion; process-name API returns p_name, not a different executable path.
+Still need examine actual transport/error and sample gates before a new build.
+Latest containermanager paths include Backup/SystemContainers and mobilegestalt
+system-group cache; missing paths alone do not identify the query error.
+Preserve1200s capture until normal end. No new build, flash, reboot or repair.
+Visible SpringBoard remains unverified; IOSurface causality is not proved.
+
 ## 0286 backboardd startup observed; capture remains live — 2026-12-04
 
 Revalidated session40901 and child120889 live at12m05 elapsed of the
