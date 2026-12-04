@@ -1,3 +1,20 @@
+## 0286 packaged and verified; BOOT trial pending — 2026-12-04
+
+CI47320879475 completed SUCCESS at1b8c2e38d896e214870a61ff7d6492ab468664c1.
+Artifact download76868 completed exit0. Existing verifier PASS22 sources,
+14 symbols,145 markers. Additional observer check confirms exact compiled
+mach_msg.c matches locally syntax-checked source SHA256
+87cb534e39cef8aec608274cea9fe24eda8de7a3541027b1316b3246ae21b62f;
+linked kernel includes dreamltexpc, ReplyErrorExtended and both capture markers.
+Kernel SHA256a5b8f1f4b679733b6a136c6564c5b3fbb58898f77924e3163a1c249435088572.
+Packaged shim/out/dreamlte-xnu-0286-display.img, SHA256
+7dd2a87021e453e97a9dad007b8cc6a98d23b239a79128beafe7254f9142844a.
+BOOT verifier PASS; retained0285 ADT/loader/cmdline plus dreamltexpc=1.
+No device flash yet. Last USB check showed1209:0001 XNU gadget, not download
+mode. Next establish supported transition to download mode, BOOT-only flash,
+then bounded console capture. No USERDATA repair or redeployment authorized
+by this milestone. Visible SpringBoard remains unverified.
+
 ## 0286 CI queued after local validation — 2026-12-04
 
 Pushed1b8c2e38d896e214870a61ff7d6492ab468664c1 to dreamlte-bringup.
