@@ -1,3 +1,19 @@
+## 0282 capture completed; original vnode sanity audit clean — 2026-12-04
+
+Session89909 completed normally:472488 bytes captured in600 seconds, private
+ci47293346030/0282-console.log. Read-only subsequent snapshot saved476915
+bytes as0282-postcapture.log; XNU USB control reads still succeed. Current
+0282 retained trace has no framebuffer matching trace or CADisplay/nil-path
+exception yet; lack of those messages is not successful GUI initialization.
+Do not poll session89909 as live or claim0281 failures are already observed
+in0282. CI47296695260 remains Build/in_progress at latest authoritative poll.
+Read-only original32GiB HFSX catalog audit checked184093 file records:
+181765 regular,2328 symlinks, none VBAD, none logical data size exceeding
+allocated fork blocks, none symlink size greater than1024. Private result
+original-vnode-sanity-audit.json. Scope is original saved image only, not
+current-device metadata, resource forks or all filesystem invariants.
+Next use0283 actual rejected-file diagnostic before choosing repair.
+
 ## 0283 verification tightened; current work preserved — 2026-12-04
 
 Commit bfe62aa extends artifact verifier manifest to exact patched HFS
