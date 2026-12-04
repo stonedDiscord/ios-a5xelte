@@ -1,3 +1,10 @@
+## 0283 CI active — 2026-12-04
+
+Push3650171855b161fde20d8fcbc6760457dafd07c8 started xnu CI47296695260;
+GitHub reports in_progress. No other build started or cancelled.0282 phone
+capture session89909 remains live. Next poll this exact run/capture; validate
+0283 compiled hfs_cnode.c and linked metadata diagnostic before packaging.
+
 ## 0283 rejected-vnode metadata diagnostic validated — 2026-12-04
 
 Prepared0283 bounded first16 reports at exact failing hfs_getnewvnode sanity
