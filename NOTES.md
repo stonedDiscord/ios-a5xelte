@@ -1,3 +1,15 @@
+## 0285 first failed-container-send payload captured — 2026-12-04
+
+Capture18720/PID116328 revalidated live at11m35. First bounded0285 report
+from containermanager65 fd3: errno55,203 bytes; printable payload contains
+`Libnotify: notify_register_coalesced_registration failed with code 9 on line 2949`.
+This verifies the diagnostic captures logging text. It is a libnotify
+registration error, not yet the system-container query failure behind the
+backboardd nil path. Do not equate notify code9 with syscall errno55 or
+container-service error codes. No nil-path exception or SwapEnd captured yet.
+Preserve the same1200s capture; inspect subsequent bounded payloads and
+backboardd outcome before choosing another change. No new build or flash.
+
 ## 0285 USB returned; capture verified live — 2026-12-04
 
 After the verified BOOT-only upload, XNU USB returned and controller18720
