@@ -1,3 +1,16 @@
+## 0288 named-profile host checks passed — 2026-12-04
+
+Verified original tccd profile string at unslid0x100057849 is com.apple.tccd.
+New tools/dreamlte-sandbox-named-test.py compiles and executes the actual
+helper extracted from supplied source with modeled copyin/copyinstr faults.
+PASS: both opt-in gates, caller/profile scope, NULL/faulting user memory,
+64-byte nonterminated name rejection and unsupported parameter rejection.
+This verifies helper behavior only; kernel integration/runtime still pending.
+ARM64 syntax check previously passed. Next patch roundtrip/object check,
+profile/manifest integration and single CI build before any BOOT trial.
+No device changes, new capture or CI dispatch. Phone remains0287; loading
+bar last reported, visible SpringBoard interface remains unverified.
+
 ## 0288 tccd named-profile lab workaround prepared — 2026-12-04
 
 Added xnu/dreamlte/0288-dreamlte-tccd-named-profile-lab.patch; applied to
