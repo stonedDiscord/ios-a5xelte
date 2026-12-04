@@ -1,3 +1,24 @@
+## Exact-cache named Sandbox profile ABI decoded — 2026-12-04
+
+Original tccd has one sandbox_init import call at unslid0x10001305c,
+flags1 and error pointer on stack; nonzero branches0x10001333c into abort.
+Exact20H392 shared cache sandbox_init0x1d1af5834 tail-calls
+sandbox_init_with_parameters0x1d1af5470. Flags1 selects dynamically resolved
+sandbox_compile_named. That function0x1d416f4d4 calls Sandbox op22 with
+argument containing one user pointer to the profile name. Nonzero falls back
+to file search0x1d416f39c; failure produces profile-not-found error.
+Zero constructs a24-byte named-profile object (name pointer, two zero words).
+sandbox_apply0x1d416f6a4 calls helper0x1d416f614. Named branch passes op1
+with three user words: name pointer, optional parameter pointer, parameter
+length. sandbox_apply supplies NULL parameters, so last two words are zero.
+Compiled-blob branch instead uses op0; it remains a separate protocol.
+These are static ABI facts, not observed syscall coverage for tccd. Existing
+lab handler only accepts op2. Next prepare explicitly gated named-profile
+compatibility for no-sandbox mode, validate bounded names/pointers and avoid
+claiming policy enforcement; do not broaden unknown calls to success.
+Need host checks and ARM64 compile before CI/trial. No new build, reboot,
+flash or capture; installed0287 last reported Apple logo/loading bar.
+
 ## 0287 tccd abort reason recovered — 2026-12-04
 
 Completed capture lines7771-7794 retain two explicit crash records:
