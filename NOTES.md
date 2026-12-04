@@ -1,3 +1,16 @@
+## 0283 BOOT upload successful; USB return pending — 2026-12-04
+
+0282 extended capture29616 completed normally after900s:1215569 bytes saved
+to ci47293346030/0282-extended.log. No capture was cancelled. Controller
+88813 then reverified fixed0283 image SHA256 and full BOOT verifier PASS,
+received download reboot acknowledgement and04e8:685d enumeration. Heimdall
+BOOT upload reached100%, reported success and rebooted phone. Image SHA256
+ab7a45dfe99efc13581f31f53e7a7d83b4ff52753b6da146cf2f0a48ddc15065.
+Controller88813 now waits up to120s for XNU USB, then starts600s0283 capture
+at ci47296695260/0283-console.log. Poll same handle; no duplicate flash or
+capture. Only BOOT host write; no USERDATA/GPT/protected partition write.
+No GUI success claimed. Next inspect bounded HFS bad vnode file/predicate.
+
 ## Render-server ownership confirms display dependency — 2026-12-04
 
 Exact IPSW backboardd launch plist owns com.apple.CARenderServer with
