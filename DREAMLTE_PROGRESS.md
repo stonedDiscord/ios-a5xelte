@@ -1,3 +1,18 @@
+## 0284 early boot complete; existing malformed files reproduced — 2026-12-04
+
+Live capture28611/PID113676 reached4m38,445931 bytes. launchd reports Early
+boot complete at221s. Same persisted CNIDs321320 prng.seed32/0 and321322
+launchd_cache_loader.log375/0 are rejected again. No catalog-invalid marker
+in retained capture yet. This does NOT prove malformed metadata bypassed
+cat_update on this boot: these files already existed from earlier boots,
+so reading them need not issue a new catalog write. Need a newly generated
+bad record or boundary report before assigning cause. No repair/bypass.
+Exact0284 sorted symbols saved privately kernel-symbols-sorted.txt:
+cat_update fffffff00774d2e0, hfs_update fffffff007783c30,
+hfs_prepare_fork_for_update fffffff0077890f0. Preserve ongoing600s capture;
+no new build, reboot, or console reader. Next inspect new runtime catalog
+boundary events and backboardd outcome. Visible GUI remains unverified.
+
 ## 0284 USB returned; capture active — 2026-12-04
 
 Controller28611 verified same-port XNU USB return and started600s capture
