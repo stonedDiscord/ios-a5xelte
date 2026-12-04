@@ -1,3 +1,25 @@
+## 0282 runtime caller resolves to vnode metadata sanity check — 2026-12-04
+
+XNU USB returned without cable replug at address57. Read-only console follower
+session89909 is active for600 seconds, writing private
+research/dreamlte/ci47293346030/0282-console.log; do not cancel/restart it.
+AppleCLCD registered1440x2960 and boot reached prng_seedctl around215 seconds.
+First ten bounded diagnostics all show reason0 caller0xfffffff007752368.
+Exact0282 nm/disassembly resolves hfs_getnewvnode+0x108, immediately after
+call to hfs_mark_inconsistent at0xfffffff007752364; return EINVAL22 follows.
+Exact archived hfs_cnode.c sanity check rejects VBAD, insufficient total or
+fork blocks for file size, or oversized symlink. This is an active vnode
+metadata rejection, not just stale unclean-unmount flag. Actual file and
+failing predicate still unknown; next bounded diagnostic should report
+CNID/name/mode/type, attribute blocks, fork size/blocks and allocation size
+at that check, retaining rejection. No repair or flag clearing justified.
+Private exact source/disassembly/symbols saved alongside capture.
+Separately, exact20H392 IOMobileFramebufferCreateDisplayList once initializer
+at0x1af229980 opens IODeviceTree:/arm-io and examines child device_type for
+display-subsystem/ext-display-subsystem (plus compatible paravirtual GPU).
+Saved display-enumeration-disassembly.txt. This is a discovery gate to verify;
+empty CADisplay list still does not prove IOSurface failure or HFS causation.
+
 ## 0282 verified HFS caller diagnostic flashed BOOT-only — 2026-12-04
 
 CI47293346030 completed successfully for1837e6f61ea7495a05ce2606e84b0eb0ac155570.
