@@ -1,3 +1,15 @@
+## 0288 capture completed naturally — 2026-12-04
+
+Original1200-second session18874 exited0, saved635240 bytes to
+ research/dreamlte/ci47338885635/0288-console.log.
+SHA256 7a47cee930b1cab91f6498abd051c6fe0fe1a66ebfc8d629e4308d73b275a038.
+One tccd exec, named ops22/1 accepted; no tccd crash or panic(cpu in capture.
+Framebuffer surfaces2/3 submitted1440x2960 BGRA stride5888. SpringBoard
+continued into ControlCenterServices initialization. Visible interface still
+unverified. Do not restart finished capture or reboot merely to extend it.
+Phone remains0288; next inspect latest GUI samples and verify physical display
+outcome before selecting another change. No new build or device write.
+
 ## 0288 framebuffer swaps observed — 2026-12-04
 
 Original capture18874 records framebuffer swaps for surfaces2 and3,
