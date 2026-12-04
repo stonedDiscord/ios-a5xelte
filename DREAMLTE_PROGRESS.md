@@ -1,3 +1,21 @@
+## Container query logging coverage checked — 2026-12-04
+
+Exact iOS16 cache disassembly saved privately in
+research/dreamlte/ci47310710513/container-error-log-and-single-result.txt.
+container_system_path_for_identifier block calls class12 query helper;
+failed container_query_get_single_result propagates query error via x7
+out pointer (helper1c4c4b964..b994). container_log_error1c4c3de7c uses
+os_log_type_enabled and __os_log_impl, not a guaranteed sendto path.
+0285 failed-send payload coverage therefore does not establish that the
+container query error was logged or captured. Runtime error remains unknown.
+XNU syscall533 log_data is NOT the general userspace os_log path: actual
+bsd/kern/sys_generic.c:2420 checks task_is_driver and returns EPERM for
+ordinary processes. Do not instrument it expecting backboardd query errors.
+Next trace libtrace __os_log_impl transport or capture the exact query error
+at its userspace boundary; preserve semantics and avoid speculative success.
+Capture18720 already completed normally. Phone remains0285; no new kernel
+change, CI, capture, reboot, flash, or host partition writes this milestone.
+
 ## 0285 capture completed normally; diagnostic inconclusive — 2026-12-04
 
 Controller18720 exited0 after1200s; child116328 is absent. Saved795848 bytes,
