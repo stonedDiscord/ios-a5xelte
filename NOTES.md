@@ -1,3 +1,16 @@
+## 0286 USB returned; live console capture active — 2026-12-04
+
+USB1209:0001 returned at host address67 after0286 BOOT flash; earlier absence
+was temporary and does not establish a boot regression. Single console follower
+session40901 is active with1200-second duration, saving private
+research/dreamlte/ci47320879475/0286-console.log. Preserve until normal end.
+Observed launchd boot args include dreamltexpc=1; HFS root mounted, boot passed
+mount-phase-2, MSUEarlyBootTask, crypto self-tests and usermanagerd early setup.
+SpringBoard PID27 has started. No matching XPC error sample, panic(cpu or
+SwapEnd in checked portion yet; no visible GUI verified. Absence of a sample
+is inconclusive due to bounded observer coverage. Next inspect new capture
+bytes and decode matching replies if emitted. No new builds or device writes.
+
 ## 0286 BOOT flash succeeded; USB return not observed — 2026-12-04
 
 USB reboot capability query passed. Download-mode request session32050
