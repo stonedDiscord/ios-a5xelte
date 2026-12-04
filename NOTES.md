@@ -1,3 +1,15 @@
+## 0287 USB returned; single console capture live — 2026-12-04
+
+USB1209:0001 returned at host address71. Capture81342/child124859 is live,
+1200-second bound, saving ci47331596463/0287-console.log. Revalidated at1m27.
+HFS root mounted; launchd progressed through mount-phase/data-volume tasks,
+MSUEarlyBootTask and into corecrypto FIPS testing. No UFS SAMPLE, SwapEnd,
+initFileURL exception or panic(cpu in latest retained bytes yet. Preserve
+same capture to normal completion; do not restart/reboot to extend observation.
+Next inspect first diagnostic command sequence/completion/caller/sleep counters
+and correlate GUI samples; startup alone is not visible SpringBoard proof.
+No device writes or builds after recorded0287 BOOT flash.
+
 ## 0287 BOOT flashed; Apple logo reported on prior0286 — 2026-12-04
 
 User reported an Apple logo while0286 Sandbox-check was installed. This is
