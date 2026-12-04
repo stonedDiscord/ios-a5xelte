@@ -1,0 +1,34 @@
+--- a/bsd/dev/arm/systemcalls.c
++++ b/bsd/dev/arm/systemcalls.c
+@@ -96,6 +96,31 @@
+     else if (!strcmp(p->p_comm, "notifyd")) slot = 3;
+     else if (!strcmp(p->p_comm, "SpringBoard")) slot = 4;
+     else return;
++    /* Keep failed datagram evidence independent of the general report budget.
++     * A failed send may contain the only copy of a container-service error. */
++    if (slot == 1 && error &&
++        (code == SYS_sendto || code == SYS_sendto_nocancel)) {
++        static unsigned datagram_reports;
++        uint32_t enabled = 0;
++        PE_parse_boot_argn("dreamltecrash_log", &enabled, sizeof(enabled));
++        unsigned old = __atomic_load_n(&datagram_reports, __ATOMIC_RELAXED);
++        if (enabled == 1 && old < 16 &&
++            __atomic_compare_exchange_n(&datagram_reports, &old, old + 1,
++                false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {
++            char payload[385];
++            size_t size = args[2] < sizeof(payload) - 1 ?
++                (size_t)args[2] : sizeof(payload) - 1;
++            if (size && args[1] &&
++                copyin((user_addr_t)args[1], payload, size) == 0) {
++                for (size_t i = 0; i < size; i++)
++                    if ((unsigned char)payload[i] < 32 ||
++                        (unsigned char)payload[i] > 126) payload[i] = ' ';
++                payload[size] = 0;
++                printf("DREAMLTE CONTAINER send failed pid=%d fd=%llu errno=%d bytes=%llu sample=%s\n",
++                    proc_pid(p), args[0], error, args[2], payload);
++            }
++        }
++    }
+     if (!error && code != SYS_csops && code != SYS_csops_audittoken &&
+         code != SYS___mac_syscall) return;
+     uint32_t enabled = 0;

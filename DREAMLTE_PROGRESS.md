@@ -1,3 +1,25 @@
+## 0283 container crash reproduced; pending failed-send diagnostic — 2026-12-04
+
+Extended read-only capture is active: session41128, PID103470,
+ci47296695260/0283-extended-console.log,600-second bounded follow. Preserve
+until normal completion; do not reboot while it runs. At803825 bytes it
+reproduces backboardd NSURL nil-path exceptions and container daemon
+sendto errno55. Actual container API error is still unobserved.
+Exact container-system-path block0x1c4c4cabc requests class12 via helper
+0x1c4c4b6ac, obtains container_object_get_path, and calls container_log_error.
+The logger uses unified os_log; this is not automatically visible in USB
+console. A possible evidence route is the failed daemon datagrams.
+Prepared xnu/dreamlte/pending/0285-dreamlte-container-failed-send-diagnostic.patch:
+DREAMLTE-only, dreamltecrash_log=1, at most16 failed containermanager sendto
+samples,384 printable bytes each, separate budget from general startup
+trace. Copyin only; preserves original syscall results/arguments and data.
+May reveal error logs; content/destination unknown until trial. Local full
+ARM64 systemcalls.c syntax compile passed (0/1 failed). Pending directory
+is deliberately outside profile glob so0284 verifier remains exact.
+No CI push or new build. CI47301728729 rechecked Build/in_progress.
+Next complete existing capture, verify/trial0284, use catalog evidence;
+only stage pending diagnostic for a later build if error still missing.
+
 ## 0283 late capture and exact resources-path dependency — 2026-12-04
 
 Read-only USB capture completed normally: 588820 bytes in private
