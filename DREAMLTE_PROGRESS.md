@@ -1,3 +1,7 @@
+## 0283 capture complete; 0284 verification expanded — 2026-12-04
+
+Controller88813 completed normally:461715 bytes captured for600 seconds in ci47296695260/0283-console.log. Phone remains0283 with working USB, no active console follower. No GUI/display success proved. CI47301728729 still Build/in_progress. Verifier now requires exact patched hfs_catalog.c SHA and linked catalog-invalid diagnostic in addition to0283 HFS sources. Source review did not establish root cause: delayed allocation reserves blocks; catalog preparation trims unsafe logical size; need actual catalog-boundary evidence before modifying this logic. No flag clearing or data reset. Next poll exact CI and validate artifacts, then authorized BOOT-only0284 trial.
+
 ## 0284 CI47301728729 active — 2026-12-04
 
 Exact0283 archived-source git apply --check PASS. Push bc04b4a581cee8e1a29f64e4b4c11545e745fdd4 started single xnu run47301728729, in_progress. Prior0283 run completed before push; no cancellation or competing build.0283 capture controller88813 still active near600s completion. Next poll capture normally and exact0284 CI, verify catalog source and diagnostic string before BOOT trial. git diff --check warnings came from unified-diff context lines stored as patch data, not failed patch application or compilation. User AGENTS.md remains uncommitted.
