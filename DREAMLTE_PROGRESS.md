@@ -1,3 +1,15 @@
+## 0287 ARM64 object checks passed; same CI still building — 2026-12-04
+
+Both changed units compile to ARM64 objects under private
+ci47331596463/local-objs. UFS object exports dreamlte_ufs_sample;
+no out-of-line atomic helper dependencies. New proc_selfpid dependency
+is present in exact0286 linked kernel. Full0287 link remains pending.
+Single run47331596463 revalidated in_progress at Build; watcher session19336
+is live and follows that run every30s. Preserve watcher; do not dispatch or
+cancel another run. Next resume19336 or inspect the same CI, then verify
+artifacts with updated source manifest. No device or filesystem changes.
+Visible SpringBoard remains unverified.
+
 ## 0287 CI running; artifact checks extended — 2026-12-04
 
 Run47331596463 verified in_progress, job145036343133 on macos-15-intel,
