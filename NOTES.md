@@ -1,3 +1,26 @@
+## 0283 late capture and exact resources-path dependency — 2026-12-04
+
+Read-only USB capture completed normally: 588820 bytes in private
+ci47296695260/0283-late-console.log. Phone still enumerates 1209:0001,
+address61. No reboot, partition write, competing build or cancellation.
+New rejected runtime record CNID321364 parent321362 diskcacherepository.plist
+has mode100644, logical size168, blocks0, fork0. Thus observed malformed
+metadata is not restricted to the two earliest seed/log records. Cause
+remains unproved; no repair or bypass justified by this observation.
+Exact20H392 BaseBoard libraryPath calls
+BSSystemSharedResourcesDirectoryForCurrentProcess, whose dispatch-once block
+at0x18dd9eb3c calls0x18dd9eb98. That calls
+BSSystemSharedDirectoryForIdentifier0x18dd9e990, then appends a component.
+The shared-directory function invokes container_system_path_for_identifier
+0x1c4c2df28 through stub0x1948ee074. This confirms the previously inspected
+container error branch is on the actual libraryPath dependency chain,
+not merely a similarly named API. Actual runtime return/error remains
+missing; do not infer entitlement denial or IOSurface failure. Private
+container-resources-initializer.txt preserves exact dispatch block targets.
+CI47301728729 rechecked Build/in_progress; preserve it. Next validate0284
+when complete and collect catalog-boundary evidence. Display investigation
+still needs actual container API failure before a corrective change.
+
 ## 0283 capture complete; 0284 verification expanded — 2026-12-04
 
 Controller88813 completed normally:461715 bytes captured for600 seconds in ci47296695260/0283-console.log. Phone remains0283 with working USB, no active console follower. No GUI/display success proved. CI47301728729 still Build/in_progress. Verifier now requires exact patched hfs_catalog.c SHA and linked catalog-invalid diagnostic in addition to0283 HFS sources. Source review did not establish root cause: delayed allocation reserves blocks; catalog preparation trims unsafe logical size; need actual catalog-boundary evidence before modifying this logic. No flag clearing or data reset. Next poll exact CI and validate artifacts, then authorized BOOT-only0284 trial.
