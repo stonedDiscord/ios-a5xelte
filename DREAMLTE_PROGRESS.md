@@ -1,3 +1,19 @@
+## Strict host XPC subset decoder implemented — 2026-12-04
+
+Added tools/dreamlte-xpc-error.py for serialized payloads beginning at the
+verified magic/version, supporting nested dictionaries, signed/unsigned
+64-bit integers and length-prefixed strings. Enforces payload, depth, entry,
+extent and padding bounds; rejects duplicate keys, trailing bytes and all
+unsupported tags, including descriptor-backed data. This is deliberately
+a subset decoder, not a Mach-message parser or a runtime error observation.
+Seven synthetic fixture tests pass, including every truncation of a nested
+ReplyErrorExtended example, malformed extent, duplicate key, unsupported
+type, unterminated string and trailing bytes. Command:
+python3 -m unittest discover -s tools -p test_dreamlte_xpc_error.py
+Next verify Mach inline/OOL framing and implement bounded receive capture;
+no live reply has been decoded. No new build, flash or device write.
+0285 remains installed; visible SpringBoard still unverified.
+
 ## Dictionary serializer length convention verified — 2026-12-04
 
 Exact-cache serializer1d1bf25dc emits tag0xf000, reserves a32-bit length,
