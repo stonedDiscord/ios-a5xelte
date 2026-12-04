@@ -1,3 +1,16 @@
+## 0286 capture completed; nil-path crash persists — 2026-12-04
+
+Existing session40901 completed normally exit0 after1200s, retaining
+817466 bytes, SHA256 b416ec048d7124df3d75b663120fa3d4daac405aa71a3d334f4c5e9860f84d4a.
+No DREAMLTE XPC reply sample, SwapEnd, panic(cpu or catalog-invalid submission
+marker in retained capture. 24 initFileURL text occurrences are not a distinct
+crash count. Repeated backboardd nil-path exceptions precede display setup;
+SpringBoard still restarts. Observer did not identify container query error.
+Next investigate local query failure and receive coverage rather than infer
+successful query or IOSurface causality. Capture is finished; do not restart
+just to extend observation. No new build, flash or filesystem repair.
+Visible SpringBoard remains unverified. Private summary saved alongside log.
+
 ## 0286 nil-container-path crash reproduced without reply sample — 2026-12-04
 
 Existing capture40901/child120889 revalidated live at16m29 elapsed.
