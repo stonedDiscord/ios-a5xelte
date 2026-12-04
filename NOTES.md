@@ -1,3 +1,19 @@
+## 0280 SIGTRAP resolved: main CADisplay list is empty — 2026-12-04
+
+Extended capture0280-display-extended.log now records repeated SpringBoard
+SIGTRAP, PC0x19fbd4ca8 slide0x426c000 = unslid0x19b968ca8, same
+FBSDisplayMonitor initializer+0x488 as0279. backboardd[57] exec is present,
+but no framebuffer open/swap evidence. Geometry properties did not fix it.
+Read-only disassembly of exact20H392 cache identifies the failed check:
+0x19b9688f8 calls selector displays;0x19b968904 calls firstObject;
+result stored self+0x10, checked nil at0x19b96891c ->0x19b968c58.
+Assertion CFString at0x1d7162ef0 resolves to text0x19b98b641:
+"failed to find the main CADisplay". Trap0x19b968ca8 is this assertion.
+This is empty display enumeration, not FBSDisplayMode validity/scale.
+Next trace CADisplay enumeration and IOMobileFramebuffer service matching/
+registry attachment against the compiled0280 framebuffer and ADT. Keep live
+extended capture session94382/PID96267 until terminal; no replacement build.
+
 ## 0280 ten-minute capture complete: backboardd launches — 2026-12-04
 
 Existing600s follower/session67949 completed normally,480291 bytes saved in
