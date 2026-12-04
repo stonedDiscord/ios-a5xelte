@@ -1,3 +1,18 @@
+## 0287 storage advances; backboardd reaches HID discovery — 2026-12-04
+
+Capture81342 remains active. Second sampler pass records seq8034/8034,
+completed8033 versus2080 at first pass:5953 further completed SCSI commands.
+Active caller68 READ(10),110592 bytes,sleeps564/wakes563. This disproves
+continuous lockup of the first observed request. backboardd57 has two threads;
+main thread sampled waiting for UFS mutex, but later performs HID discovery
+and IOAccessoryManager/IOHIDDevice matching. SpringBoard also advances into
+wallpaper-cache/preferences setup. No visible GUI verified. No SwapEnd or
+panic observed at this milestone. Missing earlier sampler output was delayed,
+not proof of proc_transwait blockage; actual delay cause remains unknown.
+Preserve the single1200s capture through normal completion. Next inspect
+container query and display initialization outcome before choosing changes.
+No new builds, reboot, flash or filesystem repair.
+
 ## 0287 first UFS snapshot followed by SpringBoard progress — 2026-12-04
 
 Live capture81342/child124859 retained first UFS sample: seq2081/2081,
