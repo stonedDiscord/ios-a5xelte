@@ -1,3 +1,15 @@
+## 0281 backboardd exec; trace code verified in binary — 2026-12-04
+
+Live1200s follower PID97606/session18137 rechecked at elapsed10:21.
+backboardd57 exec observed; userspace continues through CommCenter/powerd.
+No IOK lines or CRASH lines yet at that check. Kernel strings independently
+confirm path/children/open/matching trace formats and sweetiolog exist in
+exact0281 binary, so source guards alone are not the only trace evidence.
+Absence of trace still does not identify a matching failure or prove no
+future registry activity. Keep current follower alive; next inspect later
+capture for first registry operations and backboardd container crash.
+No new build, reboot or filesystem modification by host.
+
 ## 0281 fsck task explicitly skips OS check — 2026-12-04
 
 Live0281 console records exec fsck followed by "fsck: not booting main or
