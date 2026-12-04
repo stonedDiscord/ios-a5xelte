@@ -1,3 +1,19 @@
+## 0284 artifact verification queued on exact run — 2026-12-04
+
+Single controller84708 observes CI47301728729 until terminal. On success
+only, downloads artifacts into research/dreamlte/ci47301728729 and runs
+current dreamlte-verify-ci.py, saving host-verification.txt. It performs no
+phone actions, flash, reboot or new build. On non-success stops; transient
+status failures retry the same run. Do not start a duplicate download.
+Observer78006 is also live (read-only gh run watch of same run).
+Capture41128/PID103470 remains active and must finish normally before any
+BOOT trial. Current0283 reproduces backboardd container nil-path exception;
+actual container service error remains unknown. Review of allocation and
+catalog serialization did not identify a justified corrective change.
+No USERDATA repair, integrity bypass, or new CI push. Next poll84708 and
+41128; package0284 only on verifier PASS, then existing authorized BOOT-only
+trial after capture exits, preserving exact loader/ADT/bootargs.
+
 ## 0284 build watch and 0283 extended capture live — 2026-12-04
 
 Authoritative CI47301728729 remains Build/in_progress. Existing-run watcher
