@@ -1,3 +1,20 @@
+## 0284 CI verified and BOOT upload successful — 2026-12-04
+
+CI47301728729 completed success atbc04b4a581cee8e1a29f64e4b4c11545e745fdd4.
+Artifact84708 and packaging11822 completed normally. Full exact-profile
+verification PASS:21 source hashes,14 linked symbols,144 diagnostics.
+Kernel SHA256423e5ca531bd78e3222c190402be7bd946f85d149f970c5d940b0985cc8a6db7.
+BOOT verifier PASS, preserved loader/0274 ADT/exact0283 bootargs. Image
+shim/out/dreamlte-xnu-0284-display.img SHA256
+e1bf60dd97cc63a44102d3ed777dfe448de245246dcc7310ccd8f89a0cf91a1d.
+Controller28611 repeated both verifiers, confirmed original phone identity
+and no active follower, got download acknowledgment and04e8:685d same-port
+enumeration. Heimdall BOOT upload100%, success and reboot. No USERDATA/GPT
+or protected partition host write. Controller28611 now waits up to120s for
+same-port XNU USB then starts600s0284-console.log. No repeat flash/reboot.
+USB return and runtime catalog-boundary evidence pending. Poll28611 only;
+no new CI run or competing capture. Pending0285 remains outside profile.
+
 ## Exact0284 verified BOOT trial controller queued — 2026-12-04
 
 Controller28611 now waits for packaging11822's boot-verification.txt. Then
