@@ -1,3 +1,19 @@
+## 0282 backboardd container-path exception reproduced — 2026-12-04
+
+Extended capture29616 remains live; PID101013 elapsed4m28 at latest check
+of900-second capture. Do not flash until capture finishes normally.0283
+verified BOOT candidate remains ready, not flashed. No new build needed.
+0282 now repeatedly logs backboardd NSURL initFileURLWithPath nil string
+exception after AppleKeyStore/HID opens, before framebuffer setup evidence.
+Example stack0x1a1e70ee4/0x1a1e70f20 minus slide0x140c4000 resolves exact
+BaseBoard BSSystemContainerForCurrentProcessPathProvider libraryPath+0x2c
+and cachesPath+0x10. Confirms0281 container failure persists on0282.
+containermanager syscall133 err55 is sendto ENOBUFS (POSIX namespace), NOT
+container return55 NOT_ENTITLED_FOR_OPERATION. Destination and actual
+container service return code still uncaptured; do not infer entitlement
+rejection or IPC causation from this unrelated namespace. Metadata caller
+remains known, precise rejected file awaits0283 hardware diagnostic.
+
 ## 0283 artifacts and BOOT image verified, not flashed — 2026-12-04
 
 Download62609 completed normally. Tightened dreamlte-verify-ci.py PASS:
