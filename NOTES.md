@@ -1,3 +1,17 @@
+## 0286 Sandbox-check BOOT flashed successfully — 2026-12-04
+
+Compared candidate with original0286 image: loader prefix identical, payload
+outside command field identical, ramdisk/DTBH/second/header cmdline/tail
+preserved. USB capability status passed; download request65685 exited0 and
+verified04e8:685d. Heimdall18696 uploaded only BOOT to100%, exited0 and
+rebooted. Installed candidate SHA256
+930a7dc4e85ea0a995bb91741751d63fbc76edefa083893dc587afdbb75fa161.
+Only appended dreamlte_sandbox_disabled=1; same0286 kernel/ADT. Runtime
+result pending USB return and new bounded capture; previous40901 completed
+normally before reboot. No new kernel build or USERDATA/protected partition
+write. Do not equate flashed diagnostic option with repaired container or GUI.
+Next verify policy registration/op2 copies and backboardd/display outcome.
+
 ## 0286 Sandbox-check BOOT trial packaged; not flashed — 2026-12-04
 
 Existing portable helper harness passes scalar check result copying, faults,
