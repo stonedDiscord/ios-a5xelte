@@ -1,3 +1,18 @@
+## 0286 receive observer overlay created; compile pending — 2026-12-04
+
+Added xnu/dreamlte/0286-dreamlte-xpc-reply-observer.patch. Dry-run applies
+cleanly to fs0283-build/xnu; source tree remains unchanged. Observer runs
+after successful put_to_user using saved userspace addresses, gates on
+explicit dreamltexpc=1 and64-bit backboardd/SpringBoard, adjusts linear
+stack vectors, checks address overflow and walks bounded descriptors.
+Matches ReplyErrorExtended in first2048 bytes of inline/OOL segments,
+logs hex under16-report atomic budget, preserves original receive result.
+This overlay is NOT compiled or runtime verified and must not be flashed.
+Next review recursion/copyin overhead, compile with actual ARM64 headers,
+exercise malformed descriptor fixtures and validate patch roundtrip before
+one CI build. Parser tests previously passed11 synthetic fixtures. No new
+CI, reboot, flash or partition write;0285 remains installed, GUI unverified.
+
 ## Receive capture helper drafted privately — 2026-12-04
 
 Private ci47310710513/receive-error-capture-draft.c contains an unintegrated,

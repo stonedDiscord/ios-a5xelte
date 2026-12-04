@@ -1,0 +1,123 @@
+--- a/osfmk/ipc/mach_msg.c
++++ b/osfmk/ipc/mach_msg.c
+@@ -111,6 +111,8 @@
+ #include <security/mac_mach_internal.h>
+ 
+ #include <sys/kdebug.h>
++#include <sys/proc.h>
++#include <pexpert/pexpert.h>
+ #include <sys/proc_ro.h>
+ #include <sys/codesign.h>
+ 
+@@ -123,6 +125,100 @@
+ /*
+  * Forward declarations - kernel internal routines
+  */
++
++extern char *proc_name_address(struct proc *p);
++
++static void
++dreamlte_reply_sample(mach_vm_address_t address, mach_msg_size_t size,
++    const char *kind, unsigned descriptor)
++{
++    static unsigned reports;
++    unsigned char bytes[2048];
++    const char needle[] = "ReplyErrorExtended";
++    unsigned count = size < sizeof(bytes) ? size : sizeof(bytes);
++    if (count < sizeof(needle) - 1 ||
++        __atomic_load_n(&reports, __ATOMIC_RELAXED) >= 16) return;
++    if (copyin((user_addr_t)address, bytes, count)) return;
++    unsigned found = count;
++    for (unsigned i = 0; i + sizeof(needle) - 1 <= count; i++) {
++        if (!memcmp(bytes + i, needle, sizeof(needle) - 1)) {
++            found = i;
++            break;
++        }
++    }
++    if (found == count) return;
++    unsigned old = __atomic_load_n(&reports, __ATOMIC_RELAXED);
++    if (old >= 16 || !__atomic_compare_exchange_n(&reports, &old, old + 1,
++        false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) return;
++    printf("DREAMLTE XPC reply sample=%u kind=%s descriptor=%u total=%u captured=%u match=%u\n",
++        old, kind, descriptor, size, count, found);
++    for (unsigned off = 0; off < count; off += 32) {
++        char hex[65];
++        unsigned n = count - off < 32 ? count - off : 32;
++        const char digits[] = "0123456789abcdef";
++        for (unsigned j = 0; j < n; j++) {
++            hex[j * 2] = digits[bytes[off + j] >> 4];
++            hex[j * 2 + 1] = digits[bytes[off + j] & 15];
++        }
++        hex[n * 2] = 0;
++        printf("DREAMLTE XPC bytes sample=%u offset=%u hex=%s\n", old, off, hex);
++    }
++}
++
++static void
++dreamlte_reply_receive(mach_vm_address_t address, mach_msg_size_t copied)
++{
++    mach_msg_user_header_t header;
++    if (address > UINT64_MAX - copied || copied < sizeof(header) ||
++        copyin((user_addr_t)address, &header, sizeof(header))) return;
++    if (header.msgh_size < sizeof(header) || header.msgh_size > copied) return;
++    unsigned offset = sizeof(header);
++    if (header.msgh_bits & MACH_MSGH_BITS_COMPLEX) {
++        uint32_t descriptors;
++        if (header.msgh_size - offset < sizeof(descriptors) ||
++            copyin((user_addr_t)(address + offset), &descriptors, sizeof(descriptors))) return;
++        offset += sizeof(descriptors);
++        if (descriptors > 64) return;
++        for (unsigned i = 0; i < descriptors; i++) {
++            unsigned char raw[16];
++            if (header.msgh_size - offset < 12 ||
++                copyin((user_addr_t)(address + offset), raw, 12)) return;
++            unsigned type = raw[11];
++            unsigned width = type == MACH_MSG_PORT_DESCRIPTOR ? 12 : 16;
++            if (type > MACH_MSG_GUARDED_PORT_DESCRIPTOR ||
++                header.msgh_size - offset < width) return;
++            if (width == 16 && copyin((user_addr_t)(address + offset), raw, 16)) return;
++            if (type == MACH_MSG_OOL_DESCRIPTOR || type == MACH_MSG_OOL_VOLATILE_DESCRIPTOR) {
++                mach_msg_ool_descriptor64_t ool;
++                memcpy(&ool, raw, sizeof(ool));
++                if (ool.address && ool.size && ool.address <= UINT64_MAX - ool.size)
++                    dreamlte_reply_sample(ool.address, ool.size, "ool", i);
++            }
++            offset += width;
++        }
++    }
++    dreamlte_reply_sample(address + offset, header.msgh_size - offset, "inline", 0);
++}
++
++static void
++dreamlte_reply_observe(mach_vm_address_t address, mach_msg_size_t capacity,
++    mach_msg_size_t copied, mach_msg_size_t aux, mach_msg_option64_t options)
++{
++    uint32_t enabled = 0;
++    PE_parse_boot_argn("dreamltexpc", &enabled, sizeof(enabled));
++    if (enabled != 1 || !proc_is64bit(current_proc())) return;
++    const char *name = proc_name_address(current_proc());
++    if (!name || (strcmp(name, "backboardd") && strcmp(name, "SpringBoard"))) return;
++    /* Linear stack vectors place message and aux at the end of the buffer. */
++    if (options & MACH64_RCV_STACK) {
++        if (!(options & MACH64_RCV_LINEAR_VECTOR) || copied > capacity ||
++            aux > capacity - copied) return;
++        mach_vm_address_t delta = capacity - copied - aux;
++        if (address > UINT64_MAX - delta) return;
++        address += delta;
++    }
++    dreamlte_reply_receive(address, copied);
++}
+ 
+ static mach_msg_return_t msg_receive_error(
+ 	ipc_kmsg_t              kmsg,
+@@ -358,6 +454,10 @@
+ 		mr = ipc_kmsg_put_to_user(kmsg, option64, msg_rcv_addr, msg_rcv_size,
+ 		    aux_rcv_addr, aux_rcv_size, trailer_size, &cpout_msg_size, &cpout_aux_size);
+ 		/* kmsg freed */
++        if (mr == MACH_MSG_SUCCESS) {
++            dreamlte_reply_observe(msg_rcv_addr, msg_rcv_size,
++                cpout_msg_size, cpout_aux_size, option64);
++        }
+ 	}
+ 
+ 	if (sizep) {
