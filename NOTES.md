@@ -1,3 +1,15 @@
+## 0286 full Mach receive source syntax compile passed — 2026-12-04
+
+Local ARM64 syntax compilation of patched osfmk/ipc/mach_msg.c passed with
+/usr/bin/clang via tools/xnu-cc.py and saved ci47293346030/build.log against
+fs0283-build. Initial sys/proc.h inclusion conflicted with Mach clock/dev
+internal typedefs; replaced it with proc_is64bit extern declaration beside
+existing proc_name_address convention. Regenerated0286 overlay with fix.
+Private fs0283-build source now has0286 applied. Not a full link/runtime
+validation. Next review copyin recursion/overhead and patch roundtrip, run
+host fixtures, then stage one CI build. No CI, reboot, flash or device write;
+0285 remains installed and visible SpringBoard still unverified.
+
 ## 0286 receive observer overlay created; compile pending — 2026-12-04
 
 Added xnu/dreamlte/0286-dreamlte-xpc-reply-observer.patch. Dry-run applies
