@@ -1,3 +1,17 @@
+## 0287 first UFS snapshot followed by SpringBoard progress — 2026-12-04
+
+Live capture81342/child124859 retained first UFS sample: seq2081/2081,
+completed2080, caller SpringBoard27, READ(10)0x28,131072 bytes,
+sleeps467/wakes466. This proves timer resumptions before that snapshot;
+result0 belongs to prior completion while current command remains active.
+Subsequent SpringBoard syscalls include Sandbox checks, resource lookups
+and successful csops queries, so the first sample does not prove a stuck
+request. No second sample yet. proc_iterate can wait in proc_transwait before
+GUI callback because sampler omits PROC_NOWAITTRANS; actual wait site unproved.
+Preserve capture to normal1200s completion. Next inspect new command samples
+and backboardd/display evidence before selecting any change. No new build,
+reboot, flash or repair. Visible SpringBoard remains unverified.
+
 ## 0287 USB returned; single console capture live — 2026-12-04
 
 USB1209:0001 returned at host address71. Capture81342/child124859 is live,
