@@ -1,3 +1,17 @@
+## Runtime backboardd XML entitlement blob delivery observed — 2026-12-04
+
+0281 log shows backboardd57 csops syscall170 operation0x10: first408-byte
+buffer returns ERANGE34 and length0x1317, then0x1317-byte buffer returns0
+with little-endian printed header7271defa/17130000 (=big-endian magic
+0xfade7172, length0x1317). Thus XML blob is delivered successfully at runtime;
+absence of any blob is ruled out. This does not verify the needed boolean,
+audit-token peer lookup or container-manager authorization. Saved kernel
+handler requires CS_VALID/CS_DEBUGGED and nonnull parsed entitlements before
+copying this blob; do not bypass authorization based on container code55
+hypothesis. CI47293346030 remains in_progress at final check. Next use0282
+HFS caller evidence and actual container-service error to choose repair.
+No new image/phone writes or CI cancellation.
+
 ## Container error namespace decoded; runtime code still missing — 2026-12-04
 
 Read-only exact20H392 container_get_error_description at0x1c4c31160 indexes
