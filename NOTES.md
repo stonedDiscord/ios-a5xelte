@@ -1,3 +1,18 @@
+## Container error namespace decoded; runtime code still missing — 2026-12-04
+
+Read-only exact20H392 container_get_error_description at0x1c4c31160 indexes
+144-entry table0x1d9bedb90. Private decoded table saved under
+ci47288944011/container-error-descriptions.json. Container code55 is
+NOT_ENTITLED_FOR_OPERATION (not POSIX55). BaseBoard path initializer's
+special compare0x37 therefore handles entitlement failure, but current
+runtime return code is not captured and this does not prove that branch ran.
+Other discriminators:12 READ_METADATA,29 INVALID_METADATA,34 WRITE_METADATA_DICTIONARY,
+108 CORRUPT_METADATA,132 LIBRARY_DIRECTORY_CREATE_FAILED. Next obtain actual
+container error before choosing entitlement versus metadata repair; presence
+of source code-signature entitlement alone does not verify runtime delivery.
+CI47293346030 rechecked Build/in_progress; no replacement or cancellation.
+No phone or source-image writes during analysis.
+
 ## 0281 full1200s capture complete — 2026-12-04
 
 Session18137 exited normally:856121 raw bytes saved to private
