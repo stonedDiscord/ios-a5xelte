@@ -1,3 +1,18 @@
+## 0287 userspace framebuffer swaps and Apple logo — 2026-12-04
+
+User confirms Apple logo again with0287 installed. Live capture81342 records
+backboardd57 creating IOSurfaces2/3 at1440x2960 BGRA, stride5888, then
+SWEET FB swap1/2 for those surfaces. This verifies userspace presentation
+submission; visible SpringBoard interface remains unverified. Repeated absent
+IOAcceleratorES/Legacy matches did not prevent these swaps, so absence alone
+is not the display blocker. Third UFS snapshot completed9789 commands, caller57,
+READ(10)86016 bytes; storage continues advancing. tccd repeatedly crashes
+(98 retained crash lines at614214 bytes); cause and display relation unknown.
+No panic(cpu or initFileURL in this checked snapshot. Capture81342/child124859
+revalidated live at17m32 of1200s; preserve through natural completion. Next
+inspect later GUI samples/crash evidence before choosing another change.
+No new build, cancellation, reboot, flash or filesystem repair.
+
 ## 0287 storage advances; backboardd reaches HID discovery — 2026-12-04
 
 Capture81342 remains active. Second sampler pass records seq8034/8034,
