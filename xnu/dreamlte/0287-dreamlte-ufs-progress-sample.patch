@@ -1,0 +1,94 @@
+--- a/bsd/dev/dreamlte_ufs.c
++++ b/bsd/dev/dreamlte_ufs.c
+@@ -246,8 +246,13 @@
+  * One SCSI command in slot 0, data (if any) to/from the bounce buffer
+  * (to the device when write is set). Returns 0 or an errno.
+  */
+-static int
+-ufs_scsi(const uint8_t *cdb, unsigned cdb_len, uint32_t len, bool write)
++static struct {
++    uint64_t seq, completed, started, thread, sleeps, wakes;
++    unsigned pid, opcode, bytes, result;
++} ufs_observe;
++
++static int
++ufs_scsi_impl(const uint8_t *cdb, unsigned cdb_len, uint32_t len, bool write)
+ {
+ 	struct utrd *utrd = (struct utrd *)(su.dma + DMA_UTRL);
+ 	struct ucd *ucd = (struct ucd *)(su.dma + DMA_UCD);
+@@ -358,7 +363,9 @@
+ 			/* Keep the mutex: slot 0 and the bounce buffer are still owned. */
+ 			if (assert_wait_deadline_with_leeway((event_t)&su.wait, THREAD_UNINT,
+ 			    TIMEOUT_URGENCY_SYS_CRITICAL, wake, 0) == THREAD_WAITING) {
++				__atomic_fetch_add(&ufs_observe.sleeps, 1, __ATOMIC_RELAXED);
+ 				thread_block(THREAD_CONTINUE_NULL);
++				__atomic_fetch_add(&ufs_observe.wakes, 1, __ATOMIC_RELAXED);
+ 			}
+ 		} else {
+ 			delay(1);
+@@ -392,6 +399,47 @@
+ 		return EIO;
+ 	}
+ 	return 0;
++}
++
++/* Atomic fields avoid data races with the sampler. This is a deliberately
++ * racy observation: seq_before/after delimit command changes, not a lock.
++ * Never acquire the I/O mutex here: its owner is what we need to diagnose.
++ */
++static int
++ufs_scsi(const uint8_t *cdb, unsigned cdb_len, uint32_t len, bool write)
++{
++    __atomic_store_n(&ufs_observe.started, mach_absolute_time(), __ATOMIC_RELAXED);
++    __atomic_store_n(&ufs_observe.thread, (uintptr_t)current_thread(), __ATOMIC_RELAXED);
++    __atomic_store_n(&ufs_observe.pid, proc_selfpid(), __ATOMIC_RELAXED);
++    __atomic_store_n(&ufs_observe.opcode, cdb_len ? cdb[0] : 0xff, __ATOMIC_RELAXED);
++    __atomic_store_n(&ufs_observe.bytes, len, __ATOMIC_RELAXED);
++    __atomic_store_n(&ufs_observe.sleeps, 0, __ATOMIC_RELAXED);
++    __atomic_store_n(&ufs_observe.wakes, 0, __ATOMIC_RELAXED);
++    uint64_t seq = __atomic_add_fetch(&ufs_observe.seq, 1, __ATOMIC_RELEASE);
++    int error = ufs_scsi_impl(cdb, cdb_len, len, write);
++    __atomic_store_n(&ufs_observe.result, (unsigned)error, __ATOMIC_RELAXED);
++    __atomic_store_n(&ufs_observe.completed, seq, __ATOMIC_RELEASE);
++    return error;
++}
++
++void dreamlte_ufs_sample(void);
++void
++dreamlte_ufs_sample(void)
++{
++    uint64_t seq = __atomic_load_n(&ufs_observe.seq, __ATOMIC_ACQUIRE);
++    uint64_t completed = __atomic_load_n(&ufs_observe.completed, __ATOMIC_ACQUIRE);
++    uint64_t start = __atomic_load_n(&ufs_observe.started, __ATOMIC_RELAXED);
++    uint64_t thread = __atomic_load_n(&ufs_observe.thread, __ATOMIC_RELAXED);
++    unsigned pid = __atomic_load_n(&ufs_observe.pid, __ATOMIC_RELAXED);
++    unsigned op = __atomic_load_n(&ufs_observe.opcode, __ATOMIC_RELAXED);
++    unsigned bytes = __atomic_load_n(&ufs_observe.bytes, __ATOMIC_RELAXED);
++    unsigned result = __atomic_load_n(&ufs_observe.result, __ATOMIC_RELAXED);
++    uint64_t sleeps = __atomic_load_n(&ufs_observe.sleeps, __ATOMIC_RELAXED);
++    uint64_t wakes = __atomic_load_n(&ufs_observe.wakes, __ATOMIC_RELAXED);
++    uint64_t after = __atomic_load_n(&ufs_observe.seq, __ATOMIC_ACQUIRE);
++    printf("DREAMLTE UFS SAMPLE seq=%llu/%llu completed=%llu pid=%u thread=%llx op=%x bytes=%u result=%u start=%llu now=%llu sleeps=%llu wakes=%llu\n",
++        seq, after, completed, pid, thread, op, bytes, result, start,
++        mach_absolute_time(), sleeps, wakes);
+ }
+ 
+ /* Samsung ufshcd_verify_dev_init/complete_dev_init: only NOP and
+--- a/bsd/kern/sweet_amfi.c
++++ b/bsd/kern/sweet_amfi.c
+@@ -452,6 +452,7 @@
+ #include <kern/thread.h>
+ #include <pexpert/pexpert.h>
+ extern void dreamlte_sample_task(const char *, int, task_t);
++extern void dreamlte_ufs_sample(void);
+ static int
+ dreamlte_sample_proc(proc_t p, __unused void *arg)
+ {
+@@ -471,6 +472,7 @@
+     tsleep(&channel, PZERO, "dreamltesample", 180 * hz);
+     for (unsigned i = 0; i < 4; i++) {
+         printf("DREAMLTE SAMPLE begin %u\n", i);
++        dreamlte_ufs_sample();
+         proc_iterate(PROC_ALLPROCLIST, dreamlte_sample_proc, NULL, NULL, NULL);
+         tsleep(&channel, PZERO, "dreamltesample", 120 * hz);
+     }

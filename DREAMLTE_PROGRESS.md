@@ -1,3 +1,24 @@
+## 0287 storage progress diagnostic validated locally — 2026-12-04
+
+Sandbox trial capture28100 finished naturally exit0 after1200s,467466 bytes,
+SHA256 fb30dafb7bf3606a6663527819e10912f1766b374ffdc9d274533dcef6cf7a1f.
+Four sampler passes total; last three retain identical GUI stacks/times.
+No initFileURL, XPC reply sample, SwapEnd, panic(cpu or timeout marker.
+This stalled boot does not establish that Sandbox fixes container startup.
+
+Added0287 UFS command snapshot: command sequence/completion, caller PID and
+thread address (never dereferenced), opcode/size/result, absolute start/now,
+sleep/resume counts. Existing bounded four-pass GUI sampler prints snapshots
+without acquiring the UFS mutex. Atomic fields prevent data races but the
+snapshot is intentionally non-coherent; equal sequence values alone do not
+prove every field belongs to one command. No storage semantics changed.
+Both changed C units pass actual ARM64 syntax compilation using saved CI log
+and XNU_CI_DXB=/Users/runner/work/ios-a5xelte/ios-a5xelte/dxb. Exact-source
+reverse/apply roundtrip passes. Full CI/link and runtime remain pending.
+Latest three CI runs completed successfully before preparing this overlay.
+Next push one build, inspect artifacts, then BOOT-only trial. No capture
+restart, reboot, flash or filesystem repair. Visible SpringBoard unverified.
+
 ## Sandbox trial: repeated storage-lock wait localized — 2026-12-04
 
 Capture28100/child122464 revalidated live at17m59 of1200s; preserve it.
