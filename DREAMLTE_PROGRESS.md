@@ -1,3 +1,16 @@
+## 0285 container failed-send diagnostic activated locally — 2026-12-04
+
+Moved prepared0285 overlay from pending into active DREAMLTE profile.
+Exact verifier now includes systemcalls.c SHA256
+cae109b0f3e0f72768b11a3dfb6b9383c5b9c8fef426cf6f925079e0dc1c6097
+and linked CONTAINER send-failed marker. ARM64 systemcalls.c local compile
+passed0/1 failures. Bounded16 reports of up to384 printable bytes preserve
+syscall results; actual payload usefulness remains unverified.
+No CI run launched yet; gh run list returned empty and needs repository
+identity verification before push/build. Phone remains0284, captures complete.
+Next verify remote/repository, commit/push once, observe resulting single CI.
+AGENTS.md user changes remain excluded.
+
 ## 0284 extended capture complete; container diagnostic next — 2026-12-04
 
 Capture41802 exited0 normally after600s, saving816997 bytes.

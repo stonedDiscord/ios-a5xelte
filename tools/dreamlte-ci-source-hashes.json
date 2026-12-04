@@ -1,5 +1,5 @@
 {
-  "description": "DREAMLTE0284 exact boot and HFS catalog diagnostic verification",
+  "description": "DREAMLTE0285 exact boot and container failed-send diagnostic verification",
   "sources": {
     "osfmk/arm64/arm_vm_init.c": "dde131f6800f9f316fb866e5ea9b1c85bb8d565465aaad9ca95d65362de12de3",
     "osfmk/arm64/sweet_early.c": "5a3ac225e765c532d1fa749c4c268ab8e04e1922842cea9d32b39f6f18bc9554",
@@ -21,7 +21,8 @@
     "bsd/vfs/vfs_syscalls.c": "3683a2a31ea101f051e6946aa3432dc01a2e9aff1413521e0ab89ecfc0404b04",
     "bsd/sweet_hfs/core/hfs_cnode.c": "fb31b7c1a8d933d6fa9d6b8ec427bf54cc34c92d3a896b74897860aca65301b5",
     "bsd/sweet_hfs/core/hfs_vfsops.c": "4f530898f7fb9ba682529d11c6d2ccb6ea2d1dd5bfffb4e38a2e619c9723d06f",
-    "bsd/sweet_hfs/core/hfs_catalog.c": "d7c5501593d2bf8920f553230d0bdd973bed6a705b8f2de89d838ead99cca065"
+    "bsd/sweet_hfs/core/hfs_catalog.c": "d7c5501593d2bf8920f553230d0bdd973bed6a705b8f2de89d838ead99cca065",
+    "bsd/dev/arm/systemcalls.c": "cae109b0f3e0f72768b11a3dfb6b9383c5b9c8fef426cf6f925079e0dc1c6097"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -167,7 +168,8 @@
     "DREAMLTE containers: stopped at %s",
     "DREAMLTE HFS inconsistent reason %u caller %p",
     "DREAMLTE HFS bad vnode cnid=%u parent=%u",
-    "DREAMLTE HFS catalog invalid cnid=%u fork=%u"
+    "DREAMLTE HFS catalog invalid cnid=%u fork=%u",
+    "DREAMLTE CONTAINER send failed pid="
   ],
   "symbols": [
     "_dreamlte_log_cursor",
