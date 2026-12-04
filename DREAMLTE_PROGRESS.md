@@ -1,3 +1,18 @@
+## 0286 Sandbox-check BOOT trial packaged; not flashed — 2026-12-04
+
+Existing portable helper harness passes scalar check result copying, faults,
+unsupported operations and bounded logging. Packaged same0286 payload with
+only command field changed: appended dreamlte_sandbox_disabled=1. Asserted
+all payload bytes outside608-byte command field identical. Kernel/ADT unchanged.
+Candidate shim/out/dreamlte-xnu-0286-sandbox-check.img SHA256
+930a7dc4e85ea0a995bb91741751d63fbc76edefa083893dc587afdbb75fa161;
+BOOT verifier PASS for stock metadata/ramdisk/DTBH, loader, payload and size.
+Not yet flashed. Need compare embedded loader against installed0286 loader
+before trial, then use authorized BOOT-only procedure and collect runtime
+Sandbox registration/check evidence and backboardd outcome. This tests one
+compatibility option, not a proven container/display repair. No new kernel
+build, device write, capture restart or filesystem repair. GUI unverified.
+
 ## Container connection service names and launch modes resolved — 2026-12-04
 
 Exact-cache1c4c2e044 uses xpc_connection_create_mach_service1d1bed7d0,
