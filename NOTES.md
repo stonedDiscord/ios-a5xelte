@@ -1,3 +1,18 @@
+## 0288 final SpringBoard sample resolved to display initialization — 2026-12-04
+
+Decoded last captured SpringBoard27 sample against exact20H392 cache,
+subtracting runtime slide0x1c288000. PC1a5c8bb5c resolves to UIKitCore
++[UIApplication displayManagerObserver]+4; LR1be918420 is FrontBoard.
+Remaining frames include +[FBDisplayManager sharedInstance]+0x70,
+_FBSystemShellInitialize+0x178 and SpringBoard _SBSystemAppMain+0x1370.
+This differs from earlier synchronous preferences samples and supports
+continued initialization, not a proven permanent preferences deadlock.
+Frame submissions reached swaps2/3/4 in completed capture; they do not prove
+visible SpringBoard. Await physical display report already requested.
+Capture18874 completed naturally; phone0288 remains untouched. Next inspect
+FrontBoard display initialization if physical interface remains unavailable;
+do not assume absent accelerator alone blocks CPU framebuffer presentation.
+
 ## 0288 capture completed naturally — 2026-12-04
 
 Original1200-second session18874 exited0, saved635240 bytes to
