@@ -1,3 +1,18 @@
+## 0280 extended capture terminal; 0281 verified CI wait — 2026-12-04
+
+Session94382 completed normally after600s,811878 bytes retained at private
+research/dreamlte/ci47140347525/0280-display-extended.log. Repeated backboardd
+nil system-container libraryPath/cachesPath exceptions, SpringBoard display
+assertions and HFS inconsistency warnings persist. No framebuffer swaps
+observed; HID user-client opens do not prove display operation. Source review
+finds17 HFS_INCONSISTENCY_DETECTED call sites, including invalid CNID and
+hardlink catalog checks; exact caller cannot be determined from generic text.
+Do not clear the inconsistency flag or assume hardware I/O corruption solely
+from that message. Investigate container provisioning/metadata and exact HFS
+caller before further root modifications. CI47288944011 for10c33f5 rechecked
+live/in_progress after capture completion. No cancellation, replacement run,
+new flash or offline filesystem mutation.0280 remains installed.
+
 ## 0280 extended: container-path crash persists; HFS flags inconsistency — 2026-12-04
 
 Live extended capture now shows backboardd57 SIGABRT/NSInvalidArgumentException:
