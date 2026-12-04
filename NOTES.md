@@ -1,3 +1,13 @@
+## 0284 USB returned; capture active — 2026-12-04
+
+Controller28611 verified same-port XNU USB return and started600s capture
+ci47301728729/0284-console.log. Child PID113676; USB1209:0001 address63.
+First read420462 bytes at12s capture elapsed. Preserve capture/controller;
+no further flash or reboot. Catalog-boundary diagnostics and userspace
+outcome still pending. This proves USB return after verified0284 BOOT,
+not GUI or repaired filesystem. Next inspect0284 catalog-invalid reports
+and rejected-vnode timing, symbolicate against exact0284 kernel.
+
 ## 0284 CI verified and BOOT upload successful — 2026-12-04
 
 CI47301728729 completed success atbc04b4a581cee8e1a29f64e4b4c11545e745fdd4.
