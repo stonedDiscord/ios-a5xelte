@@ -1,3 +1,15 @@
+## 0288 single CI run active — 2026-12-04
+
+Pushed cacc3a31749b1d83faac3e02fb22e785ac4ee75d to dreamlte-bringup.
+Push-triggered run47338885635 verified in_progress, job145061250530 on
+macos-15-intel, dependency step active; full kernel build pending. No duplicate
+dispatch/cancellation. Local host tests, ARM64 syntax/object compilation and
+exact-source patch roundtrip passed. Updated manifest is committed. Next
+follow this exact run, inspect logs/artifact hashes and run named-profile
+host test against archived source before packaging a BOOT trial. Keep0287
+running; capture81342 is terminal, do not restart it. Last display report is
+loading bar; visible SpringBoard remains unverified. No device writes.
+
 ## 0288 ARM64 object and patch checks passed — 2026-12-04
 
 Exact-source reverse/apply roundtrip with fuzz0 passed. Actual ARM64 object
