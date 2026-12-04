@@ -1,3 +1,16 @@
+## 0280 reaches SpringBoard; extended capture pending — 2026-12-04
+
+Live0280 capture confirms AppleCLCD1440x2960, HFS root mount, successful
+container skeleton checks/Temp creation and Early boot complete at221s.
+SpringBoard[27], usermanagerd and keybagd exec observed. At capture follower
+elapsed04:08 (PID95841/session67949), no CRASH, backboardd exec, IOMFB swap
+or frame event yet; this is incomplete observation, not display success.
+USB remains1209:0001/address53. Continue existing600s follower and inspect
+terminal log before another kernel change. The added framebuffer geometry
+properties remain an unproven hypothesis for the FBSDisplayMonitor trap;
+donor invalid-scale evidence describes a different call path and does not
+establish the current S8 root cause. No additional device writes.
+
 ## 0280 verified BOOT trial; runtime capture active — 2026-12-04
 
 CI47140347525 completed successfully for 2d98836217bf61b0fa180c3f33e66fd4a4ee5ff1.
