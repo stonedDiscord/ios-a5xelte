@@ -1,3 +1,20 @@
+## 0284 pinned packaging controller queued — 2026-12-04
+
+Packaging-only controller11822 waits for controller84708's successful
+ci47301728729/host-verification.txt, rechecks kernel checksum and fixed
+loader/ADT/stock0283-payload hashes, preserves exact0283 bootargs, packages
+shim/out/dreamlte-0284-display-payload.bin and dreamlte-xnu-0284-display.img,
+then saves boot-verification.txt. It performs no phone actions. One-hour
+bounded report wait; stop on changed inputs or existing destination.
+Known0283 BOOT verifier rerun PASS, image hash stillab7a45df...15065.
+Capture41128 confirmed live at8m11,1134228 bytes. Retained evidence still
+shows AppleCLCD registration and backboardd AppleKeyStore/HID opens, but no
+framebuffer open/swap evidence. Do not infer successful userspace surfaces.
+CI47301728729 still in_progress. Poll existing84708/11822/41128 rather than
+duplicate controllers. Once packaging passes and capture ends normally,
+reverify image before authorized BOOT-only trial. No USERDATA changes and
+no new CI run. User AGENTS.md remains unstaged.
+
 ## 0284 artifact verification queued on exact run — 2026-12-04
 
 Single controller84708 observes CI47301728729 until terminal. On success
