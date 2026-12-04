@@ -1,3 +1,14 @@
+## 0287 loading bar and sustained presentation — 2026-12-04
+
+User reports a loading bar after the Apple logo on0287. Same capture81342
+now records SWEET FB:1000 swaps, alternating native-resolution surfaces2/3,
+and launch of com.apple.migrationpluginwrapper and nanoregistryd. This is
+sustained userspace presentation and additional boot progress, not a verified
+SpringBoard interface. Loading bar may accompany migration; exact owner and
+completion remain unproved. Capture child124859 revalidated live at19m17
+of1200s. Preserve through natural completion; no restart/reboot/build/write.
+Next collect terminal capture summary and inspect migration/display outcome.
+
 ## 0287 final sampler: GUI startup still advances — 2026-12-04
 
 Fourth/final bounded sampler pass (begin3) records completed11556 UFS
