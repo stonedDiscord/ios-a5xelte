@@ -1,3 +1,18 @@
+## CORRECTION: runtime DER blob matches source length — 2026-12-04
+
+Earlier entries calling csops operation0x10/header0xfade7172 XML, and claiming
+an entitlement length discrepancy, are incorrect. codesign.h defines XML
+operation7/magic0xfade7171 and DER operation16/magic0xfade7172. Exact IPSW
+backboardd signature has slot5 XML length0x1e33 and slot7 DER length0x1317;
+runtime0281 operation16 returns DER length0x1317, matching source format/
+length. No version/blob mismatch established. OpenSSL read-only ASN.1 parse
+of source DER also contains com.apple.security.system-container BOOLEAN true.
+This verifies source DER payload, not byte-for-byte runtime contents or
+container-manager peer authorization. Prior hypothesis of differing binary
+based on XML/DER lengths is withdrawn. Next obtain actual service error and
+HFS caller rather than modify entitlements on this false premise.0282 CI
+still active at last server poll; no phone writes during correction.
+
 ## Backboardd entitlement blob length mismatch identified — 2026-12-04
 
 Read-only signature parsing of mounted20H392 IPSW backboardd and original
