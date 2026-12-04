@@ -1,3 +1,18 @@
+## 0288 CI success and artifact verification passed — 2026-12-04
+
+Run47338885635 completed SUCCESS for
+cacc3a31749b1d83faac3e02fb22e785ac4ee75d. Downloads34126 (buildtree) and15852
+(kernel) both completed exit0. Artifacts under research/dreamlte/ci47338885635.
+Updated dreamlte-verify-ci.py content gate PASS:23 source hashes,15 linked
+symbols,147 diagnostic markers, profile hashes and kernel checksum.
+Kernel SHA256 1bd11c0e2b8bd09295df80c1871ffc5756018f767b3deeaa5819bfab3a5b975c.
+Named-profile helper tests also PASS against actual archived sweet_amfi.c,
+extracted privately as ci47338885635/archived-sweet_amfi.c. Runtime untested.
+Next package0288 BOOT with preserved0287 loader/ADT/arguments plus explicit
+ dreamlte_sandbox_named=1; check command length before packing and verify BOOT.
+No device writes, new capture, duplicate build or cancellation. Phone remains
+0287 with last reported loading bar; visible SpringBoard remains unverified.
+
 ## 0288 single CI run active — 2026-12-04
 
 Pushed cacc3a31749b1d83faac3e02fb22e785ac4ee75d to dreamlte-bringup.
