@@ -1,3 +1,17 @@
+## 0284 reproduces SpringBoard display-monitor crash — 2026-12-04
+
+Extended capture41802 remains active after initial capture completed.
+SpringBoard27 trapped SIGTRAP5 at runtime1d2640ca8, slide36cd8000.
+Exact shared-cache symbolication: FBSDisplayMonitor
+_initWithBookendObserver:transformer:+0x488; caller chain includes
+FBDisplayManager sharedInstance, _FBSystemShellInitialize, _SBSystemAppMain.
+launchd then execs SpringBoard again. This confirms progress beyond the
+earlier sampled HFS wait and reproduces display discovery failure, without
+establishing IOSurface or filesystem as its cause. No catalog-invalid
+report or nil-path exception in the inspected extended capture yet.
+Preserve capture41802 to normal completion; inspect backboardd outcome.
+No new build, flash, reboot, repair, or host USERDATA write.
+
 ## 0284 initial capture completed normally — 2026-12-04
 
 Controller28611 exited0 after600s, saving452814 bytes. Later SpringBoard
