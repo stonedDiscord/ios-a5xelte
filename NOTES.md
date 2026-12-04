@@ -1,3 +1,19 @@
+## Exact0284 verified BOOT trial controller queued — 2026-12-04
+
+Controller28611 now waits for packaging11822's boot-verification.txt. Then
+rechecks CI47301728729 completed/success at exactbc04b4a581cee8e1a29f64e4b4c11545e745fdd4,
+reruns full source/profile/kernel and BOOT verification, matches image hash
+to saved report, checks no console follower and unchanged pinned0283 USB
+bus/port/address61, then requests download and flashes BOOT only. Waits up
+to120s for same-port XNU USB, then600s capture to ci47301728729/0284-console.log.
+No automatic repeat flash on failure. One-hour package wait. Do not start a
+duplicate trial/reboot or change profile inputs while queued controller lives.
+Read-only reboot capability status verified; no active capture at queue.
+Current CI is still Build/in_progress. Artifact84708 and packaging11822
+remain active. All three sequential controllers target same run; no new CI.
+No phone reboot/write has occurred at queue time. Next poll28611/84708/11822.
+Goal remains visible SpringBoard, not merely service launches or green CI.
+
 ## Container daemon sandbox calls decoded — 2026-12-04
 
 Exact0283 retained trace has containermanager Sandbox calls0x10 and0x0f
