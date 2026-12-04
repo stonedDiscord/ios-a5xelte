@@ -1,3 +1,16 @@
+## 0288 installed; USB returned and bounded capture active — 2026-12-04
+
+USB download reboot acknowledged and same-port04e8:685d verified (address72).
+Checksum-guarded Heimdall BOOT-only upload reached100%, exited0, rebooted;
+log research/dreamlte/ci47338885635/0288-flash.log. Candidate SHA256 remains
+ de54fe806cfb01a19eb285738613e1d9b51c28e81da32f58d3d2c68e2632ab09.
+No other partitions written. XNU USB returned1209:0001 address73.
+Single1200-second capture active, session18874:
+ research/dreamlte/ci47338885635/0288-console.log.
+Initial capture passed launchd ignition/shared-cache discovery; tccd named
+operations and visible SpringBoard not yet verified. Follow this existing
+session/log; do not duplicate or restart the capture, build or boot.
+
 ## 0288 BOOT package verified; loader comparison resolved — 2026-12-04
 
 Candidate shim/out/dreamlte-xnu-0288-tccd.img is 18487312 bytes, SHA256
