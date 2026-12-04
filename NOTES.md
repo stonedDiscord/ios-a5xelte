@@ -1,3 +1,17 @@
+## 0288 first GUI sample decoded; original capture still active — 2026-12-04
+
+First sample eventually completed: backboardd57 has1 thread, SpringBoard27
+has2. Exact20H392 cache symbols with runtime slide0x1c288000 place backboardd
+in dyld loading and SpringBoard main in mach_msg2/internal through libdispatch,
+libxpc synchronous reply and CoreFoundation CFXPreferences connection setup.
+These are transient snapshots, not proof of deadlock. Subsequent SpringBoard
+syscalls and additional service execs demonstrate later userspace activity.
+tccd has exec'd once; named-profile ops22/1 outcome remains unverified.
+No framebuffer swaps or panic(cpu in latest inspected capture.
+Original capture session18874/PID128448 remains active; keep phone0288 and
+follow that capture to natural completion. No new build, reboot or capture.
+Visible SpringBoard remains unverified.
+
 ## 0288 SpringBoard process launched; display pending — 2026-12-04
 
 Live capture18874 reached exec SpringBoard[27] after successful corecrypto
