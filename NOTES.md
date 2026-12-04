@@ -1,3 +1,17 @@
+## 0287 capture completed normally — 2026-12-04
+
+Capture81342 terminated naturally exit0 after1200s; do not resume/restart it.
+Retained643439 bytes, SHA256
+105f55fdf298d3d7d98b465a91607f8846d6fa5ea6989f6680ef381fd38da150.
+Final output reaches4000 framebuffer swaps after migrationpluginwrapper,
+chronod, osanalyticshelper and securityd launches. No panic(cpu or initFileURL
+text in completed capture. User last reports Apple logo with loading bar;
+visible SpringBoard interface remains unverified. Four UFS samples advance
+completed2080 ->8033 ->9789 ->11556. Repeated tccd crashes remain unexplained;
+latest tccd launch alone does not establish recovery. Next investigate crash
+cause/migration completion using retained evidence; preserve running phone.
+No build, cancellation, reboot, flash or filesystem repair in this milestone.
+
 ## 0287 loading bar and sustained presentation — 2026-12-04
 
 User reports a loading bar after the Apple logo on0287. Same capture81342
