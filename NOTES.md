@@ -1,3 +1,17 @@
+## 0285 USB returned; capture verified live — 2026-12-04
+
+After the verified BOOT-only upload, XNU USB returned and controller18720
+started one1200s capture, child PID116328, at
+research/dreamlte/ci47310710513/0285-console.log. Revalidated controller
+and child live at8m27 elapsed. launchd reached Early boot complete at221s;
+SpringBoard27 continues executing startup syscalls and daemon launches.
+No CONTAINER send-failed diagnostic, backboardd outcome or display swap
+in the inspected portion yet. These absences do not establish success or
+failure of the diagnostic. Preserve capture18720 until normal completion;
+next inspect container reports and backboardd/render-server startup.
+No new build, reboot, duplicate reader, filesystem repair or host partition
+write. Visible SpringBoard remains unverified. AGENTS.md changes excluded.
+
 ## 0285 BOOT upload successful — 2026-12-04
 
 CI47310710513 succeeded at aaf3d99; download90697 completed normally.
