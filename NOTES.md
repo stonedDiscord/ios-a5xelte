@@ -1,3 +1,17 @@
+## 0281 full1200s capture complete — 2026-12-04
+
+Session18137 exited normally:856121 raw bytes saved to private
+research/dreamlte/ci47288944011/0281-console.log. Parsed241 IOK-containing
+lines; no framebuffer matching/open or arm-io child-enumeration trace.
+103 Runtime corruption detected messages and31 nil-string exception text
+occurrences (not unique crashes) observed. Backboardd repeatedly opens
+AppleKeyStore/HID before container path exception; SpringBoard's main CADisplay
+assertion persists. No GUI/frame evidence. Host made no filesystem write or
+new reboot during capture. CI47293346030 for1837e6f61ea7495a05ce2606e84b0eb0ac155570
+rechecked live/in_progress. Next verify0282 caller diagnostic in compiled
+kernel, then scope integrity/container investigation from its real caller.
+No active console follower remains; do not poll old PID as live.
+
 ## 0282 local diagnostic checks pass; full CI compile next — 2026-12-04
 
 Rechecked complete0282 patch git apply --check against exact0281 HFS source:
