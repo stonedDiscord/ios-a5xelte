@@ -1,3 +1,18 @@
+## Display list discovery gates decoded read-only — 2026-12-04
+
+Exact20H392 IOMobileFramebuffer refresh0x1af224108 uses class matching string
+IOMobileFramebuffer with IOServiceFirstMatch notification. Callback
+0x1af22b9b8 iterates matched services, classifies primary/external/DFR and
+increments discovered framebuffer count. Once initializer counts ADT display
+nodes separately, waits for counts to agree, with30s timer fallback warning
+FB still not enumerated. Saved exact disassembly under ci47293346030 as
+display-list-refresh-disassembly.txt, display-firstmatch-disassembly.txt and
+display-service-callback-disassembly.txt.0282 ADT has expected disp0 node;
+no actual runtime discovery result yet, so do not synthesize CADisplay or
+attribute missing display to HFS/IOSurface. Current capture still live at
+last session89909 poll; CI47296695260 Build/in_progress. No phone writes,
+new builds or cancellations during this investigation.
+
 ## 0283 CI active — 2026-12-04
 
 Push3650171855b161fde20d8fcbc6760457dafd07c8 started xnu CI47296695260;
