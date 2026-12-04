@@ -1,3 +1,17 @@
+## 0284 extended capture complete; container diagnostic next — 2026-12-04
+
+Capture41802 exited0 normally after600s, saving816997 bytes.
+SHA256 cb62103ae37b27ebf5e20857b403831b474c15813d79e9092444a081483cbb5a.
+Repeated backboardd nil-path exceptions and SpringBoard display-monitor
+failure reproduced; no catalog-invalid submission, panic(cpu, or SwapEnd
+marker captured. Text occurrences are not distinct crash counts.
+Private capture summary saved alongside log. No follower remains from41802;
+do not poll it as live or reboot merely to extend observation.
+Next activate locally validated pending0285 container failed-send diagnostic,
+verify exact source hashes/profile and launch one CI build. It may expose
+the missing container-service error; it is not itself a display fix.
+Phone remains on0284. No USERDATA repair or host partition writes.
+
 ## 0284 backboardd nil-container-path failure reproduced — 2026-12-04
 
 Extended capture41802/PID114206 reproduced backboardd NSInvalidArgumentException:
