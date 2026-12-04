@@ -1,3 +1,17 @@
+## 0287 BOOT packaged and verified — 2026-12-04
+
+Completed local skipped CI LSE scan: zero code hits. Packaged0287 kernel
+with byte-identical0286 Sandbox-check ADT and608-byte command field.
+BOOT verifier PASS for stock metadata/ramdisk/DTBH, loader, payload and size.
+Candidate shim/out/dreamlte-xnu-0287-progress.img,18485264 bytes, SHA256
+00d94d8e6b7dc304d519c724f73c2f7b51e02743827aed47371128292ac2b443.
+Kernel checksum/source/symbol verification and corrected archived-source UFS
+harness passed; CI remains failed from host extraction error, not kernel link.
+Not flashed. Next compare candidate loader with installed0286 loader, check
+USB state, then authorized BOOT-only trial and bounded diagnostic capture.
+No device writes, new build or capture restart. Phone remains0286 Sandbox-check;
+visible SpringBoard remains unverified.
+
 ## 0287 downloaded kernel contents verified — 2026-12-04
 
 Artifact download91943 completed exit0. Updated dreamlte-verify-ci.py gate
