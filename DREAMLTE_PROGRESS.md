@@ -1,3 +1,24 @@
+## 0283 identifies nonempty zero-block runtime files — 2026-12-04
+
+XNU USB returned address61; controller88813 now follows0283-console.log
+for600s, child PID102056. Preserve existing capture; no further reboot.
+Actual bounded rejected-vnode evidence at boot216s:
+CNID321320 parent307174 name prng.seed mode100600 type1 blocks0 fork0
+size32 blocksize4096 flags0; both load/store failEINVAL.
+CNID321322 parent307221 name launchd_cache_loader.log mode100644 type1
+blocks0 fork0 size375 blocksize4096 flags0, repeated.
+This identifies failing predicate ceil(size/4096)>fork_blocks. Normal file
+types; not oversized symlink or static vnode-type mapping. Both runtime
+files have nonzero logical size and no allocation recorded. Original image
+audit was clean and prng.seed absent there. Cause not yet proven: inspect
+write/extension, delayed allocation and catalog update coherency before
+repairing affected files. Do not accept malformed metadata or clear flags.
+Exact hfs_prepare_fork_for_update returns original fork immediately when no
+unallocated blocks and no invalid ranges; it otherwise trims size to real
+allocated blocks. Determine how nonzero size/zero blocks reached catalog.
+Early boot complete reached221s. GUI still unverified.0283 source and BOOT
+verification preserved from prior entries; no new CI run required yet.
+
 ## 0283 BOOT upload successful; USB return pending — 2026-12-04
 
 0282 extended capture29616 completed normally after900s:1215569 bytes saved
