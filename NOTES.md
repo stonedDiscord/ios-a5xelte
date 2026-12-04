@@ -1,3 +1,15 @@
+## 0284 initial capture completed normally — 2026-12-04
+
+Controller28611 exited0 after600s, saving452814 bytes. Later SpringBoard
+syscalls and additional service execs prove progress beyond its sampled
+HFS wait; that sample does not establish a deadlock. backboardd second
+sample remains in dyld loading. No display success is established.
+Started a separate600s extended console capture only after28611 completed,
+to ci47301728729/0284-extended-console.log. No build/reboot/flash or USERDATA
+host writes. Next inspect later backboardd outcome and display-client calls.
+Persisted malformed fork rejections are distinct from an unclean-volume
+flag; their causal relationship to display startup remains unproven.
+
 ## 0284 startup sample locates HFS synchronization wait — 2026-12-04
 
 Capture28611/PID113676 confirmed live at7m28 and451713 bytes; USB reboot
