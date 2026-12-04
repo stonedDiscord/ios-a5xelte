@@ -1,3 +1,17 @@
+## Host Mach64 descriptor splitter implemented — 2026-12-04
+
+Added split_mach64 to tools/dreamlte-xpc-error.py using current XNU
+message.h user layouts:24-byte header,12-byte port descriptors,16-byte
+64-bit OOL/ports/guarded descriptors, common type byte at offset11.
+Separates inline bytes using msgh_size (excludes trailer), bounds descriptor
+count and extents, rejects unknown types, and reports OOL metadata without
+following addresses. Eleven synthetic tests pass, including mixed port/OOL,
+all OOL descriptor truncations and unknown type rejection. No live payload
+captured or decoded; XPC envelope offset still needs runtime/static proof.
+Next implement bounded receive capture with separately labelled inline/OOL
+samples and explicit vector-stack relocation; preserve syscall results.
+No device changes, new CI or flash;0285 remains installed, GUI unverified.
+
 ## Mach vector receive address adjustment verified — 2026-12-04
 
 Inspected current ipc_kmsg_put_vector_to_user and common receive completion.

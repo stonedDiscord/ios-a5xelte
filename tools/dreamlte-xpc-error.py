@@ -83,6 +83,45 @@ def decode(data):
     return result
 
 
+def split_mach64(data):
+    """Split a received 64-bit user message; never follow OOL addresses.
+
+    Return inline bytes and descriptor metadata. The caller must separately
+    capture OOL bytes; absence of those bytes is not an empty XPC reply.
+    Input may include a trailer, which is excluded using msgh_size.
+    """
+    if len(data) < 24:
+        raise DecodeError('truncated Mach header')
+    bits, size = struct.unpack_from('<II', data)
+    if size < 24 or size > len(data):
+        raise DecodeError('invalid Mach message size')
+    pos = 24
+    descriptors = []
+    if bits & 0x80000000:
+        if size - pos < 4:
+            raise DecodeError('missing descriptor count')
+        count = struct.unpack_from('<I', data, pos)[0]
+        pos += 4
+        if count > 64:
+            raise DecodeError('descriptor count exceeds 64')
+        for _ in range(count):
+            if size - pos < 12:
+                raise DecodeError('truncated descriptor')
+            kind = data[pos + 11]
+            width = 12 if kind == 0 else 16
+            if kind not in (0, 1, 2, 3, 4):
+                raise DecodeError('unsupported descriptor type')
+            if size - pos < width:
+                raise DecodeError('truncated 64-bit descriptor')
+            item = {'type': kind, 'offset': pos}
+            if kind in (1, 2, 3):
+                item['address'] = struct.unpack_from('<Q', data, pos)[0]
+                item['count' if kind == 2 else 'size'] = struct.unpack_from('<I', data, pos + 12)[0]
+            descriptors.append(item)
+            pos += width
+    return data[pos:size], descriptors
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('payload', type=Path)
