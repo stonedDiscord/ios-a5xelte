@@ -1,3 +1,18 @@
+## 0284 backboardd nil-container-path failure reproduced — 2026-12-04
+
+Extended capture41802/PID114206 reproduced backboardd NSInvalidArgumentException:
+NSURL initFileURLWithPath receives nil. This follows successful AppleKeyStore
+and SweetHIDTouch/SweetHIDButtons client opens. SpringBoard repeatedly crashes
+at its previously symbolicated FBSDisplayMonitor initialization. These are
+observed startup failures; IOSurface causality remains unverified. Earlier
+exact-cache investigation places the nil path in BaseBoard system-container
+library/cache resolution before render-server setup. Persisted CNID321364
+diskcacherepository.plist168/0 is rejected again, without a catalog-invalid
+submission marker. Do not equate that rejection with an unclean-volume flag
+or infer it caused the display failure. Capture41802 remains preserved.
+Next assess complete capture, then stage pending0285 failed-container-send
+diagnostic if no actual container error is exposed. No new build/reboot/flash.
+
 ## 0284 reproduces SpringBoard display-monitor crash — 2026-12-04
 
 Extended capture41802 remains active after initial capture completed.
