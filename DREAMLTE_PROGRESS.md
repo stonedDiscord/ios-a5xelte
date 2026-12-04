@@ -1,3 +1,19 @@
+## 0287 final sampler: GUI startup still advances — 2026-12-04
+
+Fourth/final bounded sampler pass (begin3) records completed11556 UFS
+commands, caller SpringBoard27 READ(10)8192 bytes. backboardd57 now has12
+threads; main sampled in Foundation NSBundle/path resolution. Exact-cache
+symbolization with slide0x23638000 resolves SpringBoard main through
+CCSModuleRepository repositoryWithDefaults, CCSRemoteServiceProvider,
+SpringBoard initializeSystemServicesBeforeApplicationDidFinishLaunching and
+FBSystemShellInitialize. Another SpringBoard thread is in SQLite stat/file
+work, with kernel wait frames. These are transient samples, not proof of a
+permanent stall. Subsequent retained calls continue FrontBoard database and
+container staging work. Original nil-path exception remains absent in checked
+bytes. Need capture terminal summary and later startup/crash evidence;
+do not assume tccd crash causality or add a dummy accelerator service.
+No device writes or new build. Visible SpringBoard still unverified.
+
 ## 0287 userspace framebuffer swaps and Apple logo — 2026-12-04
 
 User confirms Apple logo again with0287 installed. Live capture81342 records
