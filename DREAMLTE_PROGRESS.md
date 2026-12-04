@@ -1,3 +1,20 @@
+## 0288 BOOT package verified; loader comparison resolved — 2026-12-04
+
+Candidate shim/out/dreamlte-xnu-0288-tccd.img is 18487312 bytes, SHA256
+ de54fe806cfb01a19eb285738613e1d9b51c28e81da32f58d3d2c68e2632ab09.
+BOOT verifier PASS for stock metadata/ramdisk/DTBH, loader, payload, USB
+opt-in and partition fit. Preserves0287 ADT and command plus explicit
+ dreamlte_sandbox_named=1 (444 bytes, below608-byte field capacity).
+Full padded loader comparison against0287 PASS: only relative byte17 differs,
+within arm64 Image image_size field (16613376 to16617472), expected from
+packer payload-size rounding. Loader is18544 bytes; actual payload starts
+at BOOT offset22528. Earlier first-magic search found a loader string at11570,
+not the payload boundary; full loader comparison now removes that ambiguity.
+No device writes or reboot yet. USB1209:0001 address71 still present.
+Next check reboot capability, then authorized BOOT-only0288 trial and one
+bounded capture to verify tccd named operations and display progression.
+Visible SpringBoard remains unverified. No new build or cancellation.
+
 ## 0288 CI success and artifact verification passed — 2026-12-04
 
 Run47338885635 completed SUCCESS for
