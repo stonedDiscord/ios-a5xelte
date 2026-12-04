@@ -1,3 +1,16 @@
+## 0283 verification tightened; current work preserved — 2026-12-04
+
+Commit bfe62aa extends artifact verifier manifest to exact patched HFS
+hfs_cnode.c/hfs_vfsops.c hashes and both linked diagnostic strings. These
+checks are local and do not start another build. CI47296695260 remains
+in_progress at latest authoritative poll; no replacement/cancellation.
+0282 follower session89909 remains active with472488 bytes captured.
+FirstMatch callback classifies default primary framebuffer without an
+IOSurface allocation in that callback; this does not prove renderer or
+surface setup works later. Expected actual userspace matching result remains
+missing. Next finish capture normally and verify0283 artifact with tightened
+manifest once exact CI completes. Preserve USERDATA and user AGENTS.md edits.
+
 ## Display list discovery gates decoded read-only — 2026-12-04
 
 Exact20H392 IOMobileFramebuffer refresh0x1af224108 uses class matching string
