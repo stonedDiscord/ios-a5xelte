@@ -1,3 +1,17 @@
+## 0281 CI success; verified diagnostic BOOT packaged — 2026-12-04
+
+CI47288944011 completed SUCCESS for10c33f581139f580ea7dd18cdd0870d2ee35a307.
+Downloaded kernel/buildtree; DREAMLTE profile,0281 overlay hash and all seven
+compiled IOUserClient diagnostic guards verified;400-line budget retained.
+Kernel SHA79309547a7071ef9a9d898abb6ec332e3e6d05329bfd4a837cb6bc82b3788d76.
+Packaged shim/out/dreamlte-xnu-0281-display.img using unchanged0274 ADT,
+loader and0280 bootargs. BOOT verifier PASS; image SHA
+987a186e1632f8858a9234872764ab80517b3bfb6ed49841ba8f45658ccea08e.
+Not flashed yet.0280 remains installed; no new build/cancellation or device
+write. HFS runtime inconsistency and nil system-container path remain real
+blockers; next boot must retain normal fsck behavior and capture integrity
+results, not bypass checks. Exact0281 image ready for scoped BOOT trial.
+
 ## PRNG warning path narrowed read-only — 2026-12-04
 
 Exact source IPSW prng_seedctl strings identify /var/db/prng.seed. Catalog
