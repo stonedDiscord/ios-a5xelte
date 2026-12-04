@@ -1,3 +1,15 @@
+## 0288 framebuffer swaps observed — 2026-12-04
+
+Original capture18874 records framebuffer swaps for surfaces2 and3,
+1440x2960 BGRA, stride5888. Backboardd57 has therefore reached real frame
+submission after opening AppleCLCD. Visible SpringBoard interface remains
+unverified; swaps alone do not establish GUI completion. tccd38 named ops22/1
+were accepted by explicit lab workaround; no tccd crash or panic(cpu in
+621877-byte observation. Fourth UFS sample completed12601 requests, versus
+2087/7238/10535 earlier, confirming storage progress. Capture still active
+at19:05 elapsed; follow existing18874/PID128448 to natural completion.
+No new build, reboot, flash or replacement capture.
+
 ## 0288 tccd named-profile operations verified at runtime — 2026-12-04
 
 Original live capture18874 records tccd38 named op22 and op1 both accepted
