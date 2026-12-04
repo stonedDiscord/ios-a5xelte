@@ -1,3 +1,17 @@
+## 0287 CI running; artifact checks extended — 2026-12-04
+
+Run47331596463 verified in_progress, job145036343133 on macos-15-intel,
+Build step active. Updated local artifact verification manifest with exact
+0287 UFS and sweet_amfi source hashes, linked dreamlte_ufs_sample symbol
+and UFS SAMPLE marker. Previous manifest omitted sweet_amfi entirely.
+Use this updated manifest against completed artifacts; source hashes and
+symbols establish build contents, not runtime progress. Snapshot never
+reads controller registers or dereferences its recorded thread address;
+active SCSI caller is not proof of mutex ownership outside that command.
+No duplicate build, cancellation, capture restart or device write.
+Next inspect this same run to completion, download and verify before BOOT.
+Visible SpringBoard remains unverified.
+
 ## 0287 CI queued — 2026-12-04
 
 Pushed dcf480014f5f577a9e428ac0a46dbff5d6225ed0; single push-triggered

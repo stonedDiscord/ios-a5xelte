@@ -17,12 +17,13 @@
     "bsd/conf/files": "bf6b9b9a4d689038c51eeebdccb9784a21437c678041b65e7bae8c2787d8af99",
     "bsd/conf/Makefile.template": "0fe22ef76a5995c389ad5cb641a4f66e9752018a284a04a8562c907a932cefe3",
     "iokit/bsddev/IOKitBSDInit.cpp": "d75d91a8f419cc13a97cd2d05f0251e81b7828acbb96d656310efcc73a430d9f",
-    "bsd/dev/dreamlte_ufs.c": "ba600652653f4b0a183bea69d514394582488dab669526d82ed9063f4820c838",
+    "bsd/dev/dreamlte_ufs.c": "5cc402f4bd1a50b5c6ad330b92e51ef319e513994aa0d183fc36e9d31f5ee7fb",
     "bsd/vfs/vfs_syscalls.c": "3683a2a31ea101f051e6946aa3432dc01a2e9aff1413521e0ab89ecfc0404b04",
     "bsd/sweet_hfs/core/hfs_cnode.c": "fb31b7c1a8d933d6fa9d6b8ec427bf54cc34c92d3a896b74897860aca65301b5",
     "bsd/sweet_hfs/core/hfs_vfsops.c": "4f530898f7fb9ba682529d11c6d2ccb6ea2d1dd5bfffb4e38a2e619c9723d06f",
     "bsd/sweet_hfs/core/hfs_catalog.c": "d7c5501593d2bf8920f553230d0bdd973bed6a705b8f2de89d838ead99cca065",
-    "bsd/dev/arm/systemcalls.c": "cae109b0f3e0f72768b11a3dfb6b9383c5b9c8fef426cf6f925079e0dc1c6097"
+    "bsd/dev/arm/systemcalls.c": "cae109b0f3e0f72768b11a3dfb6b9383c5b9c8fef426cf6f925079e0dc1c6097",
+    "bsd/kern/sweet_amfi.c": "0c773cc14ef383ef9c27c580c18915f96bcf0e43a51e6ca26e9e8a3ab43ba3ab"
   },
   "strings": [
     "DREAMLTE IOKIT: zalloc lockdown enter",
@@ -169,7 +170,8 @@
     "DREAMLTE HFS inconsistent reason %u caller %p",
     "DREAMLTE HFS bad vnode cnid=%u parent=%u",
     "DREAMLTE HFS catalog invalid cnid=%u fork=%u",
-    "DREAMLTE CONTAINER send failed pid="
+    "DREAMLTE CONTAINER send failed pid=",
+    "DREAMLTE UFS SAMPLE seq="
   ],
   "symbols": [
     "_dreamlte_log_cursor",
@@ -185,6 +187,7 @@
     "_dreamlte_pmap_array_enter_count",
     "_dreamlte_ufs_probe",
     "_dreamlte_ufs_rootdev",
-    "_dreamlte_container_seed"
+    "_dreamlte_container_seed",
+    "_dreamlte_ufs_sample"
   ]
 }
