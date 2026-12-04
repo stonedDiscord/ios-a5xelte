@@ -1,3 +1,16 @@
+## 0281 fsck task explicitly skips OS check — 2026-12-04
+
+Live0281 console records exec fsck followed by "fsck: not booting main or
+diagnostic OS. Skipping fsck on OS container". Initial mount and successful
+writable remount/container skeleton therefore do not establish an integrity
+repair. Source IPSW contains /sbin/fsck_hfs, but no invocation of it is
+observed. Need investigate actual checker dispatch before claiming next
+mount repairs HFS; do not clear flags or blindly invoke repair on mounted
+root. FIPS_POST later passes all tests and keybagd boot task starts.
+Existing1200s capture PID97606/session18137 remains live; no new boot,
+filesystem writes by host or CI run. Next inspect IOK traces when GUI tasks
+start, and plan an unmounted integrity inspection if HFS warnings recur.
+
 ## 0281 BOOT flash complete; USB and initial root mount returned — 2026-12-04
 
 Reverified prepared0281 image hash987a186e1632f8858a9234872764ab80517b3bfb6ed49841ba8f45658ccea08e
