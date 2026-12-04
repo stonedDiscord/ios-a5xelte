@@ -1,3 +1,7 @@
+## 0284 CI47301728729 active — 2026-12-04
+
+Exact0283 archived-source git apply --check PASS. Push bc04b4a581cee8e1a29f64e4b4c11545e745fdd4 started single xnu run47301728729, in_progress. Prior0283 run completed before push; no cancellation or competing build.0283 capture controller88813 still active near600s completion. Next poll capture normally and exact0284 CI, verify catalog source and diagnostic string before BOOT trial. git diff --check warnings came from unified-diff context lines stored as patch data, not failed patch application or compilation. User AGENTS.md remains uncommitted.
+
 ## 0284 catalog-boundary diagnostic locally validated — 2026-12-04
 
 Original catalog scan confirms rejected CNIDs321320/321322 are absent; parent307174 is db and307221 is com.apple.xpc.launchd. These are runtime-created records, not imported files at those CNIDs. Prepared0284 bounded24 reports in cat_update when nonempty fork size exceeds allocated blocks, logging CNID/fork/size/blocks/virtual blocks/caller before unchanged update. Exact modified catalog source local ARM64 compile passes. Overlay generated against archived0283 source. Not built in CI or flashed yet; no new run started. Current controller88813/0283 capture remains live; preserve it. Next assess capture and catalog-boundary diagnostic before repairing files; no integrity bypass or USERDATA redeployment.
