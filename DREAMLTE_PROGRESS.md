@@ -1,3 +1,19 @@
+## 0285 capture completed normally; diagnostic inconclusive — 2026-12-04
+
+Controller18720 exited0 after1200s; child116328 is absent. Saved795848 bytes,
+SHA256 a67ebafec9bf732b248b25b0e2ca3575198ecde056280ab5b1f0aa05a929fa9e.
+Private summary saved beside0285-console.log. All3 failed-send payloads contain
+only Libnotify notify_register_coalesced_registration code9/line2949.
+23 nil-string text occurrences are not a distinct crash count. No SwapEnd,
+panic(cpu, or HFS catalog-invalid submission marker in the retained log.
+Backboardd nil-path crash and SpringBoard restart loop remain unresolved;
+0285 did not expose the system-container query error. No follower remains
+from18720; do not poll it as live or restart merely to extend observation.
+Next investigate exact container query result/error propagation and logging
+path, using the existing userspace disassembly before another kernel change.
+Phone remains0285; no further build, reboot, flash or host partition writes.
+Visible SpringBoard remains unverified. AGENTS.md changes excluded.
+
 ## 0285 backboardd nil-path crash reproduced — 2026-12-04
 
 Capture18720/PID116328 confirmed live at16m27. backboardd57 successfully
