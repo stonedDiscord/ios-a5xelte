@@ -1,3 +1,20 @@
+## Exact-cache string and data readers verified — 2026-12-04
+
+Continued read-only analysis of the installed iOS16 cache. String reader
+1d1bf6e8c reads a32-bit length, rejects zero, obtains padded bytes through
+1d1be2660 and requires the last declared byte to be NUL. Primitive tag9000
+therefore has an explicit length including the terminating NUL. Readers
+for3000/4000/7000 consume8 bytes;5000 consumes8 bytes as a double.
+Data reader1d1bf0684 has a separate descriptor-backed path when stream mode
+is1 and declared size exceeds0x4000; assuming all values are inline would
+misdecode such messages. Private disassembly saved as
+ci47310710513/xpc-string-and-container-readers.txt. Dictionary method at
+1d1bf272c forwards to1d1be652c; its framing remains to inspect. This is
+static format evidence only, not a captured container error or display fix.
+Next inspect that framing helper and Mach inline/OOL transport before adding
+bounded receive observation. Phone remains0285; no build, capture, flash,
+reboot or partition write. Visible SpringBoard still unverified.
+
 ## XPC wire-reader constraints and Mach receive lifetime checked — 2026-12-04
 
 Private exact-cache disassembly now includes xpc-sync-reply.txt,
