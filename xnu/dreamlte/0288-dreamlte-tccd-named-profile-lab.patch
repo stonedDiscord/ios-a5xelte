@@ -1,0 +1,46 @@
+--- a/bsd/kern/sweet_amfi.c
++++ b/bsd/kern/sweet_amfi.c
+@@ -285,11 +285,41 @@
+  */
+ #if defined(DREAMLTE)
+ static TUNABLE(uint32_t, dreamlte_sandbox_disabled, "dreamlte_sandbox_disabled", 0);
+-/* Lab no-sandbox mode: implement only the decoded scalar check protocol.
+- * Profile installation, extensions and container paths remain unsupported. */
++/* Explicit lab workaround: acknowledge only tccd's named profile without
++ * installing a policy. Never enabled by the scalar-check option alone. */
++static TUNABLE(uint32_t, dreamlte_sandbox_named, "dreamlte_sandbox_named", 0);
++static int
++dreamlte_sandbox_named_syscall(struct proc *p, int call, user_addr_t arg)
++{
++    if (dreamlte_sandbox_disabled != 1 || dreamlte_sandbox_named != 1)
++        return ENOTSUP;
++    char process[32];
++    proc_name(proc_pid(p), process, sizeof(process));
++    if (strcmp(process, "tccd") != 0) return ENOTSUP;
++    user_addr_t words[3] = {0, 0, 0};
++    int error = copyin(arg, words, call == 22 ? sizeof(words[0]) : sizeof(words));
++    if (error) return error;
++    if (!words[0]) return EFAULT;
++    if (call == 1 && (words[1] || words[2])) return ENOTSUP;
++    char name[64];
++    size_t length = 0;
++    error = copyinstr(words[0], name, sizeof(name), &length);
++    if (error) return error;
++    if (strcmp(name, "com.apple.tccd") != 0) return ENOENT;
++    static unsigned reports;
++    if (__atomic_fetch_add(&reports, 1, __ATOMIC_RELAXED) < 8)
++        printf("DREAMLTE Sandbox: tccd[%d] named op%d accepted without policy (lab)\n",
++            proc_pid(p), call);
++    return 0;
++}
++
++/* Scalar checks and explicit named-profile lab workaround only.
++ * Compiled profiles, extensions and container paths remain unsupported. */
+ static int
+ dreamlte_sandbox_check_syscall(struct proc *p, int call, user_addr_t arg)
+ {
++    if (call == 1 || call == 22)
++        return dreamlte_sandbox_named_syscall(p, call, arg);
+     if (call != 2) return ENOTSUP;
+     user_addr_t result_address = 0;
+     int error = copyin(arg, &result_address, sizeof(result_address));

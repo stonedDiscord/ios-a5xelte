@@ -1,3 +1,19 @@
+## 0288 tccd named-profile lab workaround prepared — 2026-12-04
+
+Added xnu/dreamlte/0288-dreamlte-tccd-named-profile-lab.patch; applied to
+private fs0283-build source. Separate dreamlte_sandbox_named=1 option plus
+existing dreamlte_sandbox_disabled=1 required. Only caller name tccd and
+profile com.apple.tccd accepted for decoded ops22/1. Validates copyin,
+copyinstr bounded64-byte profile, NULL name and unsupported parameters.
+Explicitly acknowledges requests without installing/enforcing a policy;
+compiled profiles/extensions/other operations remain unsupported.
+Actual ARM64 syntax compilation sweet_amfi.c passed using saved CI command.
+Host fault/gating/name/parameter tests, patch roundtrip, object/full build and
+manifest verification still pending. No CI dispatched or device changes.
+Do not enable on phone before validation;0287 remains installed/running.
+Next implement meaningful host ABI checks and review exact tccd profile string
+before building. Visible SpringBoard remains unverified.
+
 ## Exact-cache named Sandbox profile ABI decoded — 2026-12-04
 
 Original tccd has one sandbox_init import call at unslid0x10001305c,
