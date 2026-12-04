@@ -1,3 +1,21 @@
+## Container daemon sandbox calls decoded — 2026-12-04
+
+Exact0283 retained trace has containermanager Sandbox calls0x10 and0x0f
+returning103 ENOPOLICY. Caller string222c2fe66 minus slide4eac0000 resolves
+1d416fe66 in /usr/lib/libsandbox.1.dylib, not libsystem_sandbox.dylib.
+Exact libsandbox wrappers show sandbox_set_user_state_item_with_persona
+selecting0x10/0x0f and sandbox_user_state_item_buffer_send issuing0x0f.
+These calls therefore are user-state operations, not demonstrated file
+extension issue/consume failures. Earlier generic extension suspicion is
+not established. Actual container query return/error remains uncaptured.
+Private sandbox-ops15-16.txt records disassembly. No fabricated user-state
+success or sandbox extension implementation added. Current bootargs leave
+lab sandbox stand-in disabled, explaining ENOPOLICY but not yet proving
+causality for container failure. CI47301728729 still in_progress; existing
+artifact84708 and packaging11822 controllers preserved.0283 capture41128
+already completed; no live console follower or new build. Next use exact
+0284 verified artifacts when available, then BOOT-only trial.
+
 ## 0283 extended capture finished normally — 2026-12-04
 
 Session41128 completed exit0 after600s with1201316 bytes saved in private
