@@ -1,3 +1,16 @@
+## Sandbox trial USB returned; policy checks verified — 2026-12-04
+
+USB1209:0001 returned at address69. Single1200s capture session28100,
+child122464, saves ci47320879475/0286-sandbox-check-console.log.
+Runtime confirms Sandbox policy registered0 and successful scalar op2
+checks for launchd, fsck and mount. Boot arguments confirm explicit
+ dreamlte_sandbox_disabled=1. Last reviewed stage is mount; backboardd and
+visible SpringBoard outcome remain pending. Preserve this capture until
+normal completion; previous40901 is terminal and must not be resumed.
+No new kernel build or device write after the recorded BOOT-only trial.
+Next compare container connectivity, nil-path exception and display setup
+against original0286 capture. Scalar check success alone is not GUI proof.
+
 ## 0286 Sandbox-check BOOT flashed successfully — 2026-12-04
 
 Compared candidate with original0286 image: loader prefix identical, payload
