@@ -1,3 +1,18 @@
+## Render-server ownership confirms display dependency — 2026-12-04
+
+Exact IPSW backboardd launch plist owns com.apple.CARenderServer with
+ResetAtClose true. Combined with CADisplay client population RPC this
+strengthens hypothesis that backboardd pre-window-server container exception
+leaves SpringBoard without display data; still do not call causal repair
+proven until backboardd stays up and displays populate. Exact configuration
+saved privately container-render-launch-config.json with both container
+service plists. System container daemon feature gated user_system_split;
+current feature resolution/service error remains unverified.
+Extended capture29616/PID101013 live at10m51,1060539 bytes. Queued controller
+88813 re-polled live waiting for normal capture exit then verified0283
+BOOT-only trial and600s console capture. No duplicate controller or flash.
+Next poll88813; no additional build required. Keep goal active: no GUI.
+
 ## CADisplay list comes from render-server RPC — 2026-12-04
 
 Exact20H392 +[CADisplay displays] calls initializer0x188312f20, which invokes
