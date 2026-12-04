@@ -1,3 +1,17 @@
+## Container failure logging branches decoded — 2026-12-04
+
+Exact BaseBoard path initializer compares returned container code0x37 at
+0x18dd9ea18. That branch logs source text0x18ddd7e85: Error getting shared
+system container - not entitled (requires system-container entitlement).
+Other failures log text0x18ddd7f14: Error getting shared system container for
+bundleID: %{public}@: %llu. Neither message is in completed0281 retained
+console; os_log visibility cannot distinguish the branches. Private decoded
+messages saved ci47288944011/container-path-log-messages.json. Do not treat
+absence of not-entitled text as successful authorization. Actual container
+error remains missing; next diagnostic must capture return/error or metadata
+failure without synthesizing success. CI47293346030 rechecked in_progress,
+no new build or phone writes this turn.
+
 ## CORRECTION: runtime DER blob matches source length — 2026-12-04
 
 Earlier entries calling csops operation0x10/header0xfade7172 XML, and claiming
