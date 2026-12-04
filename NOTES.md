@@ -1,3 +1,19 @@
+## 0285 backboardd nil-path crash reproduced — 2026-12-04
+
+Capture18720/PID116328 confirmed live at16m27. backboardd57 successfully
+opened AppleKeyStore and SweetHIDTouch, then raised NSInvalidArgumentException:
+NSURL initFileURLWithPath received nil. Subsequent backboardd launches repeat
+the exception; SpringBoard repeatedly crashes/restarts. No SwapEnd observed.
+Only one failed-send payload captured so far: the previously recorded
+libnotify registration error, not a system-container query error. Thus0285
+verifies payload capture but has not exposed the missing path's cause.
+Same persisted HFS CNID321364 diskcacherepository.plist168bytes/0blocks was
+rejected; no causal link to display startup established. Preserve1200s
+capture18720 until normal completion, inspect remaining payloads, then
+follow exact container query/error path if diagnostic remains inconclusive.
+No new build, reboot, flash, filesystem repair, or host partition writes.
+AGENTS.md user changes excluded. Visible SpringBoard remains unverified.
+
 ## 0285 first failed-container-send payload captured — 2026-12-04
 
 Capture18720/PID116328 revalidated live at11m35. First bounded0285 report
