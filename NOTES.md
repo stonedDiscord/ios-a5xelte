@@ -1,3 +1,17 @@
+## 0287 downloaded kernel contents verified — 2026-12-04
+
+Artifact download91943 completed exit0. Updated dreamlte-verify-ci.py gate
+PASS:23 source hashes,15 linked symbols,146 diagnostic strings, profile hashes
+and artifact checksum. Kernel SHA256
+ a16a0e4ffb659bbf8fdf2a19858d7500522cdf9a07bd3628b6633e4fc8e89ad9.
+Corrected UFS harness also passes against actual archived compiled source.
+CI47331596463 remains FAILURE from the original host extraction error;
+local checks do not change that CI conclusion. Artifacts are private under
+ci47331596463/artifacts. Next review remaining CI gates/logs and package
+0287 with preserved0286 Sandbox-check ADT/loader/arguments only after checks.
+No replacement build, cancellation, reboot, flash or filesystem repair.
+Phone remains0286 Sandbox-check; visible SpringBoard remains unverified.
+
 ## 0287 CI terminal: host harness failure corrected — 2026-12-04
 
 Run47331596463 completed FAILURE. Kernel Build passed; portable verification
