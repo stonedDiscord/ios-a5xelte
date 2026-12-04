@@ -1,3 +1,23 @@
+## 0282 verified HFS caller diagnostic flashed BOOT-only — 2026-12-04
+
+CI47293346030 completed successfully for1837e6f61ea7495a05ce2606e84b0eb0ac155570.
+Download session80505 completed normally. Exact DREAMLTE profile/all overlay
+hashes, kernel checksum,18 compiled source hashes,14 symbols and141 linked
+diagnostics passed; exact archived hfs_vfsops.c includes board header and
+bounded caller trace, also present in linked kernel. Kernel SHA256
+679b7760aa60f380b8fa469f2b41a30adf8a9597ef1f199acde79242177a09d4.
+Packaged with0281 bootargs, same loader and0274 ADT. BOOT verifier passed;
+image shim/out/dreamlte-xnu-0282-display.img SHA256
+371c523490f6c070e4fb5af57362c78fa1d12d32832643b27666eb7b663190dd.
+USB download reboot acknowledged; Heimdall BOOT upload reached100%, success
+and reboot. USERDATA and protected partitions were not written by host.
+Runtime capture/caller symbolication pending. Treat display discovery as a
+separate investigation: empty CADisplay list does not establish IOSurface
+failure, and no evidence yet connects HFS warnings to missing display.
+Source confirms Runtime corruption detected text comes from runtime
+HFS_INCONSISTENCY_DETECTED, not simply checking an unclean-unmount flag.
+No integrity bypass or repair performed. Preserve existing CI runs.
+
 ## Container failure logging branches decoded — 2026-12-04
 
 Exact BaseBoard path initializer compares returned container code0x37 at
