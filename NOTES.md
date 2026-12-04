@@ -1,3 +1,18 @@
+## 0281 trace: backboardd crashes before framebuffer enumeration — 2026-12-04
+
+At live follower elapsed15:33, IOK records successful AppleKeyStore path/open,
+HID first-match notifications and SweetHIDTouch/SweetHIDButtons opens. Missing
+ApplePearlSEPDriver/pearl-sep and usb-drd,t8027 notification also observed.
+Then repeated backboardd NSURL nil-path exception occurs, with no arm-io
+children enumeration, IOMobileFramebuffer matching/open or swap trace before
+it. This supports investigating system-container initialization before more
+framebuffer property changes; missing Pearl is not proven causal. Exact iOS
+BaseBoard container initialization calls container_system_path_for_identifier,
+handles NULL via error logging and returns nil later consumed by libraryPath.
+Existing1200s follower97606/session18137 remains live. Next complete capture
+and investigate container API returned error/provisioning and HFS failing
+call site. No bypass of exception/path output and no device write.
+
 ## 0281 first live IOK trace and recurring SpringBoard trap — 2026-12-04
 
 At follower elapsed13:16 (PID97606/session18137 still live), actual trace
