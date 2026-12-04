@@ -1,3 +1,17 @@
+## 0285 BOOT upload successful — 2026-12-04
+
+CI47310710513 succeeded at aaf3d99; download90697 completed normally.
+Host verifier PASS:22 source hashes,14 symbols,145 diagnostic markers.
+Kernel SHA2567de76ca74902440d467644176803e78ba15d21a62a10d8abf3dcf3f0cbbb49c4.
+Packaged shim/out/dreamlte-xnu-0285-display.img SHA256
+7939b55b0901ad98f57e3566dc8fce636085eefd042bcb6ebac38e46abb9fd35.
+Preserved0284 ADT bytes and bootargs; BOOT verifier repeated before trial.
+No console follower was active. USB download request acknowledged and
+same-port04e8:685d verified. Heimdall23242 exited0: BOOT100%, upload
+successful, reboot. No host USERDATA/GPT/protected partition writes.
+Next verify XNU USB return and start one0285 console capture for container
+failed-send reports. Runtime display success remains unverified.
+
 ## 0285 CI launched on build fork — 2026-12-04
 
 Pushed aaf3d99d6def6427d26c164c9618d91a2c675f54 once to
