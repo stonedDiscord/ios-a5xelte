@@ -1,3 +1,14 @@
+## 0289 retained console confirms later daemon startup, no framebuffer swap — 2026-12-07
+
+Read-only retained console research/dreamlte/ci47338885635/0289-latest-console.log
+contains473864 bytes (SHA256 889e488c39075303939134443ea155e2cd69086a7d236778fa97e3e7eb0e103a). It confirms
+backboardd and tccd each exec once, with no panic(cpu and no SWEET FB swap.
+SpringBoard continues filesystem and service activity. HFS repeatedly reports
+bad vnode launchd_cache_loader.log (cnid321322) and marks iOSRoot inconsistent;
+no repair or redeployment performed. Current0289 runtime remains installed;
+no further device write. Next action still requires physical screen state to
+choose whether to retain this boot or run another controlled trial.
+
 ## 0289 capture completed; console overlay suppressed but GUI did not reach swap — 2026-12-07
 
 Bounded600-second capture session77947 exited0, saved454696 bytes at
