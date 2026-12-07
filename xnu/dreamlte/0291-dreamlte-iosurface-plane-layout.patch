@@ -1,7 +1,7 @@
 diff --git a/iokit/Kernel/arm/SweetSurface.cpp b/iokit/Kernel/arm/SweetSurface.cpp
 --- a/iokit/Kernel/arm/SweetSurface.cpp
 +++ b/iokit/Kernel/arm/SweetSurface.cpp
-@@ -1071,10 +1071,11 @@ IOSurfaceRootUserClient::create(IOSurfaceRootUserClient::ExternalMethodArguments *args)
+@@ -1071,8 +1071,9 @@ IOSurfaceRootUserClient::create(IOSurfaceRootUserClient::ExternalMethodArguments *args)
  	for (uint32_t i = 0; i < s->planeCount; i++) {
 -		uint8_t *p = out + 0x68 + i * 0x80;
 +		uint8_t *p = out + 0x64 + i * 0x80;
