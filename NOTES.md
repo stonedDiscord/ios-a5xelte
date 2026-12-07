@@ -1,3 +1,7 @@
+## Branch comparison: IOSurface ABI lead — 2026-12-07
+
+Fetched origin/build and upstream branches. A03 commit 220d75a fixes the iOS 16 IOSurface plane result layout: plane base 0x64 and bytesPerRow at 0x10. DREAMLTE shared code still used the old 0x68/0x08 layout, so added DREAMLTE overlay 0291 in commit f7a9f27. HEROLTE iOS 18 GPU/display patches are a different stack and were not copied. Goal is paused; no build, reboot, flash, or filesystem write performed.
+
 ## 0290 early console mute patch — 2026-12-07
 
 Added commit 5d0bc88 to xnu/patches/0067-sweet-console-mute.patch. With sweetfb_noconsole=1, AppleCLCD now mutes video console output during start(), before userspace submits a framebuffer swap; persistent USB log append and panic visibility remain unchanged. This addresses the observed Apple logo being covered by continuing logs on 0289. No device write or build has been started. Next action is a single CI kernel build/package and BOOT-only trial after artifact verification; 0289 remains installed meanwhile.
