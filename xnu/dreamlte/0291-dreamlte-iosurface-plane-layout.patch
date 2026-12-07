@@ -6,7 +6,7 @@ diff --git a/iokit/Kernel/arm/SweetSurface.cpp b/iokit/Kernel/arm/SweetSurface.c
 -		uint8_t *p = out + 0x68 + i * 0x80;
 +		uint8_t *p = out + 0x64 + i * 0x80;
  		const struct sweet_surface_plane *pl = &s->planes[i];
-+		/* IOSurfaceClient plane fields start at client offset 0xcc. */
++		/* IOSurfaceClient plane fields start at client offset 0xcc (iOS 16). */
  		put32(p, 0x00, pl->width);
  		put32(p, 0x04, pl->height);
 -		put32(p, 0x08, pl->bytesPerRow);
