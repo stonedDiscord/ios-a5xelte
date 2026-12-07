@@ -1,7 +1,7 @@
 diff --git a/iokit/Kernel/arm/SweetFramebuffer.cpp b/iokit/Kernel/arm/SweetFramebuffer.cpp
 --- a/iokit/Kernel/arm/SweetFramebuffer.cpp
 +++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
-@@ -154,3 +154,10 @@ AppleCLCD::start(IOService *provider)
+@@ -154,4 +154,11 @@ AppleCLCD::start(IOService *provider)
  	PE_Video video;
 +	int quiet = 0;
 +	if (PE_parse_boot_argn("sweetfb_noconsole", &quiet, sizeof(quiet)) && quiet != 0) {
