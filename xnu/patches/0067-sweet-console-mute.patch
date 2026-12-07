@@ -18,6 +18,14 @@ index df966ca..e032cfb 100644
  #if defined(SWEET)
  #include <IOKit/IOService.h>
  #include <IOKit/IOUserClient.h>
+@@ -154,6 +154,18 @@ AppleCLCD::start(IOService *provider)
++	int quiet = 0;
++	if (PE_parse_boot_argn("sweetfb_noconsole", &quiet, sizeof(quiet)) && quiet != 0) {
++		/* Mute video console as soon as AppleCLCD owns the boot framebuffer;
++		 * persistent logging remains enabled and panic output is restored. */
++		sweet_console_muted = 1;
++	}
++
 @@ -290,9 +292,9 @@ AppleCLCD::present(const uint8_t *rec)
  		int quiet = 0;
  		fConsolePaused = true;
