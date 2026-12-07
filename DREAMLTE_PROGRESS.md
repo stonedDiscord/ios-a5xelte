@@ -1,3 +1,7 @@
+## 0290 early console mute patch — 2026-12-07
+
+Added commit 5d0bc88 to xnu/patches/0067-sweet-console-mute.patch. With sweetfb_noconsole=1, AppleCLCD now mutes video console output during start(), before userspace submits a framebuffer swap; persistent USB log append and panic visibility remain unchanged. This addresses the observed Apple logo being covered by continuing logs on 0289. No device write or build has been started. Next action is a single CI kernel build/package and BOOT-only trial after artifact verification; 0289 remains installed meanwhile.
+
 ## 0289 retained console confirms later daemon startup, no framebuffer swap — 2026-12-07
 
 Read-only retained console research/dreamlte/ci47338885635/0289-latest-console.log
