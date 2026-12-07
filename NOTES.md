@@ -1,3 +1,19 @@
+## 0289 console-overlay suppression package verified — 2026-12-07
+
+User reports the Apple logo became obscured by ongoing console text while the
+loading bar advanced. Existing AppleCLCD present() code supports
+sweetfb_noconsole=1: after first GUI swap it mutes console drawing, retains
+persistent log appends, and still prints panics. Prepared BOOT candidate using
+same verified0288 kernel, preserved0287 ADT and exact0288 boot arguments plus
+sweetfb_noconsole=1. Command is464 bytes (<608).
+Candidate shim/out/dreamlte-xnu-0289-noconsole.img SHA256
+a3b2cd75abf657ac493eb403650f8dfc3403b88582b8656600ebfcd942e63c88, 18487312 bytes. Payload
+shim/out/dreamlte-0289-noconsole-payload.bin SHA256
+ea8f11f73c9ce964cd82f03ce6274ac720cb489c746809c743d7ae0012966560.
+S8 metadata/ramdisk/DTBH/loader/payload/USB/partition verifier PASS.
+Phone still enumerates1209:0001 address74. Next BOOT-only trial of this
+reversible console-visibility argument; no other partition writes.
+
 ## 0288 final SpringBoard sample resolved to display initialization — 2026-12-04
 
 Decoded last captured SpringBoard27 sample against exact20H392 cache,
