@@ -1,3 +1,15 @@
+## 0289 capture completed; console overlay suppressed but GUI did not reach swap — 2026-12-07
+
+Bounded600-second capture session77947 exited0, saved454696 bytes at
+research/dreamlte/ci47338885635/0289-console.log (SHA256
+9d3dcfb2a348d496b843ef27e70d744e1c32d95159f76611ae56b8a061d495ff). Boot reached SpringBoard and backboardd
+exec once, with no tccd exec or framebuffer swap before capture completion.
+No panic(cpu recorded. The sweetfb_noconsole=1 argument was accepted in
+boot-args; absence of swaps means it could not yet mute the overlay in this
+run. This does not invalidate0288's verified swaps; it shows0289 timing/user
+space variation. No further flash or reboot yet. Keep0289 installed while
+awaiting physical screen report; preserve completed log.
+
 ## 0289 installed; console-overlay suppression capture active — 2026-12-07
 
 BOOT-only download reboot same-port verification passed. Checksum-guarded
