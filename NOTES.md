@@ -1,3 +1,14 @@
+## 0289 installed; console-overlay suppression capture active — 2026-12-07
+
+BOOT-only download reboot same-port verification passed. Checksum-guarded
+Heimdall upload of0289 reached100% and process exit0; log
+research/dreamlte/ci47338885635/0289-flash.log. No USERDATA or protected
+partition writes. XNU USB returned; one bounded600-second capture now runs
+via PID/session77947 to research/dreamlte/ci47338885635/0289-console.log.
+0289 adds only sweetfb_noconsole=1, which keeps persistent USB/serial log
+capture while muting framebuffer console painting after first GUI swap.
+Follow this existing capture; do not duplicate, cancel or reboot it.
+
 ## 0289 console-overlay suppression package verified — 2026-12-07
 
 User reports the Apple logo became obscured by ongoing console text while the
